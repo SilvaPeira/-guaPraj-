@@ -11,7 +11,7 @@ const RESPONSAVEL = {
   nome: "ÁguaPrajá, representado por José da Silva Pereira",
   documento: "CPF 063.518.393-51",
   encarregado: "José da Silva Pereira",
-  cidade: "Alto Alegre do Pindaré - MA",
+  cidade: "Canaã dos Carajás - PA",
 };
 const ATUALIZADO_EM = "30/11/2026";
 
