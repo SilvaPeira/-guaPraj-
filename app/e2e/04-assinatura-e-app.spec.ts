@@ -126,6 +126,31 @@ test.describe.serial("Plano mensal e app próprio", () => {
     await expect(cartao.getByRole("button", { name: /Ativar Completo/ })).toHaveCount(0);
   });
 
+  test("admin: 'Recebi a mensalidade' marca a loja como paga por mais 1 mês", async ({ page }) => {
+    await entrar(page, TEL.admin);
+    await page.goto("/admin/lojas");
+    const cartao = page.locator("article", { hasText: LOJA.nome });
+    // Essencial sem pagamento: fica aguardando.
+    await cartao.getByRole("button", { name: "Editar plano" }).click();
+    await escolherOpcao(cartao.locator("select[name=planoId]"), /^Essencial/);
+    await cartao.getByLabel("Pago até").fill("");
+    await cartao.getByRole("button", { name: "Salvar" }).click();
+    await expect(cartao.getByText(/aguardando pagamento/)).toBeVisible();
+    await expect(cartao.locator(".selo", { hasText: "Mensalidade em aberto" })).toBeVisible();
+
+    await cartao.getByRole("button", { name: /Recebi a mensalidade/ }).click();
+    await expect(cartao.getByRole("status")).toContainText(/Mensalidade registrada\. Pago até \d{2}\/\d{2}\/\d{4}/);
+    await expect(cartao.getByText(/aguardando pagamento/)).toHaveCount(0);
+    await expect(cartao.locator(".selo", { hasText: "Mensalidade paga" })).toBeVisible();
+    await expect(cartao.getByText(/Essencial · pago até \d{2}\/\d{2}\/\d{4}/)).toBeVisible();
+    // O campo "Pago até" do formulário também mostra a data nova (não a de antes).
+    await expect(cartao.getByLabel("Pago até")).not.toHaveValue("");
+
+    // Volta para o Completo (os próximos testes dependem).
+    await cartao.getByRole("button", { name: "Ativar Completo por 30 dias (com app próprio)" }).click();
+    await expect(cartao.locator(".selo", { hasText: "ligado" })).toBeVisible();
+  });
+
   test("com app próprio: a loja vê 'Seu app está no ar' e o cliente vê o convite para instalar", async ({ page, context }) => {
     await entrar(page, TEL.loja);
     await page.goto("/loja/marca");

@@ -126,18 +126,23 @@ export async function definirPlanoLoja(_: EstadoPlanoLoja, form: FormData): Prom
 }
 
 /** Pagamento recebido: estende o plano por 1 mês (a partir do vencimento ou de hoje). */
-export async function registrarMensalidade(form: FormData) {
+export type EstadoMensalidade = { erro?: string; ok?: string };
+
+/** "Recebi a mensalidade": a loja fica paga por mais 1 mês (a partir do vencimento, ou de hoje se já venceu). */
+export async function registrarMensalidade(_: EstadoMensalidade, form: FormData): Promise<EstadoMensalidade> {
   await exigirUsuario(["admin"]);
   const lojaId = String(form.get("lojaId") ?? "");
-  if (!/^[0-9a-f-]{36}$/.test(lojaId)) return;
+  if (!/^[0-9a-f-]{36}$/.test(lojaId)) return { erro: "Loja inválida." };
   const db = await getDb();
   const [l] = await db.select({ pagoAte: schema.lojas.planoAppPagoAte }).from(schema.lojas).where(eq(schema.lojas.id, lojaId)).limit(1);
-  if (!l) return;
+  if (!l) return { erro: "Loja não encontrada." };
   const hoje = agoraLocal().data;
   const base = l.pagoAte && l.pagoAte >= hoje ? l.pagoAte : hoje;
-  await db.update(schema.lojas).set({ planoAppPagoAte: somarMes(base) }).where(eq(schema.lojas.id, lojaId));
+  const novo = somarMes(base);
+  await db.update(schema.lojas).set({ planoAppPagoAte: novo }).where(eq(schema.lojas.id, lojaId));
   revalidatePath("/admin/lojas");
   revalidatePath("/admin");
+  return { ok: `Mensalidade registrada. Pago até ${novo.slice(8, 10)}/${novo.slice(5, 7)}/${novo.slice(0, 4)}.` };
 }
 
 function somarMes(data: string): string {

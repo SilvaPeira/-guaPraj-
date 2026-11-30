@@ -23,7 +23,8 @@ export default function PlanoDaLoja(p: Props) {
       <fieldset disabled={!ed.editando} className="grid grid-cols-2 gap-2">
         <label className="campo">
           Plano
-          <select className="entrada min-h-11" name="planoId" defaultValue={p.planoId ?? ""}>
+          {/* key: quando o valor muda por fora (ex.: "Recebi a mensalidade"), o campo mostra o novo, não o antigo. */}
+          <select key={p.planoId ?? ""} className="entrada min-h-11" name="planoId" defaultValue={p.planoId ?? ""}>
             <option value="">Nenhum (regras do grátis)</option>
             {p.planos.map((x) => (
               <option key={x.id} value={x.id}>
@@ -35,7 +36,7 @@ export default function PlanoDaLoja(p: Props) {
         </label>
         <label className="campo">
           Pago até
-          <input className="entrada min-h-11" type="date" name="pagoAte" defaultValue={p.pagoAte ?? ""} />
+          <input key={p.pagoAte ?? ""} className="entrada min-h-11" type="date" name="pagoAte" defaultValue={p.pagoAte ?? ""} />
         </label>
       </fieldset>
       {e.erro && (

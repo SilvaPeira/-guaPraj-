@@ -7,8 +7,9 @@ import { calcularSituacao, listarPlanosApp } from "@/lib/planos-app";
 import { agoraLocal } from "@/lib/tempo";
 import { formatarReais } from "@/lib/validacao";
 import { formatarTelefone, linkWhatsApp } from "@/lib/telefone";
-import { ativarPlanoLoja, mudarStatusLoja, registrarMensalidade } from "../actions";
+import { ativarPlanoLoja, mudarStatusLoja } from "../actions";
 import BeneficioLoja from "./BeneficioLoja";
+import BotaoMensalidade from "./BotaoMensalidade";
 import PlanoDaLoja from "./PlanoDaLoja";
 
 export const metadata: Metadata = { title: "Distribuidoras" };
@@ -130,6 +131,9 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
                     {s.vigente ? s.vigente.nome : planosApp.length ? "Básico" : "Sem planos cadastrados"}
                     {s.vigente && s.vigente.precoCentavos > 0 && s.pagoAte && !s.gratisAte ? ` · pago até ${dataBr(s.pagoAte)}` : ""}
                   </span>
+                  {s.escolhido && s.escolhido.precoCentavos > 0 && (
+                    <span className={`selo ${s.vencido ? "selo-terra" : "selo-verde"}`}>{s.vencido ? "Mensalidade em aberto" : "Mensalidade paga"}</span>
+                  )}
                 </div>
                 {s.escolhido && s.escolhido.precoCentavos > 0 && (s.gratisAte || s.desconto) && (
                   <p className="text-sm">
@@ -180,10 +184,7 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
                   </p>
                 )}
                 {s.escolhido && s.valorCentavos > 0 && (
-                  <form action={registrarMensalidade}>
-                    <input type="hidden" name="lojaId" value={loja.id} />
-                    <button className="botao-peq w-full">Recebi a mensalidade de {formatarReais(s.valorCentavos)} (+1 mês)</button>
-                  </form>
+                  <BotaoMensalidade lojaId={loja.id} valor={formatarReais(s.valorCentavos)} />
                 )}
                 <PlanoDaLoja
                   lojaId={loja.id}
