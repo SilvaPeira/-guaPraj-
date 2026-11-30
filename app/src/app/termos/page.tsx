@@ -1,23 +1,19 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Topo } from "@/components/ui";
+import { telefonesAdmin } from "@/lib/destino";
+import { formatarTelefone, linkWhatsApp } from "@/lib/telefone";
 
 export const metadata: Metadata = { title: "Termos de uso e privacidade" };
 
-/**
- * Dados da empresa responsável pela plataforma. Enquanto estiverem vazios, a página mostra
- * "em cadastro". Preencher antes do lançamento (e pedir revisão a um advogado ou contador).
- */
-const EMPRESA = {
-  razaoSocial: "",
-  cnpj: "",
-  endereco: "",
-  email: "",
-  cidadeForo: "Canaã dos Carajás/PA",
+/** Quem responde pelo ÁguaPrajá (o "controlador" dos dados, na LGPD). Com o CNPJ, troque o documento. */
+const RESPONSAVEL = {
+  nome: "ÁguaPrajá, representado por José da Silva Pereira",
+  documento: "CPF 063.518.393-51",
+  encarregado: "José da Silva Pereira",
+  cidade: "Alto Alegre do Pindaré - MA",
 };
 const ATUALIZADO_EM = "30/11/2026";
-
-const ou = (v: string) => v || "em cadastro";
 
 function Secao({ n, titulo, children }: { n: number; titulo: string; children: ReactNode }) {
   return (
@@ -31,6 +27,7 @@ function Secao({ n, titulo, children }: { n: number; titulo: string; children: R
 }
 
 export default function Termos() {
+  const suporte = telefonesAdmin()[0];
   return (
     <>
       <Topo titulo="Termos de uso e privacidade" voltar="/" />
@@ -40,7 +37,7 @@ export default function Termos() {
 
           <nav aria-label="Seções" className="text-sm">
             <ol className="list-decimal pl-5">
-              {["Quem somos", "O que é o ÁguaPrajá", "Sua conta", "Pedidos e entregas", "Pagamentos", "Planos mensais", "Bebidas alcoólicas", "Distribuidoras", "Seus dados (LGPD)", "Seus direitos e excluir a conta", "Limites de responsabilidade", "Mudanças e foro"].map((t, i) => (
+              {["Quem cuida dos seus dados", "O que é o ÁguaPrajá", "Sua conta", "Pedidos e entregas", "Pagamentos", "Planos mensais", "Bebidas alcoólicas", "Distribuidoras", "Seus dados (LGPD)", "Seus direitos e excluir a conta", "Limites de responsabilidade", "Mudanças e foro"].map((t, i) => (
                 <li key={t}>
                   <a href={`#s${i + 1}`} className="text-verde underline">
                     {t}
@@ -50,12 +47,25 @@ export default function Termos() {
             </ol>
           </nav>
 
-          <Secao n={1} titulo="Quem somos">
+          <Secao n={1} titulo="Quem cuida dos seus dados">
             <ul className="list-disc pl-5">
-              <li>Empresa responsável: {ou(EMPRESA.razaoSocial)}</li>
-              <li>CNPJ: {ou(EMPRESA.cnpj)}</li>
-              <li>Endereço: {ou(EMPRESA.endereco)}</li>
-              <li>Contato, inclusive para assuntos de dados pessoais: {EMPRESA.email || "suporte pelo WhatsApp, no link da tela de entrar"}</li>
+              <li>
+                <b>Controlador:</b> {RESPONSAVEL.nome}, {RESPONSAVEL.documento}, {RESPONSAVEL.cidade}.
+              </li>
+              <li>
+                <b>Encarregado pelo tratamento de dados (art. 41 da LGPD):</b> {RESPONSAVEL.encarregado}.
+              </li>
+              <li>
+                <b>Canal de atendimento:</b>{" "}
+                {suporte ? (
+                  <a href={linkWhatsApp(suporte, "Olá! Tenho uma dúvida sobre o ÁguaPrajá.")} className="text-verde underline" target="_blank" rel="noreferrer">
+                    WhatsApp {formatarTelefone(suporte)}
+                  </a>
+                ) : (
+                  "WhatsApp de suporte, no link da tela de entrar"
+                )}
+                , o número oficial do ÁguaPrajá.
+              </li>
             </ul>
           </Secao>
 
@@ -142,7 +152,8 @@ export default function Termos() {
 
           <Secao n={10} titulo="Seus direitos e excluir a conta">
             <ul className="list-disc pl-5">
-              <li>Você pode pedir acesso, correção ou cópia dos seus dados e tirar dúvidas pelo contato da seção 1.</li>
+              <li>Você pode confirmar se tratamos seus dados, pedir acesso, correção, cópia ou portabilidade, saber com quem foram compartilhados e retirar um consentimento.</li>
+              <li>Fale com o encarregado pelo canal da seção 1. Respondemos em até 15 dias. Se achar que seus direitos não foram respeitados, você também pode reclamar à ANPD (Autoridade Nacional de Proteção de Dados), em gov.br/anpd.</li>
               <li>
                 Para excluir a conta, vá em <b>Conta → Excluir minha conta</b>. Antes, cancele o plano mensal e espere os pedidos em andamento
                 terminarem.
@@ -162,7 +173,7 @@ export default function Termos() {
           <Secao n={12} titulo="Mudanças e foro">
             <ul className="list-disc pl-5">
               <li>Podemos atualizar estes termos. Mudanças importantes serão avisadas no app antes de valer.</li>
-              <li>Fica eleito o foro de {EMPRESA.cidadeForo}, sem prejuízo do direito do consumidor de usar o foro do próprio domicílio.</li>
+              <li>Fica eleito o foro da comarca de {RESPONSAVEL.cidade}, sem prejuízo do direito do consumidor de usar o foro do próprio domicílio.</li>
             </ul>
           </Secao>
         </article>
