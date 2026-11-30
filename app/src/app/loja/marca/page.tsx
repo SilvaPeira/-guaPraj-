@@ -65,7 +65,7 @@ export default async function MeuApp() {
               <p className="break-all font-semibold text-verde">{link}</p>
               <div className="flex flex-wrap gap-2">
                 <BotaoCopiar texto={link} />
-                <a className="botao-peq-sec" href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer">
+                <a className="botao-peq" href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer">
                   Mandar no WhatsApp
                 </a>
                 <Link className="botao-peq-sec" href={`/l/${loja.slug}`} target="_blank">

@@ -200,7 +200,7 @@ export default async function Pedido({ params, searchParams }: PageProps<"/pedid
           ) : (
             <AvaliarPedido pedidoId={p.id} />
           ))}
-        <a className="botao-sec" href={linkWhatsApp(loja.telefone, `Olá! Sobre o meu pedido #${p.numero} no ÁguaPrajá.`)} target="_blank" rel="noopener noreferrer">
+        <a className="botao" href={linkWhatsApp(loja.telefone, `Olá! Sobre o meu pedido #${p.numero} no ÁguaPrajá.`)} target="_blank" rel="noopener noreferrer">
           Falar com a loja no WhatsApp · {formatarTelefone(loja.telefone)}
         </a>
         {p.status === "recebido" && p.origem !== "plano" && (

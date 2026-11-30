@@ -161,7 +161,7 @@ export default async function SiteDaLoja({ params }: Props) {
         {(p.instagram || p.mostrarWhatsapp !== false) && (
           <div className="grid grid-cols-2 gap-2">
             {p.mostrarWhatsapp !== false && (
-              <a className="botao-sec" href={linkWhatsApp(loja.telefone, `Olá, ${m.nome}!`)} target="_blank" rel="noopener noreferrer">
+              <a className="botao" href={linkWhatsApp(loja.telefone, `Olá, ${m.nome}!`)} target="_blank" rel="noopener noreferrer">
                 WhatsApp
               </a>
             )}

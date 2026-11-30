@@ -181,7 +181,7 @@ function Cartao({ p, ehDono, marcado, onMarcar, amanha }: { p: CartaoPedido; ehD
           </>
         )}
         {p.clienteTelefone && (
-          <a className="botao-peq-sec" href={whats} target="_blank" rel="noopener noreferrer">
+          <a className="botao-peq" href={whats} target="_blank" rel="noopener noreferrer">
             WhatsApp
           </a>
         )}

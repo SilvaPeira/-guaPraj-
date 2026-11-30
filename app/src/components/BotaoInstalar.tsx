@@ -46,7 +46,7 @@ export default function BotaoInstalar({ nome }: { nome: string }) {
     <div className="pilha">
       <button
         type="button"
-        className="botao-sec"
+        className="botao"
         aria-expanded={evento ? undefined : ajuda}
         onClick={async () => {
           if (evento) {
