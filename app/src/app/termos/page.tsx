@@ -1,52 +1,170 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { Topo } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Termos de uso e privacidade" };
 
-// RASCUNHO — revisar com advogado/contador antes do lançamento.
+/**
+ * Dados da empresa responsável pela plataforma. Enquanto estiverem vazios, a página mostra
+ * "em cadastro". Preencher antes do lançamento (e pedir revisão a um advogado ou contador).
+ */
+const EMPRESA = {
+  razaoSocial: "",
+  cnpj: "",
+  endereco: "",
+  email: "",
+  cidadeForo: "Canaã dos Carajás/PA",
+};
+const ATUALIZADO_EM = "30/11/2026";
+
+const ou = (v: string) => v || "em cadastro";
+
+function Secao({ n, titulo, children }: { n: number; titulo: string; children: ReactNode }) {
+  return (
+    <section className="pilha" aria-labelledby={`s${n}`}>
+      <h2 id={`s${n}`} className="titulo-secao">
+        {n}. {titulo}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
 export default function Termos() {
   return (
     <>
       <Topo titulo="Termos de uso e privacidade" voltar="/" />
       <main className="conteudo">
         <article className="cartao pilha text-[15px] leading-relaxed">
-          <p className="aviso-info text-sm">Versão preliminar para o período de testes.</p>
+          <p className="text-sm text-tinta-suave">Atualizado em {ATUALIZADO_EM}. Ao criar uma conta, você concorda com estes termos.</p>
 
-          <h2 className="titulo-secao">1. O que é o ÁguaPrajá</h2>
-          <p>
-            O ÁguaPrajá é uma plataforma que conecta famílias a distribuidoras de água e bebidas da cidade. Quem vende, emite a nota
-            fiscal e entrega é a distribuidora escolhida; o ÁguaPrajá organiza pedidos, planos, agenda e pagamentos.
-          </p>
+          <nav aria-label="Seções" className="text-sm">
+            <ol className="list-decimal pl-5">
+              {["Quem somos", "O que é o ÁguaPrajá", "Sua conta", "Pedidos e entregas", "Pagamentos", "Planos mensais", "Bebidas alcoólicas", "Distribuidoras", "Seus dados (LGPD)", "Seus direitos e excluir a conta", "Limites de responsabilidade", "Mudanças e foro"].map((t, i) => (
+                <li key={t}>
+                  <a href={`#s${i + 1}`} className="text-verde underline">
+                    {t}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
 
-          <h2 className="titulo-secao">2. Planos</h2>
-          <ul className="list-disc pl-5">
-            <li>O plano é contado em galões por mês e cobrado no início de cada ciclo.</li>
-            <li>Você pode pular uma entrega até a véspera, pedir galão extra, pausar ou cancelar sem multa; o cancelamento vale até o fim do mês pago.</li>
-            <li>Galões não usados acumulam para o mês seguinte até o limite definido pela loja.</li>
-            <li>Casco: troca 1 por 1. Sem casco, o vasilhame é cobrado no primeiro pedido.</li>
-          </ul>
+          <Secao n={1} titulo="Quem somos">
+            <ul className="list-disc pl-5">
+              <li>Empresa responsável: {ou(EMPRESA.razaoSocial)}</li>
+              <li>CNPJ: {ou(EMPRESA.cnpj)}</li>
+              <li>Endereço: {ou(EMPRESA.endereco)}</li>
+              <li>Contato, inclusive para assuntos de dados pessoais: {EMPRESA.email || "suporte pelo WhatsApp, no link da tela de entrar"}</li>
+            </ul>
+          </Secao>
 
-          <h2 className="titulo-secao">3. Bebidas alcoólicas</h2>
-          <p>
-            A venda de bebidas alcoólicas é proibida para menores de 18 anos (Estatuto da Criança e do Adolescente, art. 243). Ao
-            pedir, você declara ter 18 anos ou mais, e o entregador confere documento com foto. Sem documento, o item alcoólico não é
-            entregue.
-          </p>
+          <Secao n={2} titulo="O que é o ÁguaPrajá">
+            <p>
+              O ÁguaPrajá é uma plataforma que conecta famílias a distribuidoras de água, gelo e bebidas da cidade. Quem vende, emite a
+              nota fiscal e entrega é a distribuidora que você escolher. O ÁguaPrajá organiza os pedidos, os planos mensais, a agenda de
+              entregas e os pagamentos feitos pelo app.
+            </p>
+          </Secao>
 
-          <h2 className="titulo-secao">4. Seus dados (LGPD)</h2>
-          <ul className="list-disc pl-5">
-            <li>Guardamos nome, celular, endereço, ponto no mapa e o número de moradores (sem nomes) para calcular o plano e entregar.</li>
-            <li>A localização é usada só para a entrega e para mostrar as lojas que atendem você.</li>
-            <li>A distribuidora vê apenas o necessário para entregar o seu pedido.</li>
-            <li>Você pode pedir a correção ou exclusão dos seus dados a qualquer momento pelo WhatsApp de suporte.</li>
-          </ul>
+          <Secao n={3} titulo="Sua conta">
+            <ul className="list-disc pl-5">
+              <li>A conta é pessoal e ligada ao seu número de celular. Use dados verdadeiros e mantenha o endereço atualizado.</li>
+              <li>Guarde a sua senha. Depois de 5 tentativas erradas, a conta fica bloqueada por um tempo, para sua proteção.</li>
+              <li>Você continua conectado no aparelho por até 60 dias, a menos que saia antes.</li>
+              <li>Podemos suspender contas usadas para fraude, pedidos falsos ou desrespeito a entregadores e lojas.</li>
+            </ul>
+          </Secao>
 
-          <h2 className="titulo-secao">5. Distribuidoras</h2>
-          <p>
-            Só entram lojas que vendem água com o Selo Fiscal de Controle e Qualidade do Pará (Lei Estadual 9.084/2020). A loja é
-            responsável pela qualidade dos produtos, pela validade dos vasilhames, pela emissão de nota fiscal e pelo cumprimento dos
-            horários combinados.
-          </p>
+          <Secao n={4} titulo="Pedidos e entregas">
+            <ul className="list-disc pl-5">
+              <li>Preços, produtos, horários e área de entrega são definidos por cada distribuidora e aparecem antes de você confirmar.</li>
+              <li>O pedido só está garantido quando a loja confirma. Você acompanha cada etapa no app.</li>
+              <li>Você pode cancelar pelo app enquanto a loja ainda não confirmou. Depois disso, combine direto com a loja.</li>
+              <li>Casco (vasilhame retornável): a troca é 1 por 1. Sem casco para trocar, o vasilhame é cobrado no pedido.</li>
+              <li>Problemas com o produto (lacre, validade, qualidade) devem ser tratados com a distribuidora, que é a vendedora. Se ela não resolver, fale com o suporte.</li>
+            </ul>
+          </Secao>
+
+          <Secao n={5} titulo="Pagamentos">
+            <ul className="list-disc pl-5">
+              <li>Você escolhe pagar na entrega (dinheiro, Pix ou cartão na maquininha da loja) ou pelo app, quando a loja oferece.</li>
+              <li>No Pix pela chave da loja, o dinheiro vai direto para a distribuidora.</li>
+              <li>Pagamentos pelo app são processados pelo Mercado Pago. O ÁguaPrajá não vê nem guarda os dados do seu cartão.</li>
+              <li>Estornos de pedidos cancelados seguem as regras do meio de pagamento usado.</li>
+            </ul>
+          </Secao>
+
+          <Secao n={6} titulo="Planos mensais">
+            <ul className="list-disc pl-5">
+              <li>O plano é contado em galões por mês e cobrado no início de cada ciclo, pelo valor mostrado ao assinar.</li>
+              <li>Você pode pular uma entrega até a véspera, pedir galão extra, pausar ou cancelar sem multa. O cancelamento vale até o fim do mês já pago.</li>
+              <li>Galões não usados acumulam para o mês seguinte, até o limite definido pela loja.</li>
+              <li>Você assina um plano por vez. Para trocar de loja, cancele o plano atual.</li>
+            </ul>
+          </Secao>
+
+          <Secao n={7} titulo="Bebidas alcoólicas">
+            <p>
+              A venda de bebidas alcoólicas é proibida para menores de 18 anos (Estatuto da Criança e do Adolescente, art. 243). Ao
+              pedir, você declara ter 18 anos ou mais, e o entregador confere um documento com foto. Sem documento, o item alcoólico não é
+              entregue.
+            </p>
+          </Secao>
+
+          <Secao n={8} titulo="Distribuidoras">
+            <ul className="list-disc pl-5">
+              <li>Só entram lojas aprovadas pelo ÁguaPrajá que vendem água com o Selo Fiscal de Controle e Qualidade do Pará (Lei Estadual 9.084/2020).</li>
+              <li>A loja é responsável pela qualidade e validade dos produtos e vasilhames, pela nota fiscal, pelos preços que cadastra e pelos horários que combina.</li>
+              <li>A loja usa os dados dos clientes só para atender os pedidos feitos pelo app, sem repassar a terceiros nem usar para outros fins.</li>
+              <li>A loja paga ao ÁguaPrajá a mensalidade do plano escolhido. Sem pagamento em dia, volta às regras do plano grátis.</li>
+            </ul>
+          </Secao>
+
+          <Secao n={9} titulo="Seus dados (LGPD)">
+            <p>Seguimos a Lei Geral de Proteção de Dados (Lei 13.709/2018). Veja o que guardamos e por quê:</p>
+            <ul className="list-disc pl-5">
+              <li><b>Nome, celular e senha</b> (a senha fica embaralhada, ninguém consegue lê-la): para criar e proteger a sua conta.</li>
+              <li><b>Endereço e ponto no mapa</b>: para mostrar as lojas que atendem você e para a entrega.</li>
+              <li><b>Número de moradores</b> (sem nomes): para sugerir o tamanho do plano.</li>
+              <li><b>Pedidos, planos e pagamentos</b>: para cumprir o que você contratou e por obrigações fiscais.</li>
+              <li><b>Avisos e aparelhos inscritos</b>: para enviar notificações de pedidos, só se você ligar os avisos.</li>
+              <li><b>Registros de erro</b> do sistema: para corrigir falhas e manter a segurança.</li>
+            </ul>
+            <p>Com quem os dados são compartilhados, só no necessário:</p>
+            <ul className="list-disc pl-5">
+              <li>a distribuidora que você escolheu, que vê nome, celular, endereço e o pedido para entregar;</li>
+              <li>o Mercado Pago, para pagamentos pelo app;</li>
+              <li>serviços que mantêm o app no ar: hospedagem (Vercel), banco de dados (Neon) e mapas (OpenStreetMap), que podem processar dados fora do Brasil com proteção adequada.</li>
+            </ul>
+            <p>Não vendemos os seus dados e não os usamos para propaganda de terceiros. Usamos um cookie apenas para manter você conectado, sem cookies de rastreamento.</p>
+          </Secao>
+
+          <Secao n={10} titulo="Seus direitos e excluir a conta">
+            <ul className="list-disc pl-5">
+              <li>Você pode pedir acesso, correção ou cópia dos seus dados e tirar dúvidas pelo contato da seção 1.</li>
+              <li>
+                Para excluir a conta, vá em <b>Conta → Excluir minha conta</b>. Antes, cancele o plano mensal e espere os pedidos em andamento
+                terminarem.
+              </li>
+              <li>Ao excluir, apagamos nome, celular, senha, rua, número, ponto no mapa, avisos e aparelhos inscritos. Os pedidos antigos ficam com a loja, só com bairro e cidade, por obrigação fiscal.</li>
+              <li>Contas de lojas e entregadores são encerradas pelo suporte.</li>
+            </ul>
+          </Secao>
+
+          <Secao n={11} titulo="Limites de responsabilidade">
+            <ul className="list-disc pl-5">
+              <li>O ÁguaPrajá faz o possível para manter o app no ar, mas pode haver pausas para manutenção ou falhas de internet.</li>
+              <li>A venda é feita pela distribuidora. O ÁguaPrajá responde pela plataforma e ajuda a resolver problemas, sem prejuízo dos seus direitos pelo Código de Defesa do Consumidor.</li>
+            </ul>
+          </Secao>
+
+          <Secao n={12} titulo="Mudanças e foro">
+            <ul className="list-disc pl-5">
+              <li>Podemos atualizar estes termos. Mudanças importantes serão avisadas no app antes de valer.</li>
+              <li>Fica eleito o foro de {EMPRESA.cidadeForo}, sem prejuízo do direito do consumidor de usar o foro do próprio domicílio.</li>
+            </ul>
+          </Secao>
         </article>
       </main>
     </>
