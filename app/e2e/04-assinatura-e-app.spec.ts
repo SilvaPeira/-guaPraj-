@@ -174,6 +174,21 @@ test.describe.serial("Plano mensal e app próprio", () => {
     await visitante.close();
   });
 
+  test("taxa de entrega aparece no avulso e nos planos (site do ÁguaPrajá e site da loja)", async ({ browser }) => {
+    const visitante = await browser.newPage();
+    // Tela inicial, abaixo da calculadora: a loja de teste cobra R$ 3,00 por entrega.
+    await visitante.goto("/");
+    const cartao = visitante.locator("li", { hasText: LOJA.nome });
+    await expect(cartao.getByText("Entrega R$ 3,00", { exact: true })).toBeVisible();
+    await expect(cartao.getByText("+ entrega R$ 3,00", { exact: true })).toBeVisible();
+    await expect(cartao.getByText("+ R$ 3,00 por entrega")).toBeVisible();
+    // Site próprio da loja: no galão e em cada plano.
+    await visitante.goto(`/l/${ler("slug")}`);
+    await expect(visitante.getByText(/Galão 20 L: .* · \+ entrega R\$\s3,00/)).toBeVisible();
+    await expect(visitante.getByText("+ R$ 3,00 por entrega").first()).toBeVisible();
+    await visitante.close();
+  });
+
   test("com app próprio: a loja vê 'Seu app está no ar' e o cliente vê o convite para instalar", async ({ page, context }) => {
     await entrar(page, TEL.loja);
     await page.goto("/loja/marca");

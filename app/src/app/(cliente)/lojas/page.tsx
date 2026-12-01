@@ -11,6 +11,7 @@ import { formatarReais } from "@/lib/validacao";
 import { Topo, Vazio } from "@/components/ui";
 import { planoAtivoDoCliente } from "@/lib/assinaturas";
 import { custoMensalPlano, lerOrdem, ORDENS, ordenarLojas } from "@/lib/ordenar-lojas";
+import { textoEntregaPlano } from "@/lib/texto-entrega";
 
 export const metadata: Metadata = { title: "Distribuidoras" };
 
@@ -136,7 +137,12 @@ export default async function Lojas({ searchParams }: PageProps<"/lojas">) {
                   <span className="selo selo-cinza">Não entrega no seu endereço</span>
                 ) : null}
                 {loja.fazRetirada && <span className="selo selo-rio">Retirada no local</span>}
-                {precoGalaoCentavos !== null && <span className="selo selo-cinza">Avulso {formatarReais(precoGalaoCentavos)}</span>}
+                {precoGalaoCentavos !== null && (
+                  <span className="selo selo-cinza">
+                    Avulso {formatarReais(precoGalaoCentavos)}
+                    {entregaAqui && loja.taxaEntregaCentavos ? ` + entrega ${formatarReais(loja.taxaEntregaCentavos)}` : ""}
+                  </span>
+                )}
                 {loja.marcasAgua && <span className="selo selo-cinza">{loja.marcasAgua}</span>}
               </div>
               {plano && (
@@ -146,6 +152,7 @@ export default async function Lojas({ searchParams }: PageProps<"/lojas">) {
                     <b className="block">
                       {plano.galoesMes} galões · {formatarReais(plano.precoCentavos)}/mês
                     </b>
+                    {entregaAqui && <span className="block text-sm">{textoEntregaPlano(loja)}</span>}
                     {custo && custo.faltam > 0 && (
                       <span className="block text-sm">
                         + {custo.faltam} avulso{custo.faltam > 1 ? "s" : ""}: {formatarReais(custo.totalCentavos)} no mês

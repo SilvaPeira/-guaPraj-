@@ -63,6 +63,11 @@ export default async function Assinar({ params }: PageProps<"/assinar/[planoId]"
                 <p className="text-sm text-tinta-suave">
                   {plano.galoesMes} {plano.galoesMes === 1 ? "galão" : "galões"} por mês · cancele quando quiser, sem multa
                 </p>
+                {podeEntregar && (
+                  <p className={`text-sm font-semibold ${loja.taxaEntregaCentavos ? "text-terra-esc" : "text-verde"}`}>
+                    {loja.taxaEntregaCentavos ? `Taxa de entrega: ${formatarReais(loja.taxaEntregaCentavos)} por entrega (na retirada, não tem)` : "Entrega grátis"}
+                  </p>
+                )}
               </div>
             </div>
             <FormAgenda

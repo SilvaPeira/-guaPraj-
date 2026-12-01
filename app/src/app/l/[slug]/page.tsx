@@ -15,6 +15,7 @@ import { frequenciaTexto } from "@/lib/simulador";
 import { DIAS_CURTOS } from "@/lib/tempo";
 import { formatarReais } from "@/lib/validacao";
 import { LogoLoja, SeloAguaPraja } from "@/components/marca";
+import { textoEntregaAvulso, textoEntregaPlano } from "@/lib/texto-entrega";
 import BotaoInstalar from "@/components/BotaoInstalar";
 import FotoProduto, { urlFoto } from "@/components/FotoProduto";
 
@@ -131,6 +132,7 @@ export default async function SiteDaLoja({ params, searchParams }: Props) {
             <p className="text-sm">
               Galão 20 L: <b>{formatarReais(galao.precoCentavos)}</b>
               {galao.marca ? ` · ${galao.marca}` : ""}
+              {textoEntregaAvulso(loja) ? ` · ${textoEntregaAvulso(loja)}` : ""}
             </p>
           )}
           {assinaAqui && meuPlano ? (
@@ -196,6 +198,7 @@ export default async function SiteDaLoja({ params, searchParams }: Props) {
                     {p.galoesMes} {p.galoesMes === 1 ? "galão" : "galões"}/mês
                   </b>
                   <span className="text-sm text-tinta-suave">{frequenciaTexto(p.galoesMes)}</span>
+                  {textoEntregaPlano(loja) && <span className="block text-xs font-semibold text-tinta-suave">{textoEntregaPlano(loja)}</span>}
                 </span>
                 <b>{formatarReais(p.precoCentavos)}</b>
               </Link>

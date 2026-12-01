@@ -13,6 +13,7 @@ import { podeVender } from "@/lib/catalogo";
 import { agruparPorCategoria, mapaCategorias } from "@/lib/categorias";
 import { ehExtra, recursosDaLoja } from "@/lib/planos-app";
 import { formatarReais } from "@/lib/validacao";
+import { textoEntregaAvulso, textoEntregaPlano } from "@/lib/texto-entrega";
 import { Topo } from "@/components/ui";
 import { planoAtivoDoCliente } from "@/lib/assinaturas";
 import FotoProduto, { urlFoto } from "@/components/FotoProduto";
@@ -85,6 +86,7 @@ export default async function Loja({ params }: PageProps<"/lojas/[id]">) {
                 <b className="block text-[15px]">{galao.nome}</b>
                 {galao.marca ? <span className="block text-tinta-suave">{galao.marca}</span> : null}
                 <b className="block">{formatarReais(galao.precoCentavos)} avulso</b>
+                {textoEntregaAvulso(loja) && <span className={`block text-xs font-semibold ${loja.taxaEntregaCentavos ? "text-terra-esc" : "text-verde"}`}>{textoEntregaAvulso(loja)}{loja.taxaEntregaCentavos ? " por pedido" : ""}</span>}
               </span>
             </Link>
           )}
@@ -133,6 +135,7 @@ export default async function Loja({ params }: PageProps<"/lojas/[id]">) {
                 <p className="text-sm text-tinta-suave">
                   {frequenciaTexto(p.galoesMes)}{desc > 0 ? ` · economia de ${desc}%` : ""}
                 </p>
+                {textoEntregaPlano(loja) && <p className={`text-xs font-semibold ${loja.taxaEntregaCentavos ? "text-terra-esc" : "text-verde"}`}>{textoEntregaPlano(loja)}</p>}
               </div>
               <div className="flex flex-col items-end gap-1">
                 <b>{formatarReais(p.precoCentavos)}</b>

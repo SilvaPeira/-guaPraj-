@@ -6,6 +6,7 @@ import { simular, frequenciaTexto, type Moradores } from "@/lib/simulador";
 import { distanciaKm, formatarKm, RAIO_RETIRADA_KM } from "@/lib/geo";
 import type { LojaVitrine } from "@/lib/vitrine";
 import { melhoresPrecos, ORDENS, ordenarLojas, type OrdemLojas } from "@/lib/ordenar-lojas";
+import { textoEntrega, textoEntregaAvulso, textoEntregaPlano } from "@/lib/texto-entrega";
 
 // Site público: calcula o consumo da família e mostra as distribuidoras logo abaixo.
 // A localização é opcional e fica só no navegador (não é enviada a lugar nenhum).
@@ -199,6 +200,7 @@ export default function CalculadoraSite({ lojas }: { lojas: LojaVitrine[] }) {
                       <span className="text-right text-sm">
                         <b className="block">{brl(l.precoGalaoCentavos)}</b>
                         <span className="text-tinta-suave">galão avulso</span>
+                        {textoEntregaAvulso(l) && <span className={`block text-xs font-semibold ${l.taxaEntregaCentavos ? "text-terra-esc" : "text-verde"}`}>{textoEntregaAvulso(l)}</span>}
                       </span>
                     )}
                   </div>
@@ -206,7 +208,9 @@ export default function CalculadoraSite({ lojas }: { lojas: LojaVitrine[] }) {
                     {entrega === true && <span className="rounded-full bg-verde-claro px-2 py-1 font-semibold text-verde">Entrega no seu endereço</span>}
                     {entrega === null && l.fazEntrega && <span className="rounded-full bg-verde-claro px-2 py-1 font-semibold text-verde">Entrega até {l.raioKm} km</span>}
                     {(retirada === true || (retirada === null && l.fazRetirada)) && <span className="rounded-full bg-rio-claro px-2 py-1 font-semibold text-rio-esc">Retirada na loja</span>}
-                    {l.fazEntrega && l.taxaEntregaCentavos === 0 && <span className="rounded-full bg-fundo px-2 py-1 font-semibold">Entrega grátis</span>}
+                    {textoEntrega(l) && (
+                      <span className={`rounded-full px-2 py-1 font-semibold ${l.taxaEntregaCentavos ? "bg-terra-claro text-terra-esc" : "bg-verde-claro text-verde"}`}>{textoEntrega(l)}</span>
+                    )}
                   </div>
                   {plano && galoes > 0 && (
                     <div className="mt-3 rounded-2xl bg-fundo p-3 text-sm">
@@ -216,6 +220,7 @@ export default function CalculadoraSite({ lojas }: { lojas: LojaVitrine[] }) {
                       </b>
                       {economia > 0 && <span className="text-verde"> · economia de {brl(economia)}</span>}
                       {plano.galoesMes < galoes && <span className="text-tinta-suave"> · o resto em compra adicional</span>}
+                      {textoEntregaPlano(l) && <span className={`block text-xs font-semibold ${l.taxaEntregaCentavos ? "text-terra-esc" : "text-verde"}`}>{textoEntregaPlano(l)}</span>}
                     </div>
                   )}
                   {!l.aceitaAssinantes && <p className="mt-2 text-xs text-tinta-suave">No momento só pedidos avulsos.</p>}
