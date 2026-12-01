@@ -13,7 +13,8 @@ export async function GET(req: Request, ctx: RouteContext<"/l/[slug]/abrir">) {
   if (!m || m.status !== "aprovada" || !m.appProprio) return NextResponse.redirect(new URL("/", url));
 
   const c = await cookies();
-  c.set(COOKIE_MARCA, m.slug, { path: "/", sameSite: "lax", httpOnly: true, secure: process.env.NODE_ENV === "production", maxAge: 365 * 24 * 3600 });
+  // Vindo da vitrine do ÁguaPrajá, o cliente continua no ÁguaPrajá (sem prender no app da loja).
+  if (url.searchParams.get("de") !== "aguapraja") c.set(COOKIE_MARCA, m.slug, { path: "/", sameSite: "lax", httpOnly: true, secure: process.env.NODE_ENV === "production", maxAge: 365 * 24 * 3600 });
 
   const para = url.searchParams.get("para");
   const u = await usuarioAtual();

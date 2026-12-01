@@ -18,7 +18,7 @@ import { LogoLoja, SeloAguaPraja } from "@/components/marca";
 import BotaoInstalar from "@/components/BotaoInstalar";
 import FotoProduto, { urlFoto } from "@/components/FotoProduto";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const m = await marcaPorSlug((await params).slug);
@@ -40,8 +40,10 @@ export async function generateViewport({ params }: Props): Promise<Viewport> {
   return { themeColor: m ? garantirContrasteComBranco(m.corEscura) : "#0e3b2c" };
 }
 
-export default async function SiteDaLoja({ params }: Props) {
+export default async function SiteDaLoja({ params, searchParams }: Props) {
   const { slug } = await params;
+  // Veio da vitrine do ÁguaPrajá: navega pela loja sem virar o app dela.
+  const doAguaPraja = (await searchParams)?.de === "aguapraja";
   const m = await marcaPorSlug(slug);
   if (!m) notFound();
   const u = await usuarioAtual();
@@ -68,7 +70,13 @@ export default async function SiteDaLoja({ params }: Props) {
   const r = loja.regrasHorario;
   const nota = textoNota((await mediasDasLojas([loja.id])).get(loja.id));
   const p = m.personalizacao ?? {};
-  const abrir = (para?: string) => `/l/${m.slug}/abrir${para ? `?para=${para}` : ""}`;
+  const abrir = (para?: string) => {
+    const q = new URLSearchParams();
+    if (para) q.set("para", para);
+    if (doAguaPraja) q.set("de", "aguapraja");
+    const s = q.toString();
+    return `/l/${m.slug}/abrir${s ? `?${s}` : ""}`;
+  };
 
   return (
     <div style={temaDaMarca(m) as React.CSSProperties} className="min-h-screen bg-fundo">
@@ -94,6 +102,11 @@ export default async function SiteDaLoja({ params }: Props) {
         }
       >
         <div className="mx-auto max-w-xl px-4">
+          {doAguaPraja && (
+            <a href="/ir-para-aguapraja" className="mb-4 inline-block text-sm font-semibold text-white underline">
+              ← Voltar ao ÁguaPrajá
+            </a>
+          )}
           <LogoLoja marca={m} tamanho={52} />
           <h1 className="mt-6 text-[28px] font-bold leading-tight">{p.titulo || "Água na sua porta, no dia certo."}</h1>
           <p className="mt-2 text-base leading-relaxed text-hero-texto">
@@ -122,35 +135,35 @@ export default async function SiteDaLoja({ params }: Props) {
           )}
           {assinaAqui && meuPlano ? (
             <>
-              <Link href={abrir("assinatura")} className="block rounded-[var(--raio-cartao,18px)] bg-acai p-3.5 text-white">
+              <Link prefetch={false} href={abrir("assinatura")} className="block rounded-[var(--raio-cartao,18px)] bg-acai p-3.5 text-white">
                 <span className="text-xs font-bold uppercase tracking-[.6px] text-[#e6d3ea]">Seu plano{meuPlano.status === "pausada" ? " · pausado" : ""}</span>
                 <b className="block">
                   {meuPlano.galoesMes} galões/mês · {formatarReais(meuPlano.precoCentavos)}
                 </b>
                 <span className="text-sm underline">Gerenciar meu plano</span>
               </Link>
-              <Link href={abrir("extra")} className="botao-sec">
+              <Link prefetch={false} href={abrir("extra")} className="botao-sec">
                 Compra adicional (galão extra ou bebidas)
               </Link>
             </>
           ) : meuPlano ? (
-            <Link href={abrir("pedir")} className="botao">
+            <Link prefetch={false} href={abrir("pedir")} className="botao">
               Fazer meu pedido
             </Link>
           ) : (
             <>
-              <Link href={abrir(planos.length ? "planos" : "pedir")} className="botao">
+              <Link prefetch={false} href={abrir(planos.length ? "planos" : "pedir")} className="botao">
                 {planos.length ? "Assinar um plano" : "Fazer meu pedido"}
               </Link>
               {planos.length > 0 && (
-                <Link href={abrir("pedir")} className="botao-sec">
+                <Link prefetch={false} href={abrir("pedir")} className="botao-sec">
                   Pedir agora, sem plano
                 </Link>
               )}
             </>
           )}
           {!u && (
-            <Link href={abrir("entrar")} className="link-texto self-center">
+            <Link prefetch={false} href={abrir("entrar")} className="link-texto self-center">
               Já sou cliente: entrar
             </Link>
           )}
@@ -177,7 +190,7 @@ export default async function SiteDaLoja({ params }: Props) {
           <section className="pilha">
             <h2 className="titulo-secao mt-1">Planos mensais</h2>
             {planos.map((p) => (
-              <Link key={p.id} href={abrir("planos")} className="flex items-center justify-between gap-2 rounded-[var(--raio-cartao,18px)] border border-borda2 bg-white p-3.5">
+              <Link key={p.id} prefetch={false} href={abrir("planos")} className="flex items-center justify-between gap-2 rounded-[var(--raio-cartao,18px)] border border-borda2 bg-white p-3.5">
                 <span>
                   <b className="block">
                     {p.galoesMes} {p.galoesMes === 1 ? "galão" : "galões"}/mês

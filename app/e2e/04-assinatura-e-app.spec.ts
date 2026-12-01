@@ -151,6 +151,29 @@ test.describe.serial("Plano mensal e app próprio", () => {
     await expect(cartao.locator(".selo", { hasText: "ligado" })).toBeVisible();
   });
 
+  test("site da loja: dá para voltar ao ÁguaPrajá (e quem vem da vitrine não fica preso na loja)", async ({ browser }) => {
+    const slug = ler("slug");
+    const visitante = await browser.newPage();
+    // Pelo link da própria loja: liga o app da loja; a página inicial passa a ser a da loja.
+    await visitante.goto(`/l/${slug}/abrir`);
+    await visitante.goto("/");
+    await expect(visitante).toHaveURL(new RegExp(`/l/${slug}$`));
+    // O "ÁguaPrajá" do rodapé leva de volta para o site do ÁguaPrajá.
+    await visitante.getByRole("link", { name: "ÁguaPrajá", exact: true }).click();
+    await expect(visitante).toHaveURL(/\/$/);
+    await visitante.goto("/");
+    await expect(visitante).toHaveURL(/\/$/);
+
+    // Pela vitrine do ÁguaPrajá: tem "Voltar ao ÁguaPrajá" e o "Entrar" não prende na loja.
+    await visitante.goto(`/l/${slug}?de=aguapraja`);
+    await expect(visitante.getByRole("link", { name: "← Voltar ao ÁguaPrajá" })).toBeVisible();
+    await visitante.getByRole("link", { name: /Já sou cliente|Entrar/ }).first().click();
+    await expect(visitante).toHaveURL(/\/entrar/);
+    await visitante.goto("/");
+    await expect(visitante).toHaveURL(/\/$/);
+    await visitante.close();
+  });
+
   test("com app próprio: a loja vê 'Seu app está no ar' e o cliente vê o convite para instalar", async ({ page, context }) => {
     await entrar(page, TEL.loja);
     await page.goto("/loja/marca");

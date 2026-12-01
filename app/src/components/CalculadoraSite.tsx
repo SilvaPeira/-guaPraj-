@@ -173,7 +173,7 @@ export default function CalculadoraSite({ lojas }: { lojas: LojaVitrine[] }) {
                       {l.aceitaAssinantes && plano ? "Assinar" : "Pedir"}
                     </Link>
                     {l.slug && (
-                      <Link href={`/l/${l.slug}`} className="rounded-full border-2 border-verde px-4 py-2.5 text-center font-bold text-verde">
+                      <Link href={`/l/${l.slug}?de=aguapraja`} className="rounded-full border-2 border-verde px-4 py-2.5 text-center font-bold text-verde">
                         Ver loja
                       </Link>
                     )}
