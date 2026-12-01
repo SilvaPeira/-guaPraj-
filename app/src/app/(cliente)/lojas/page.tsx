@@ -10,7 +10,8 @@ import { formatarKm } from "@/lib/geo";
 import { formatarReais } from "@/lib/validacao";
 import { Topo, Vazio } from "@/components/ui";
 import { planoAtivoDoCliente } from "@/lib/assinaturas";
-import { custoMensalPlano, lerOrdem, ORDENS, ordenarLojas } from "@/lib/ordenar-lojas";
+import { custoMensalPlano, lerOrdem, melhoresPrecos, ORDENS, ordenarLojas } from "@/lib/ordenar-lojas";
+import { CARTAO_OFERTA, ofertasDa, SelosOferta } from "@/components/SeloOferta";
 import { textoEntregaPlano } from "@/lib/texto-entrega";
 
 export const metadata: Metadata = { title: "Distribuidoras" };
@@ -35,6 +36,8 @@ export default async function Lojas({ searchParams }: PageProps<"/lojas">) {
   const ordens = meuPlano ? ORDENS.filter((o) => o.valor !== "plano") : ORDENS;
   const ordem = ordens.some((o) => o.valor === lerOrdem(sp.ordem)) ? lerOrdem(sp.ordem) : "distancia";
   lojas = ordenarLojas(lojas, ordem, galoesMes);
+  // Destaque dos preços mais baratos (quem já assina não vê sugestão de plano, só o avulso).
+  const destaque = melhoresPrecos(lojas, meuPlano ? 0 : galoesMes);
   const link = (mudar: { filtro?: string; ordem?: string }) => {
     const q = new URLSearchParams();
     const f = mudar.filtro ?? filtro;
@@ -114,12 +117,19 @@ export default async function Lojas({ searchParams }: PageProps<"/lojas">) {
           </Vazio>
         )}
 
-        {lojas.map(({ loja, distanciaKm, entregaAqui, precoGalaoCentavos, planos }) => {
+        {lojas.map((item) => {
+          const { loja, distanciaKm, entregaAqui, precoGalaoCentavos, planos } = item;
+          const ofertas = ofertasDa(item, destaque, galoesMes);
           const custo = meuPlano ? null : custoMensalPlano(planos, galoesMes, precoGalaoCentavos);
           const plano = custo?.plano ?? null;
           const desconto = plano ? descontoPercentual(plano, precoGalaoCentavos) : 0;
           return (
-            <article key={loja.id} className="cartao pilha">
+            <article key={loja.id} className={`cartao pilha ${ofertas.length ? CARTAO_OFERTA : ""}`}>
+              {ofertas.length > 0 && (
+                <div>
+                  <SelosOferta ofertas={ofertas} />
+                </div>
+              )}
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h2 className="text-[17px] font-bold">{loja.nome}</h2>

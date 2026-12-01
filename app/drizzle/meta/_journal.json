@@ -141,6 +141,13 @@
       "when": 1795688541788,
       "tag": "0019_pix_loja",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796119824094,
+      "tag": "0020_essencial_250",
+      "breakpoints": true
     }
   ]
 }

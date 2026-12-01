@@ -12,7 +12,7 @@ export type PlanoApp = typeof schema.planosApp.$inferSelect;
 
 /** Ponto de partida: Essencial e Completo (só o Completo tem app próprio). */
 export const PLANOS_APP_SUGERIDOS: Omit<typeof schema.planosApp.$inferInsert, "id">[] = [
-  { nome: "Essencial", precoCentavos: 4490, descricao: "Pedidos, assinaturas e pagamento pelo app (Pix e cartão).", limiteAssinantes: 100, limiteEntregadores: 3, pagamentoOnline: true, produtosExtras: true, appProprio: false, ordem: 1 },
+  { nome: "Essencial", precoCentavos: 4490, descricao: "Pedidos, assinaturas e pagamento pelo app (Pix e cartão).", limiteAssinantes: 250, limiteEntregadores: 3, pagamentoOnline: true, produtosExtras: true, appProprio: false, ordem: 1 },
   { nome: "Completo", precoCentavos: 9990, descricao: "Tudo do Essencial, sem limites, e o app próprio com a marca da sua loja.", limiteAssinantes: null, limiteEntregadores: null, pagamentoOnline: true, produtosExtras: true, appProprio: true, ordem: 2 },
 ];
 

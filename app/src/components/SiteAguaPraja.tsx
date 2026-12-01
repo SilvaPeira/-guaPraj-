@@ -12,7 +12,7 @@ const brl = (c: number) => (c / 100).toLocaleString("pt-BR", { style: "currency"
 
 /** Quando o admin ainda não cadastrou planos, mostra os do documento. */
 const PLANOS_PADRAO = [
-  { id: "e", nome: "Essencial", precoCentavos: 4490, descricao: "Pedidos, assinaturas e pagamento pelo app (Pix e cartão).", limiteAssinantes: 100, limiteEntregadores: 3, pagamentoOnline: true, produtosExtras: true, appProprio: false },
+  { id: "e", nome: "Essencial", precoCentavos: 4490, descricao: "Pedidos, assinaturas e pagamento pelo app (Pix e cartão).", limiteAssinantes: 250, limiteEntregadores: 3, pagamentoOnline: true, produtosExtras: true, appProprio: false },
   { id: "c", nome: "Completo", precoCentavos: 9990, descricao: "Tudo do Essencial, sem limites, e o app próprio com a marca da sua loja.", limiteAssinantes: null, limiteEntregadores: null, pagamentoOnline: true, produtosExtras: true, appProprio: true },
 ];
 

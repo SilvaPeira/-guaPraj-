@@ -7,6 +7,7 @@ import { distanciaKm, formatarKm, RAIO_RETIRADA_KM } from "@/lib/geo";
 import type { LojaVitrine } from "@/lib/vitrine";
 import { melhoresPrecos, ORDENS, ordenarLojas, type OrdemLojas } from "@/lib/ordenar-lojas";
 import { textoEntrega, textoEntregaAvulso, textoEntregaPlano } from "@/lib/texto-entrega";
+import { CARTAO_OFERTA, ofertasDa, SelosOferta } from "@/components/SeloOferta";
 
 // Site público: calcula o consumo da família e mostra as distribuidoras logo abaixo.
 // A localização é opcional e fica só no navegador (não é enviada a lugar nenhum).
@@ -165,28 +166,14 @@ export default function CalculadoraSite({ lojas }: { lojas: LojaVitrine[] }) {
           <ul className="flex flex-col gap-3">
             {lista.slice(0, 20).map((item) => {
               const { l, km, entrega, retirada } = item;
-              const ofertas = [
-                destaque.plano.has(item) && { pct: destaque.plano.get(item)!, texto: `Plano mais barato para ${galoes} galões` },
-                destaque.avulso.has(item) && { pct: destaque.avulso.get(item)!, texto: "Galão avulso mais barato" },
-              ].filter((o): o is { pct: number; texto: string } => !!o);
+              const ofertas = ofertasDa(item, destaque, galoes);
               const plano = sugerir(l.planos, galoes);
               const avulsoMes = l.precoGalaoCentavos && galoes ? l.precoGalaoCentavos * galoes : null;
               const economia = plano && avulsoMes && plano.galoesMes >= galoes ? avulsoMes - plano.precoCentavos : 0;
               const ver = l.slug ? `/l/${l.slug}` : "/entrar";
               return (
-                <li key={l.id} className={`rounded-3xl p-4 ${ofertas.length ? "border-2 border-oferta shadow-[0_6px_24px_-10px_rgba(251,191,36,.7)]" : "border border-borda"}`}>
-                  {ofertas.map((o) => (
-                    <div key={o.texto} className="mb-2 flex items-center gap-3 rounded-2xl bg-oferta-claro p-2">
-                      <span className="flex w-[92px] flex-none flex-col items-center justify-center rounded-xl bg-oferta px-2 py-1.5 text-oferta-esc">
-                        <b className="text-[22px] leading-none">{o.pct >= 1 ? `${o.pct}%` : "★"}</b>
-                        <span className="whitespace-nowrap text-[10px] font-extrabold uppercase tracking-wide">{o.pct >= 1 ? "mais barato" : "menor preço"}</span>
-                      </span>
-                      <span className="text-sm font-bold leading-snug text-oferta-esc">
-                        ★ {o.texto}
-                        {o.pct >= 1 && <span className="block text-xs font-semibold">que a média das outras distribuidoras</span>}
-                      </span>
-                    </div>
-                  ))}
+                <li key={l.id} className={`rounded-3xl p-4 ${ofertas.length ? CARTAO_OFERTA : "border border-borda"}`}>
+                  <SelosOferta ofertas={ofertas} />
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <b className="text-lg">{l.nome}</b>

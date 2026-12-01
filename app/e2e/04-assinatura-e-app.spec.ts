@@ -16,6 +16,17 @@ test.describe.serial("Plano mensal e app próprio", () => {
     // Sem aceitar o resumo (frequência, dia, horário), o botão fica travado.
     const assinar = page.getByRole("button", { name: /Assinar por R\$/ });
     await expect(assinar).toBeDisabled();
+    // Quanto fica por mês: plano + taxa (R$ 3,00) × entregas escolhidas; na retirada, só o plano.
+    const resumo = page.getByRole("region", { name: "Quanto fica por mês" });
+    await expect(resumo.getByText(/entregas? × R\$\s3,00/)).toBeVisible();
+    await expect(resumo.getByText("Total por mês")).toBeVisible();
+    const comEntrega = await resumo.locator("b").last().textContent();
+    await page.locator("label", { hasText: "Vou retirar" }).click();
+    await expect(resumo.getByText("sem taxa")).toBeVisible();
+    await expect(resumo.locator("b").last()).not.toHaveText(comEntrega!);
+    await page.locator("label", { hasText: "Entregar em casa" }).click();
+    await expect(resumo.locator("b").last()).toHaveText(comEntrega!);
+    await expect(assinar).toContainText(comEntrega!);
     await page.locator("input[name=aceite]").check();
     await assinar.click();
     await expect(page).toHaveURL(/\/assinatura\?nova=1/);

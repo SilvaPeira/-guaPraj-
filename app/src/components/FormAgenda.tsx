@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import EscolhaHorario, { valorInicialPlano, type ValorHorario } from "./EscolhaHorario";
 import type { AgendaPlano } from "@/db/schema";
 import type { RegrasCliente } from "@/lib/opcoes-pedido";
-import { galoesPorMes, textoAceite } from "@/lib/agenda";
+import { galoesPorMes, textoAceite, entregasPorMes } from "@/lib/agenda";
 import { enviarSemLimpar } from "@/lib/formulario";
 
 const DIAS = [
@@ -31,7 +31,12 @@ type Props = {
   inicial?: { agenda: AgendaPlano; modo: "entrega" | "retirada" } | null;
   precoCascoCentavos?: number | null;
   textoBotao: string;
+  /** Ao assinar: preço do plano e taxa por entrega, para mostrar o total do mês (e no botão). */
+  precoPlanoCentavos?: number;
+  taxaEntregaCentavos?: number;
 };
+
+const brl = (c: number) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 function sugerirQtd(planoGaloes: number, freq: Freq, nDias: number) {
   const entregas = freq === "semanal" ? nDias * 4.33 : freq === "quinzenal" ? 2.17 : 1;
@@ -53,6 +58,10 @@ export default function FormAgenda(p: Props) {
 
   const porMes = galoesPorMes({ frequencia: freq, dias, qtdPorEntrega: qtd });
   const diferenca = porMes - p.planoGaloes;
+  // Total do mês: plano + taxa × entregas escolhidas. Na retirada, só o plano.
+  const nEntregas = entregasPorMes({ frequencia: freq, dias });
+  const taxa = modo === "entrega" ? (p.taxaEntregaCentavos ?? 0) : 0;
+  const totalMes = p.precoPlanoCentavos !== undefined ? p.precoPlanoCentavos + taxa * nEntregas : null;
   const texto = dias.length ? textoAceite({ frequencia: freq, dias, qtdPorEntrega: qtd, tipoHorario: horario.tipo as "exato" | "janela" | "periodo", inicio: horario.inicio, fim: horario.fim }, modo) : "";
   // Qualquer mudança exige confirmar a ciência de novo.
   const mudou = <T,>(fn: (v: T) => void) => (v: T) => {
@@ -176,6 +185,43 @@ export default function FormAgenda(p: Props) {
         </section>
       )}
 
+      {totalMes !== null && dias.length > 0 && (
+        <section className="cartao pilha" aria-label="Quanto fica por mês">
+          <h2 className="titulo-secao">Quanto fica por mês</h2>
+          <div className="flex justify-between text-[15px]">
+            <span>Plano ({p.planoGaloes} galões)</span>
+            <b>{brl(p.precoPlanoCentavos!)}</b>
+          </div>
+          {modo === "entrega" ? (
+            taxa > 0 ? (
+              <div className="flex justify-between text-[15px]">
+                <span>
+                  Entrega: {nEntregas} {nEntregas === 1 ? "entrega" : "entregas"} × {brl(taxa)}
+                </span>
+                <b>{brl(taxa * nEntregas)}</b>
+              </div>
+            ) : (
+              <div className="flex justify-between text-[15px] text-verde">
+                <span>Entrega</span>
+                <b>grátis</b>
+              </div>
+            )
+          ) : (
+            <div className="flex justify-between text-[15px] text-verde">
+              <span>Retirada na loja</span>
+              <b>sem taxa</b>
+            </div>
+          )}
+          <div className="flex justify-between border-t border-borda pt-2 text-lg">
+            <b>Total por mês</b>
+            <b>{brl(totalMes)}</b>
+          </div>
+          {modo === "entrega" && taxa > 0 && (
+            <p className="text-xs text-tinta-suave">A taxa é cobrada em cada entrega. Em meses com uma entrega a mais ou a menos, o total muda um pouco.</p>
+          )}
+        </section>
+      )}
+
       {texto && (
         <label className="escolha items-start border-2 border-acai bg-acai-claro">
           <input type="checkbox" name="aceite" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-verde" />
@@ -185,7 +231,7 @@ export default function FormAgenda(p: Props) {
 
       {estado.erro && <p role="alert" className="aviso-erro">{estado.erro}</p>}
       <button className="botao" disabled={enviando || !aceite || !dias.length}>
-        {enviando ? "Salvando…" : p.textoBotao}
+        {enviando ? "Salvando…" : totalMes !== null && dias.length ? `Assinar por ${brl(totalMes)}/mês` : p.textoBotao}
       </button>
     </form>
   );

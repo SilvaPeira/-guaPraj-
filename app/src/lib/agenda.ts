@@ -33,6 +33,12 @@ export function proximasEntregas(a: AgendaPlano, de: string, quantas: number, li
 }
 
 /** Entregas por mês (média) e galões por mês que a agenda gera. */
+/** Entregas por mês (aproximado): toda semana ≈ 4,33 por dia escolhido; a cada 15 dias ≈ 2; mensal = 1. */
+export function entregasPorMes(a: Pick<AgendaPlano, "frequencia" | "dias">): number {
+  const n = a.frequencia === "semanal" ? a.dias.length * 4.33 : a.frequencia === "quinzenal" ? 2.17 : 1;
+  return Math.max(a.dias.length ? 1 : 0, Math.round(n));
+}
+
 export function galoesPorMes(a: Pick<AgendaPlano, "frequencia" | "dias" | "qtdPorEntrega">): number {
   const entregasMes = a.frequencia === "semanal" ? a.dias.length * 4.33 : a.frequencia === "quinzenal" ? 2.17 : 1;
   return Math.round(entregasMes * a.qtdPorEntrega);

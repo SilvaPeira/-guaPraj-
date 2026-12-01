@@ -80,6 +80,8 @@ export default async function Assinar({ params }: PageProps<"/assinar/[planoId]"
               podeRetirar={podeRetirar}
               precoCascoCentavos={casco && podeVender(casco) ? casco.precoCentavos : null}
               textoBotao={`Assinar por ${formatarReais(plano.precoCentavos)}/mês`}
+              precoPlanoCentavos={plano.precoCentavos}
+              taxaEntregaCentavos={loja.taxaEntregaCentavos}
             />
             <p className="text-xs leading-relaxed text-tinta-suave">
               Pagamento: por enquanto a mensalidade é paga na primeira entrega de cada mês (Pix para a loja ou dinheiro). A cobrança automática
