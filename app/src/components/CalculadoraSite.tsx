@@ -176,9 +176,9 @@ export default function CalculadoraSite({ lojas }: { lojas: LojaVitrine[] }) {
                 <li key={l.id} className={`rounded-3xl p-4 ${ofertas.length ? "border-2 border-oferta shadow-[0_6px_24px_-10px_rgba(251,191,36,.7)]" : "border border-borda"}`}>
                   {ofertas.map((o) => (
                     <div key={o.texto} className="mb-2 flex items-center gap-3 rounded-2xl bg-oferta-claro p-2">
-                      <span className="flex min-w-[72px] flex-col items-center justify-center rounded-xl bg-oferta px-2 py-1.5 text-oferta-esc">
+                      <span className="flex w-[92px] flex-none flex-col items-center justify-center rounded-xl bg-oferta px-2 py-1.5 text-oferta-esc">
                         <b className="text-[22px] leading-none">{o.pct >= 1 ? `${o.pct}%` : "★"}</b>
-                        <span className="text-[10px] font-extrabold uppercase tracking-wide">{o.pct >= 1 ? "mais barato" : "menor preço"}</span>
+                        <span className="whitespace-nowrap text-[10px] font-extrabold uppercase tracking-wide">{o.pct >= 1 ? "mais barato" : "menor preço"}</span>
                       </span>
                       <span className="text-sm font-bold leading-snug text-oferta-esc">
                         ★ {o.texto}
