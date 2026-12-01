@@ -163,12 +163,16 @@ test.describe.serial("Admin e distribuidora", () => {
     await expect(cartao).toBeVisible();
     await cartao.getByRole("button", { name: "Aprovar" }).click();
     await expect(cartao.getByRole("button", { name: "Aprovar" })).toHaveCount(0);
+    // Sem plano grátis: ao ser aprovada, a loja ganha 30 dias de teste com o Completo.
+    const em29 = new Date(Date.now() - 3 * 3600_000 + 29 * 86400_000).toISOString().slice(0, 10).split("-").reverse().join("/");
+    await expect(cartao.getByText(`Grátis até ${em29}`)).toBeVisible();
+    await expect(cartao.getByText(/^Completo/).first()).toBeVisible();
 
     await cartao.getByRole("button", { name: "Editar plano" }).click();
     await escolherOpcao(cartao.locator("select[name=planoId]"), /^Completo/);
     const daqui30 = new Date(Date.now() + 30 * 86400_000).toISOString().slice(0, 10);
     await cartao.getByLabel("Pago até").fill(daqui30);
-    await cartao.getByRole("button", { name: "Salvar" }).click();
+    await cartao.getByRole("button", { name: "Salvar", exact: true }).click();
     await expect(cartao.getByText(/Salvo|salvo/)).toBeVisible();
   });
 
@@ -298,7 +302,7 @@ test.describe.serial("Admin e distribuidora", () => {
     await item.getByRole("button", { name: "Editar" }).click();
     await item.getByLabel("Nome").fill("Gelo em cubos 5 kg");
     await item.locator("input[type=file]").setInputFiles(FOTO_PNG);
-    await item.getByRole("button", { name: "Salvar" }).click();
+    await item.getByRole("button", { name: "Salvar", exact: true }).click();
     item = page.locator("li", { hasText: "Gelo em cubos 5 kg" });
     await expect(item).toBeVisible();
     await expect(item.getByRole("img", { name: "Gelo em cubos 5 kg" })).toBeVisible();

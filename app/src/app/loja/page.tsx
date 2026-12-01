@@ -11,12 +11,14 @@ import { sair } from "../entrar/actions";
 import Sininho from "@/components/Sininho";
 import AtivarAvisos from "@/components/AtivarAvisos";
 import { chavePublicaPush, naoLidos } from "@/lib/notificar";
+import { calcularSituacao, listarPlanosApp } from "@/lib/planos-app";
 
 export const metadata: Metadata = { title: "Agenda" };
 
 export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
   const { loja, db } = await exigirLoja();
   const sp = await searchParams;
+  const situacao = calcularSituacao(loja, await listarPlanosApp());
   const hoje = agoraLocal().data;
   const data = typeof sp.data === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.data) ? sp.data : hoje;
   const dias = Array.from({ length: 7 }, (_, i) => somarDias(hoje, i));
@@ -68,6 +70,19 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
           </div>
         )}
 
+        {loja.status === "aprovada" && !situacao.noAr && (
+          <Link href="/loja/plano" className="aviso-erro block text-sm">
+            <b>Sua loja está fora do ar para os clientes.</b>{" "}
+            {situacao.escolhido ? `O ${situacao.escolhido.nome} venceu` : "Você ainda não tem plano"}: novos clientes não veem a loja e não fazem pedidos. Os planos e entregas que já existem continuam.{" "}
+            <u>Escolher e pagar o plano</u>
+          </Link>
+        )}
+        {loja.status === "aprovada" && situacao.noAr && situacao.gratisAte && (
+          <Link href="/loja/plano" className="aviso-info block text-sm">
+            <b>Teste grátis até {situacao.gratisAte.slice(8, 10)}/{situacao.gratisAte.slice(5, 7)}</b>, com tudo do plano {situacao.vigente?.nome}. Depois, escolha o seu plano para continuar no ar.{" "}
+            <u>Ver planos</u>
+          </Link>
+        )}
         {loja.status === "aprovada" && (
           <>
             <AtivarAvisos chavePublica={chavePublicaPush()} para="loja" soConvite />

@@ -8,8 +8,8 @@ import { normalizarTelefone } from "@/lib/telefone";
 import { criarTokenSenha } from "@/lib/otp";
 import { urlBase } from "@/lib/url";
 import { urlLegivel } from "@/lib/dominio";
-import { PLANOS_APP_SUGERIDOS } from "@/lib/planos-app";
-import { agoraLocal } from "@/lib/tempo";
+import { listarPlanosApp, PLANOS_APP_SUGERIDOS, planoDoTeste, TESTE_GRATIS_DIAS } from "@/lib/planos-app";
+import { agoraLocal, somarDias } from "@/lib/tempo";
 
 export async function mudarStatusLoja(form: FormData) {
   await exigirUsuario(["admin"]);
@@ -18,9 +18,22 @@ export async function mudarStatusLoja(form: FormData) {
   if (!["aprovada", "suspensa", "pendente"].includes(status) || !/^[0-9a-f-]{36}$/.test(id)) return;
   const obs = String(form.get("observacao") ?? "").trim().slice(0, 300) || null;
   const db = await getDb();
+  const [antes] = await db
+    .select({ planoAppId: schema.lojas.planoAppId, pagoAte: schema.lojas.planoAppPagoAte, gratisAte: schema.lojas.gratisAte })
+    .from(schema.lojas)
+    .where(eq(schema.lojas.id, id))
+    .limit(1);
+  if (!antes) return;
+  // Não tem plano grátis: na primeira aprovação, a loja ganha o teste grátis
+  // (TESTE_GRATIS_DIAS, com o plano mais completo). Quem já pagou ou já testou não ganha de novo.
+  let teste: { planoAppId: string; gratisAte: string } | null = null;
+  if (status === "aprovada" && !antes.pagoAte && !antes.gratisAte) {
+    const plano = planoDoTeste(await listarPlanosApp());
+    if (plano) teste = { planoAppId: antes.planoAppId ?? plano.id, gratisAte: somarDias(agoraLocal().data, TESTE_GRATIS_DIAS - 1) };
+  }
   await db
     .update(schema.lojas)
-    .set({ status: status as "aprovada" | "suspensa" | "pendente", observacaoAdmin: obs })
+    .set({ status: status as "aprovada" | "suspensa" | "pendente", observacaoAdmin: obs, ...(teste ?? {}) })
     .where(eq(schema.lojas.id, id));
   revalidatePath("/admin");
   revalidatePath("/admin/lojas");

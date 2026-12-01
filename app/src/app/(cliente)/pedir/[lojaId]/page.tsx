@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { schema } from "@/db";
 import { exigirCliente } from "@/lib/cliente";
@@ -9,7 +9,7 @@ import { distanciaKm, RAIO_RETIRADA_KM } from "@/lib/geo";
 import { datasDisponiveis, regrasParaCliente } from "@/lib/opcoes-pedido";
 import { Topo, Vazio } from "@/components/ui";
 import { aceitaOnline } from "@/lib/mercadopago";
-import { ehExtra, recursosDaLoja } from "@/lib/planos-app";
+import { ehExtra, recursosDaLoja, lojaNoAr } from "@/lib/planos-app";
 import FormPedido from "./FormPedido";
 import { urlFoto } from "@/components/FotoProduto";
 
@@ -40,6 +40,8 @@ export default async function Pedir({ params, searchParams }: PageProps<"/pedir/
       saldo = a.saldo;
     }
   }
+  // Loja fora do ar: pedido avulso não; compra adicional de quem já assina continua.
+  if (!assinaturaId && !(await lojaNoAr(loja.id))) redirect("/lojas?indisponivel=1");
 
   const produtos = await db.select().from(schema.produtos).where(eq(schema.produtos.lojaId, loja.id)).orderBy(asc(schema.produtos.ordem), asc(schema.produtos.nome));
   const galao = produtos.find((p) => p.categoria === "agua_galao" && podeVender(p));

@@ -3,6 +3,7 @@ import { and, eq, getTableColumns, inArray } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { distanciaKm, RAIO_RETIRADA_KM } from "./geo";
 import { podeVender } from "./catalogo";
+import { calcularSituacao, listarPlanosApp } from "./planos-app";
 
 export type Plano = typeof schema.planos.$inferSelect;
 
@@ -29,7 +30,9 @@ export async function lojasQueAtendem(ponto: { lat: number; lng: number }): Prom
   const { logo: _logo, capa: _capa, ...colunas } = getTableColumns(schema.lojas);
   void _logo;
   void _capa;
-  const lojas = await db.select(colunas).from(schema.lojas).where(eq(schema.lojas.status, "aprovada"));
+  const planosApp = await listarPlanosApp();
+  // Só lojas no ar (plano pago em dia ou no teste grátis).
+  const lojas = (await db.select(colunas).from(schema.lojas).where(eq(schema.lojas.status, "aprovada"))).filter((l) => calcularSituacao(l, planosApp).noAr);
   const candidatas = lojas
     .map((loja) => {
       const d = distanciaKm(ponto, loja);

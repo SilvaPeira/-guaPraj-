@@ -23,7 +23,7 @@ export default async function PlanosApp() {
       <main className="conteudo">
         <p className="text-sm text-tinta-suave">
           As lojas escolhem o plano em <b>Ajustes → Meu plano</b>. Plano pago passa a valer quando você registra o pagamento em <b>Lojas</b>. Sem plano pago em dia, a loja
-          fica com as regras do plano grátis. Limite vazio = ilimitado.
+          fica fora do ar para os clientes. Loja nova ganha 30 dias de teste grátis ao ser aprovada. Limite vazio = ilimitado.
         </p>
 
         {planos.length === 0 && (

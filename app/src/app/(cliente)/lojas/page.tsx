@@ -71,6 +71,7 @@ export default async function Lojas({ searchParams }: PageProps<"/lojas">) {
             </span>
           </Link>
         )}
+        {sp.indisponivel && <p className="aviso-info text-sm">Essa distribuidora não está recebendo pedidos no momento. Veja as outras abaixo.</p>}
         <nav className="flex flex-wrap gap-2" aria-label="Filtrar">
           {(
             [

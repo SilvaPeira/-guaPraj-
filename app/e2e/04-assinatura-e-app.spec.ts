@@ -117,7 +117,7 @@ test.describe.serial("Plano mensal e app próprio", () => {
     const cartao = page.locator("article", { hasText: LOJA.nome });
     await cartao.getByRole("button", { name: "Editar plano" }).click();
     await escolherOpcao(cartao.locator("select[name=planoId]"), /^Essencial/);
-    await cartao.getByRole("button", { name: "Salvar" }).click();
+    await cartao.getByRole("button", { name: "Salvar", exact: true }).click();
     await expect(cartao.getByText(/Salvo|salvo/)).toBeVisible();
 
     // O cartão mostra que o app próprio desligou.
@@ -141,16 +141,22 @@ test.describe.serial("Plano mensal e app próprio", () => {
     await entrar(page, TEL.admin);
     await page.goto("/admin/lojas");
     const cartao = page.locator("article", { hasText: LOJA.nome });
+    // Encerra o teste grátis da aprovação (senão a loja não fica devendo).
+    if (await cartao.getByLabel("Não cobrar até (grátis)").inputValue()) {
+      await cartao.getByLabel("Não cobrar até (grátis)").fill("");
+      await cartao.getByRole("button", { name: "Salvar benefício" }).click();
+      await expect(cartao.getByText("Benefícios removidos.")).toBeVisible();
+    }
     // Essencial sem pagamento: fica aguardando.
     await cartao.getByRole("button", { name: "Editar plano" }).click();
     await escolherOpcao(cartao.locator("select[name=planoId]"), /^Essencial/);
     await cartao.getByLabel("Pago até").fill("");
-    await cartao.getByRole("button", { name: "Salvar" }).click();
+    await cartao.getByRole("button", { name: "Salvar", exact: true }).click();
     await expect(cartao.getByText(/aguardando pagamento/)).toBeVisible();
     await expect(cartao.locator(".selo", { hasText: "Mensalidade em aberto" })).toBeVisible();
 
     await cartao.getByRole("button", { name: /Recebi a mensalidade/ }).click();
-    await expect(cartao.getByRole("status")).toContainText(/Mensalidade registrada\. Pago até \d{2}\/\d{2}\/\d{4}/);
+    await expect(cartao.getByRole("status").filter({ hasText: "Mensalidade registrada" })).toContainText(/Mensalidade registrada\. Pago até \d{2}\/\d{2}\/\d{4}/);
     await expect(cartao.getByText(/aguardando pagamento/)).toHaveCount(0);
     await expect(cartao.locator(".selo", { hasText: "Mensalidade paga" })).toBeVisible();
     await expect(cartao.getByText(/Essencial · pago até \d{2}\/\d{2}\/\d{4}/)).toBeVisible();
@@ -160,6 +166,35 @@ test.describe.serial("Plano mensal e app próprio", () => {
     // Volta para o Completo (os próximos testes dependem).
     await cartao.getByRole("button", { name: "Ativar Completo por 30 dias (com app próprio)" }).click();
     await expect(cartao.locator(".selo", { hasText: "ligado" })).toBeVisible();
+  });
+
+  test("sem plano pago (e sem teste grátis), a loja sai do ar para os clientes; ao pagar, volta", async ({ page, browser }) => {
+    await entrar(page, TEL.admin);
+    await page.goto("/admin/lojas");
+    const cartao = page.locator("article", { hasText: LOJA.nome });
+    await cartao.getByRole("button", { name: "Editar plano" }).click();
+    await cartao.locator("select[name=planoId]").selectOption("");
+    await cartao.getByRole("button", { name: "Salvar", exact: true }).click();
+    await expect(cartao.getByText("Sem plano · fora do ar")).toBeVisible();
+
+    const visitante = await browser.newPage();
+    await visitante.goto("/");
+    await expect(visitante.locator("li", { hasText: LOJA.nome })).toHaveCount(0);
+
+    // A loja vê o aviso no painel.
+    const lojaPage = await browser.newPage();
+    await entrar(lojaPage, TEL.loja);
+    await expect(lojaPage.getByText("Sua loja está fora do ar para os clientes.")).toBeVisible();
+
+    // Pagou: volta ao ar.
+    await cartao.getByRole("button", { name: "Ativar Completo por 30 dias (com app próprio)" }).click();
+    await expect(cartao.locator(".selo", { hasText: "ligado" })).toBeVisible();
+    await visitante.goto("/");
+    await expect(visitante.locator("li", { hasText: LOJA.nome })).toHaveCount(1);
+    await lojaPage.goto("/loja");
+    await expect(lojaPage.getByText("Sua loja está fora do ar para os clientes.")).toHaveCount(0);
+    await visitante.close();
+    await lojaPage.close();
   });
 
   test("site da loja: dá para voltar ao ÁguaPrajá (e quem vem da vitrine não fica preso na loja)", async ({ browser }) => {
@@ -248,7 +283,7 @@ test.describe.serial("Plano mensal e app próprio", () => {
     await cartao.getByRole("button", { name: "Salvar benefício" }).click();
     await expect(cartao.getByText(/Grátis até/).first()).toBeVisible();
     await loja.reload();
-    await expect(loja.getByText("Cortesia do ÁguaPrajá")).toBeVisible();
+    await expect(loja.getByText("Período grátis")).toBeVisible();
 
     // Data no passado é recusada.
     await cartao.getByLabel("Não cobrar até (grátis)").fill("2020-01-01");
@@ -261,7 +296,7 @@ test.describe.serial("Plano mensal e app próprio", () => {
     await cartao.getByRole("button", { name: "Salvar benefício" }).click();
     await expect(cartao.getByRole("status").filter({ hasText: "Benefícios removidos" })).toBeVisible();
     await loja.reload();
-    await expect(loja.getByText("Cortesia do ÁguaPrajá")).toHaveCount(0);
+    await expect(loja.getByText("Período grátis")).toHaveCount(0);
     await loja.close();
   });
 });

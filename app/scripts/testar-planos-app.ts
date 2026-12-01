@@ -1,7 +1,7 @@
 // Teste dos planos do ÁguaPrajá para as distribuidoras. Rodar: npm run test:planos-app
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "../src/db";
-import { aceitaNovoAssinante, calcularSituacao, PLANOS_APP_SUGERIDOS, recursosDaLoja, type PlanoApp } from "../src/lib/planos-app";
+import { aceitaNovoAssinante, calcularSituacao, planoDoTeste, PLANOS_APP_SUGERIDOS, recursosDaLoja, type PlanoApp } from "../src/lib/planos-app";
 import { aceitaOnline, conectarSimulado } from "../src/lib/mercadopago";
 import { criarPedido, ErroPedido } from "../src/lib/pedidos";
 
@@ -27,6 +27,17 @@ async function main() {
   confere("Completo vencido volta ao básico", [venc.vigente, venc.vencido, venc.recursos.appProprio], [null, true, false]);
   const ess = calcularSituacao({ planoAppId: "p0", planoAppPagoAte: "2026-11-25" }, planos, "2026-11-25");
   confere("Essencial (último dia pago) vale, sem app próprio", [ess.vigente?.nome, ess.recursos.appProprio], ["Essencial", false]);
+
+  // Sem plano grátis: no ar só com plano pago em dia ou no teste grátis.
+  confere("sem planos cadastrados: loja no ar", calcularSituacao({ planoAppId: null, planoAppPagoAte: null }, [], "2026-11-25").noAr, true);
+  confere("sem plano escolhido: fora do ar", sem.noAr, false);
+  confere("pago em dia: no ar", pago.noAr, true);
+  confere("vencido: fora do ar", venc.noAr, false);
+  const teste = calcularSituacao({ planoAppId: "p1", planoAppPagoAte: null, gratisAte: "2026-12-24" }, planos, "2026-11-25");
+  confere("teste grátis em dia: no ar, Completo, sem cobrar", [teste.noAr, teste.vigente?.nome, teste.valorCentavos], [true, "Completo", 0]);
+  const fimTeste = calcularSituacao({ planoAppId: "p1", planoAppPagoAte: null, gratisAte: "2026-11-24" }, planos, "2026-11-25");
+  confere("teste grátis acabou: fora do ar", [fimTeste.noAr, fimTeste.vencido], [false, true]);
+  confere("plano do teste: o com app próprio (Completo)", planoDoTeste(planos)?.nome, "Completo");
 
   // No banco
   const db = await getDb();

@@ -3,7 +3,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { podeVender } from "./catalogo";
 import { mediasDasLojas, textoNota } from "./avaliacoes";
-import { aceitaNovoAssinante, recursosDaLoja } from "./planos-app";
+import { aceitaNovoAssinante, situacaoDaLoja } from "./planos-app";
 
 // Distribuidoras para o site público (calculadora → lojas disponíveis).
 // Só o que a loja já mostra para qualquer cliente: nome, bairro, área, preços e planos.
@@ -61,7 +61,9 @@ export async function lojasDaVitrine(): Promise<LojaVitrine[]> {
   const saida: LojaVitrine[] = [];
   for (const l of lojas) {
     const galao = galoes.filter((g) => g.lojaId === l.id && podeVender(g)).sort((a, b) => a.precoCentavos - b.precoCentavos)[0];
-    const [rec, aceita] = await Promise.all([recursosDaLoja(l.id), aceitaNovoAssinante(l.id)]);
+    const [sit, aceita] = await Promise.all([situacaoDaLoja(l.id), aceitaNovoAssinante(l.id)]);
+    if (!sit.noAr) continue; // sem plano pago (ou teste) em dia: fora do ar
+    const rec = sit.recursos;
     saida.push({
       ...l,
       precoGalaoCentavos: galao?.precoCentavos ?? null,

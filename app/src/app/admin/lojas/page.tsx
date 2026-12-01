@@ -128,7 +128,7 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <b>Plano ÁguaPrajá</b>
                   <span className="text-sm">
-                    {s.vigente ? s.vigente.nome : planosApp.length ? "Básico" : "Sem planos cadastrados"}
+                    {s.vigente ? s.vigente.nome : planosApp.length ? "Sem plano · fora do ar" : "Sem planos cadastrados"}
                     {s.vigente && s.vigente.precoCentavos > 0 && s.pagoAte && !s.gratisAte ? ` · pago até ${dataBr(s.pagoAte)}` : ""}
                   </span>
                   {s.escolhido && s.escolhido.precoCentavos > 0 && (

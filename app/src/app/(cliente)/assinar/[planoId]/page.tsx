@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { and, eq, inArray } from "drizzle-orm";
 import { schema } from "@/db";
 import { exigirCliente } from "@/lib/cliente";
@@ -11,6 +11,7 @@ import { formatarReais } from "@/lib/validacao";
 import { Topo, Vazio } from "@/components/ui";
 import FormAgenda from "@/components/FormAgenda";
 import { assinar } from "../../assinatura/actions";
+import { lojaNoAr } from "@/lib/planos-app";
 
 export const metadata: Metadata = { title: "Assinar plano" };
 
@@ -26,6 +27,7 @@ export default async function Assinar({ params }: PageProps<"/assinar/[planoId]"
     .limit(1);
   if (!linha) notFound();
   const { plano, loja } = linha;
+  if (!(await lojaNoAr(loja.id))) redirect("/lojas?indisponivel=1");
 
   const [ativa] = await db
     .select({ id: schema.assinaturas.id })

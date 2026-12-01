@@ -4,7 +4,7 @@ import { and, eq, gte, inArray, lt, lte, ne, notInArray, sql } from "drizzle-orm
 import { getDb, schema } from "@/db";
 import { capacidadeDaJanela, entregaNaData, proximasEntregas, sobrepoe, validarHorario, type TipoHorario } from "./agenda";
 import { estornarCancelados } from "./mercadopago";
-import { ehExtra, recursosDaLoja } from "./planos-app";
+import { ehExtra, situacaoDaLoja } from "./planos-app";
 export { textoAceite } from "./agenda";
 import { podeVender } from "./catalogo";
 import { distanciaKm } from "./geo";
@@ -80,7 +80,9 @@ export function erroPagamento(forma: "online" | "na_entrega", meio: MeioPagament
 
 export async function criarPedido(n: NovoPedido): Promise<{ id: string; numero: number }> {
   const db = await getDb();
-  const { produtosExtras } = await recursosDaLoja(n.lojaId); // fora da transação (PGlite tem 1 conexão)
+  const sit = await situacaoDaLoja(n.lojaId); // fora da transação (PGlite tem 1 conexão)
+  const { produtosExtras } = sit.recursos;
+  if (!sit.noAr && !n.assinaturaId) throw new ErroPedido("Esta distribuidora não está recebendo pedidos no momento.");
   return db.transaction(async (tx) => {
     const [loja] = await tx.select().from(schema.lojas).where(and(eq(schema.lojas.id, n.lojaId), eq(schema.lojas.status, "aprovada"))).limit(1);
     if (!loja) throw new ErroPedido("Esta distribuidora não está disponível.");

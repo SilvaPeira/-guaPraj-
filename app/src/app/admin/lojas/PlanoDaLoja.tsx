@@ -25,7 +25,7 @@ export default function PlanoDaLoja(p: Props) {
           Plano
           {/* key: quando o valor muda por fora (ex.: "Recebi a mensalidade"), o campo mostra o novo, não o antigo. */}
           <select key={p.planoId ?? ""} className="entrada min-h-11" name="planoId" defaultValue={p.planoId ?? ""}>
-            <option value="">Nenhum (regras do grátis)</option>
+            <option value="">Nenhum (loja fora do ar)</option>
             {p.planos.map((x) => (
               <option key={x.id} value={x.id}>
                 {x.nome} · {x.precoCentavos ? brl(x.precoCentavos) : "grátis"}

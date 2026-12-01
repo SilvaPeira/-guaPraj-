@@ -5,7 +5,10 @@ import { agoraLocal } from "./tempo";
 
 // Planos do ÁguaPrajá para as distribuidoras (seção 7 do documento).
 // O admin cria os planos; a loja escolhe; as regras valem no app inteiro.
-// Plano pago vencido → a loja volta às regras do plano grátis.
+// Não existe plano grátis: loja nova ganha 30 dias de teste com tudo liberado
+// (ao ser aprovada). Sem plano pago em dia depois disso, a loja sai do ar para os
+// clientes (não aparece e não recebe pedidos nem assinaturas novas) até pagar;
+// o que já existe (planos e entregas agendadas) continua.
 // Nenhum plano cadastrado → nada é limitado (o app funciona como antes).
 
 export type PlanoApp = typeof schema.planosApp.$inferSelect;
@@ -29,7 +32,10 @@ export type Recursos = {
 };
 
 const SEM_LIMITES: Recursos = { limiteAssinantes: null, limiteEntregadores: null, pagamentoOnline: true, produtosExtras: true, appProprio: true };
-/** Sem plano grátis cadastrado, quem não pagou fica com o básico do documento. */
+/** Dias de teste grátis da loja nova (com tudo do plano Completo). */
+export const TESTE_GRATIS_DIAS = 30;
+
+/** Fora do ar (sem plano pago): o mínimo, para o painel e o que já existe continuarem. */
 const BASICO: Recursos = { limiteAssinantes: 15, limiteEntregadores: 1, pagamentoOnline: false, produtosExtras: false, appProprio: false };
 
 export type SituacaoPlano = {
@@ -46,6 +52,8 @@ export type SituacaoPlano = {
   gratisAte: string | null;
   /** Desconto do admin valendo agora. */
   desconto: { percentual: number; ate: string | null } | null;
+  /** A loja aparece para os clientes e recebe pedidos e assinaturas novos? (plano pago ou teste em dia) */
+  noAr: boolean;
 };
 
 /** Benefícios que o admin pode dar na mensalidade (desconto e/ou período grátis). */
@@ -86,8 +94,7 @@ export function calcularSituacao(
   // Grátis (cortesia) ou 100% de desconto: o plano vale sem precisar registrar pagamento.
   const pago =
     !!escolhido && (escolhido.precoCentavos === 0 || !!gratisAte || valorCentavos === 0 || (!!loja.planoAppPagoAte && loja.planoAppPagoAte >= hoje));
-  const gratis = planos.filter((p) => p.ativo && p.precoCentavos === 0).sort((a, b) => a.ordem - b.ordem)[0] ?? null;
-  const vigente = pago ? escolhido : gratis;
+  const vigente = pago ? escolhido : null;
   return {
     escolhido,
     vigente,
@@ -97,7 +104,19 @@ export function calcularSituacao(
     valorCentavos,
     gratisAte,
     desconto,
+    noAr: planos.length === 0 || pago,
   };
+}
+
+/** Plano do teste grátis: o mais completo à venda (app próprio; senão o de maior ordem). */
+export function planoDoTeste(planos: PlanoApp[]): PlanoApp | null {
+  const pagos = planos.filter((p) => p.ativo && p.precoCentavos > 0);
+  return pagos.find((p) => p.appProprio) ?? pagos.sort((a, b) => b.ordem - a.ordem)[0] ?? null;
+}
+
+/** A loja está no ar para os clientes? */
+export async function lojaNoAr(lojaId: string): Promise<boolean> {
+  return (await situacaoDaLoja(lojaId)).noAr;
 }
 
 export async function situacaoDaLoja(lojaId: string): Promise<SituacaoPlano> {

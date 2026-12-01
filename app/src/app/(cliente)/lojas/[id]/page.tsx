@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { and, asc, eq } from "drizzle-orm";
 import { schema } from "@/db";
 import { exigirCliente } from "@/lib/cliente";
@@ -11,7 +11,7 @@ import { frequenciaTexto, simular } from "@/lib/simulador";
 import { distanciaKm, formatarKm } from "@/lib/geo";
 import { podeVender } from "@/lib/catalogo";
 import { agruparPorCategoria, mapaCategorias } from "@/lib/categorias";
-import { ehExtra, recursosDaLoja } from "@/lib/planos-app";
+import { ehExtra, recursosDaLoja, lojaNoAr } from "@/lib/planos-app";
 import { formatarReais } from "@/lib/validacao";
 import { textoEntregaAvulso, textoEntregaPlano } from "@/lib/texto-entrega";
 import { Topo } from "@/components/ui";
@@ -54,6 +54,8 @@ export default async function Loja({ params }: PageProps<"/lojas/[id]">) {
   // Plano mensal: o cliente assina com UMA distribuidora; avulso pode pedir em qualquer uma.
   const plano = await planoAtivoDoCliente(usuario.id);
   const assinaAqui = plano?.lojaId === loja.id;
+  // Loja fora do ar (sem plano pago em dia): só quem já assina com ela continua vendo.
+  if (!assinaAqui && !(await lojaNoAr(loja.id))) redirect("/lojas?indisponivel=1");
   const linkPedir = (itemId?: string) => {
     const u = new URLSearchParams();
     if (itemId) u.set("item", itemId);

@@ -42,10 +42,15 @@ export default async function MeuPlano() {
       <main className="conteudo">
         <section className="cartao-elevado pilha">
           <span className="text-sm text-tinta-suave">Valendo agora</span>
-          <b className="font-titulo text-2xl">{s.vigente?.nome ?? (todos.length ? "Básico" : "Sem limites (fase de testes)")}</b>
+          <b className="font-titulo text-2xl">{s.vigente?.nome ?? (todos.length ? "Nenhum: loja fora do ar" : "Sem limites (fase de testes)")}</b>
+          {!s.noAr && (
+            <p className="aviso-erro text-sm">
+              Sem plano pago em dia, a loja não aparece para clientes novos e não recebe pedidos nem assinaturas novas. Os planos e entregas que já existem continuam.
+            </p>
+          )}
           {s.gratisAte ? (
             <p className="text-sm">
-              <span className="selo selo-verde">Cortesia do ÁguaPrajá</span> Grátis até <b>{dataBr(s.gratisAte)}</b>.
+              <span className="selo selo-verde">Período grátis</span> Grátis até <b>{dataBr(s.gratisAte)}</b>. Depois, pague o plano para continuar no ar.
             </p>
           ) : (
             s.vigente && s.vigente.precoCentavos > 0 && s.pagoAte && <p className="text-sm">Pago até {dataBr(s.pagoAte)}.</p>

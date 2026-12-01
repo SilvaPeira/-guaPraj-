@@ -145,7 +145,7 @@ export default function SiteAguaPraja({
       </section>
 
       {/* Planos */}
-      <Secao id="planos" chapeu="Planos para distribuidoras" titulo="Comece grátis. Cresça quando quiser.">
+      <Secao id="planos" chapeu="Planos para distribuidoras" titulo="Teste grátis por 30 dias. Depois, escolha o seu plano.">
         <p className="-mt-3 mb-6 text-tinta-suave">Para o cliente, o ÁguaPrajá é sempre gratuito.</p>
         <div className={`grid gap-4 ${vitrine.length >= 3 ? "md:grid-cols-3" : vitrine.length === 2 ? "md:grid-cols-2" : ""}`}>
           {vitrine.map((p) => {
