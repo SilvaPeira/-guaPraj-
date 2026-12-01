@@ -4,12 +4,13 @@ import { redirect } from "next/navigation";
 import { exigirCliente } from "@/lib/cliente";
 import { mediasDasLojas, textoNota } from "@/lib/avaliacoes";
 import { marcaAtual } from "@/lib/marca";
-import { descontoPercentual, lojasQueAtendem, planoSugerido } from "@/lib/lojas-proximas";
+import { descontoPercentual, lojasQueAtendem } from "@/lib/lojas-proximas";
 import { simular } from "@/lib/simulador";
 import { formatarKm } from "@/lib/geo";
 import { formatarReais } from "@/lib/validacao";
 import { Topo, Vazio } from "@/components/ui";
 import { planoAtivoDoCliente } from "@/lib/assinaturas";
+import { custoMensalPlano, lerOrdem, ORDENS, ordenarLojas } from "@/lib/ordenar-lojas";
 
 export const metadata: Metadata = { title: "Distribuidoras" };
 
@@ -29,6 +30,19 @@ export default async function Lojas({ searchParams }: PageProps<"/lojas">) {
   const notas = await mediasDasLojas(lojas.map((l) => l.loja.id));
   if (filtro === "entrega") lojas = lojas.filter((l) => l.entregaAqui);
   if (filtro === "retirada") lojas = lojas.filter((l) => l.loja.fazRetirada);
+  // Quem já assina não vê sugestão de plano, então também não ordena por plano.
+  const ordens = meuPlano ? ORDENS.filter((o) => o.valor !== "plano") : ORDENS;
+  const ordem = ordens.some((o) => o.valor === lerOrdem(sp.ordem)) ? lerOrdem(sp.ordem) : "distancia";
+  lojas = ordenarLojas(lojas, ordem, galoesMes);
+  const link = (mudar: { filtro?: string; ordem?: string }) => {
+    const q = new URLSearchParams();
+    const f = mudar.filtro ?? filtro;
+    const o = mudar.ordem ?? ordem;
+    if (f !== "todas") q.set("filtro", f);
+    if (o !== "distancia") q.set("ordem", o);
+    const s = q.toString();
+    return s ? `/lojas?${s}` : "/lojas";
+  };
 
   return (
     <>
@@ -63,7 +77,7 @@ export default async function Lojas({ searchParams }: PageProps<"/lojas">) {
           ).map(([v, t]) => (
             <Link
               key={v}
-              href={v === "todas" ? "/lojas" : `/lojas?filtro=${v}`}
+              href={link({ filtro: v })}
               aria-current={filtro === v ? "page" : undefined}
               className={`flex min-h-11 items-center rounded-full border px-3.5 text-sm font-semibold ${filtro === v ? "border-verde bg-verde text-white" : "border-borda2 bg-white"}`}
             >
@@ -71,6 +85,26 @@ export default async function Lojas({ searchParams }: PageProps<"/lojas">) {
             </Link>
           ))}
         </nav>
+        {lojas.length > 1 && (
+          <nav className="flex flex-wrap items-center gap-2" aria-label="Ordenar">
+            <span className="text-sm font-semibold text-tinta-suave">Ordenar:</span>
+            {ordens.map((o) => (
+              <Link
+                key={o.valor}
+                href={link({ ordem: o.valor })}
+                aria-current={ordem === o.valor ? "true" : undefined}
+                className={`flex min-h-11 items-center rounded-full border px-3.5 text-sm font-semibold ${ordem === o.valor ? "border-floresta bg-floresta text-white" : "border-borda2 bg-white"}`}
+              >
+                {o.rotulo}
+              </Link>
+            ))}
+          </nav>
+        )}
+        {ordem === "plano" && (
+          <p className="text-sm text-tinta-suave">
+            Pelo custo do mês para {galoesMes} galões: o plano que cobre a sua família e, se ele for menor, os galões que faltam pelo preço avulso.
+          </p>
+        )}
 
         {lojas.length === 0 && (
           <Vazio>
@@ -80,7 +114,8 @@ export default async function Lojas({ searchParams }: PageProps<"/lojas">) {
         )}
 
         {lojas.map(({ loja, distanciaKm, entregaAqui, precoGalaoCentavos, planos }) => {
-          const plano = meuPlano ? null : planoSugerido(planos, galoesMes);
+          const custo = meuPlano ? null : custoMensalPlano(planos, galoesMes, precoGalaoCentavos);
+          const plano = custo?.plano ?? null;
           const desconto = plano ? descontoPercentual(plano, precoGalaoCentavos) : 0;
           return (
             <article key={loja.id} className="cartao pilha">
@@ -111,6 +146,11 @@ export default async function Lojas({ searchParams }: PageProps<"/lojas">) {
                     <b className="block">
                       {plano.galoesMes} galões · {formatarReais(plano.precoCentavos)}/mês
                     </b>
+                    {custo && custo.faltam > 0 && (
+                      <span className="block text-sm">
+                        + {custo.faltam} avulso{custo.faltam > 1 ? "s" : ""}: {formatarReais(custo.totalCentavos)} no mês
+                      </span>
+                    )}
                   </div>
                   {desconto > 0 && <span className="selo bg-acai text-white">−{desconto}%</span>}
                 </div>

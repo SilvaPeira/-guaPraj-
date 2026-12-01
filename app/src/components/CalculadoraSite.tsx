@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { simular, frequenciaTexto, type Moradores } from "@/lib/simulador";
 import { distanciaKm, formatarKm, RAIO_RETIRADA_KM } from "@/lib/geo";
 import type { LojaVitrine } from "@/lib/vitrine";
+import { melhoresPrecos, ORDENS, ordenarLojas, type OrdemLojas } from "@/lib/ordenar-lojas";
 
 // Site público: calcula o consumo da família e mostra as distribuidoras logo abaixo.
 // A localização é opcional e fica só no navegador (não é enviada a lugar nenhum).
@@ -20,6 +21,7 @@ export default function CalculadoraSite({ lojas }: { lojas: LojaVitrine[] }) {
   const [mais, setMais] = useState(false);
   const [ponto, setPonto] = useState<Ponto | null>(null);
   const [local, setLocal] = useState<"" | "buscando" | "negado">("");
+  const [ordem, setOrdem] = useState<OrdemLojas>("distancia");
   const r = useMemo(() => simular(m, { calor, cozinha }), [m, calor, cozinha]);
   const set = (k: keyof Moradores) => (v: number) => setM((x) => ({ ...x, [k]: Math.max(0, Math.min(20, v)) }));
 
@@ -36,18 +38,33 @@ export default function CalculadoraSite({ lojas }: { lojas: LojaVitrine[] }) {
     );
   };
 
+  const galoes = r?.galoesMes ?? 0;
+
   const lista = useMemo(() => {
     const comDist = lojas.map((l) => {
       const km = ponto ? distanciaKm(ponto, l) : null;
       const entrega = km === null ? null : l.fazEntrega && km <= l.raioKm;
       const retirada = km === null ? null : l.fazRetirada && km <= RAIO_RETIRADA_KM;
-      return { l, km, entrega, retirada };
+      return {
+        l,
+        km,
+        entrega,
+        retirada,
+        // Campos da ordenação (sem localização, a distância não conta).
+        distanciaKm: km ?? 0,
+        entregaAqui: !!entrega,
+        precoGalaoCentavos: l.precoGalaoCentavos,
+        planos: l.planos.map((p) => ({ ...p, ativo: true })),
+      };
     });
-    if (!ponto) return comDist;
-    return comDist.filter((x) => x.entrega || x.retirada).sort((a, b) => Number(b.entrega) - Number(a.entrega) || a.km! - b.km!);
-  }, [lojas, ponto]);
-
-  const galoes = r?.galoesMes ?? 0;
+    const visiveis = ponto ? comDist.filter((x) => x.entrega || x.retirada) : comDist;
+    // "Mais perto" só existe com a localização; sem ela, fica a ordem de sempre.
+    if (ordem === "distancia" && !ponto) return visiveis;
+    return ordenarLojas(visiveis, ordem, galoes);
+  }, [lojas, ponto, ordem, galoes]);
+  const ordens = ORDENS.filter((o) => o.valor !== "distancia" || ponto);
+  // Depois do cálculo: destaca o galão avulso e o plano mais baratos entre as lojas mostradas.
+  const destaque = useMemo(() => melhoresPrecos(lista, galoes), [lista, galoes]);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
@@ -118,6 +135,23 @@ export default function CalculadoraSite({ lojas }: { lojas: LojaVitrine[] }) {
           </p>
         )}
 
+        {lista.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Ordenar">
+            <span className="text-sm font-semibold text-tinta-suave">Ordenar:</span>
+            {ordens.map((o) => (
+              <button
+                key={o.valor}
+                type="button"
+                aria-pressed={ordem === o.valor}
+                onClick={() => setOrdem(o.valor)}
+                className={`rounded-full border px-3.5 py-2 text-sm font-semibold ${ordem === o.valor ? "border-floresta bg-floresta text-white" : "border-borda bg-white"}`}
+              >
+                {o.rotulo}
+              </button>
+            ))}
+          </div>
+        )}
+
         {lista.length === 0 ? (
           <div className="rounded-3xl border border-borda p-6 text-center">
             <p className="font-semibold">{lojas.length === 0 ? "As primeiras distribuidoras estão chegando." : "Ainda não tem distribuidora atendendo o seu endereço."}</p>
@@ -128,13 +162,22 @@ export default function CalculadoraSite({ lojas }: { lojas: LojaVitrine[] }) {
           </div>
         ) : (
           <ul className="flex flex-col gap-3">
-            {lista.slice(0, 20).map(({ l, km, entrega, retirada }) => {
+            {lista.slice(0, 20).map((item) => {
+              const { l, km, entrega, retirada } = item;
+              const avulsoMaisBarato = destaque.avulso.has(item);
+              const planoMaisBarato = destaque.plano.has(item);
               const plano = sugerir(l.planos, galoes);
               const avulsoMes = l.precoGalaoCentavos && galoes ? l.precoGalaoCentavos * galoes : null;
               const economia = plano && avulsoMes && plano.galoesMes >= galoes ? avulsoMes - plano.precoCentavos : 0;
               const ver = l.slug ? `/l/${l.slug}` : "/entrar";
               return (
-                <li key={l.id} className="rounded-3xl border border-borda p-4">
+                <li key={l.id} className={`rounded-3xl p-4 ${avulsoMaisBarato || planoMaisBarato ? "border-2 border-verde" : "border border-borda"}`}>
+                  {(avulsoMaisBarato || planoMaisBarato) && (
+                    <div className="mb-2 flex flex-wrap gap-1.5 text-xs">
+                      {planoMaisBarato && <span className="rounded-full bg-verde px-2.5 py-1 font-bold text-white">★ Plano mais barato para {galoes} galões</span>}
+                      {avulsoMaisBarato && <span className="rounded-full bg-verde px-2.5 py-1 font-bold text-white">★ Galão avulso mais barato</span>}
+                    </div>
+                  )}
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <b className="text-lg">{l.nome}</b>

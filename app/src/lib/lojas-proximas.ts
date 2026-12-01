@@ -15,12 +15,7 @@ export type LojaProxima = {
   planos: Plano[];
 };
 
-/** O menor plano ativo que cobre a necessidade; se nenhum cobre, o maior. */
-export function planoSugerido(planos: Plano[], galoesMes: number): Plano | null {
-  const ativos = planos.filter((p) => p.ativo).sort((a, b) => a.galoesMes - b.galoesMes);
-  if (!ativos.length) return null;
-  return ativos.find((p) => p.galoesMes >= galoesMes) ?? ativos[ativos.length - 1];
-}
+export { planoSugerido } from "./ordenar-lojas";
 
 export function descontoPercentual(plano: Plano, precoAvulso: number | null): number {
   if (!precoAvulso) return 0;
