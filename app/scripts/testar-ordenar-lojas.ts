@@ -38,11 +38,17 @@ confere("custo: plano inativo não conta", custoMensalPlano([plano(8, 6000, fals
 confere("não muda a lista original", nomes(lojas), "ABCD");
 
 const m12 = melhoresPrecos(lojas, 12);
-confere("destaque avulso: B (R$ 8)", nomes([...m12.avulso]), "B");
-confere("destaque plano p/ 12: B (R$ 92 com avulsos)", nomes([...m12.plano]), "B");
-confere("destaque plano p/ 8: B (R$ 60)", nomes([...melhoresPrecos(lojas, 8).plano]), "B");
-const empate = [lojas[0], { ...lojas[2], nome: "E", precoGalaoCentavos: 1300 }];
-confere("empate no avulso: destaca as duas", nomes([...melhoresPrecos(empate, 12).avulso]), "AE");
+confere("destaque avulso: B (R$ 8)", nomes([...m12.avulso.keys()]), "B");
+// Média das outras: (13 + 10 + 9) / 3 = R$ 10,67 → R$ 8 é 25% mais barato.
+confere("avulso: % mais barato que a média das outras", [...m12.avulso.values()], [25]);
+confere("destaque plano p/ 12: B (R$ 92 com avulsos)", nomes([...m12.plano.keys()]), "B");
+// Outras com plano: A R$ 130 e C R$ 100 (média R$ 115) → R$ 92 é 20% mais barato.
+confere("plano: % mais barato que a média das outras", [...m12.plano.values()], [20]);
+confere("destaque plano p/ 8: B (R$ 60)", nomes([...melhoresPrecos(lojas, 8).plano.keys()]), "B");
+const empate = [lojas[0], { ...lojas[2], nome: "E", precoGalaoCentavos: 1300 }, lojas[1]];
+confere("empate no menor avulso: destaca as duas", nomes([...melhoresPrecos([lojas[1], { ...lojas[3], nome: "F", precoGalaoCentavos: 800 }, lojas[0]], 12).avulso.keys()]), "BF");
+confere("lojas com preços diferentes: só a menor", nomes([...melhoresPrecos(empate, 12).avulso.keys()]), "B");
+confere("todas com o mesmo preço: sem destaque", melhoresPrecos([lojas[0], { ...lojas[2], precoGalaoCentavos: 1300 }], 12).avulso.size, 0);
 confere("uma loja só: sem destaque", melhoresPrecos([lojas[0]], 12).avulso.size, 0);
 confere("sem consumo calculado: sem destaque de plano", melhoresPrecos(lojas, 0).plano.size, 0);
 

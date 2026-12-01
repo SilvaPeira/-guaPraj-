@@ -60,18 +60,22 @@ export function ordenarLojas<L extends LojaOrdenavel>(lojas: L[], ordem: OrdemLo
 
 /**
  * Destaques depois do cálculo: a loja do galão avulso mais barato e a do plano mais
- * barato para o consumo da família (custo do mês). Só com 2 lojas ou mais para comparar.
- * Empate: fica com todas as que empataram no menor valor.
+ * barato para o consumo da família (custo do mês), com quanto % sai mais barato que a
+ * média das outras lojas. Empate no menor valor: destaca todas as que empataram.
+ * Sem outra loja mais cara para comparar (ou todas iguais), não há destaque.
  */
-export function melhoresPrecos<L extends LojaOrdenavel>(lojas: L[], galoesMes: number): { avulso: Set<L>; plano: Set<L> } {
+export function melhoresPrecos<L extends LojaOrdenavel>(lojas: L[], galoesMes: number): { avulso: Map<L, number>; plano: Map<L, number> } {
   const menores = (valor: (l: L) => number | null) => {
     const com = lojas.map((l) => ({ l, v: valor(l) })).filter((x): x is { l: L; v: number } => x.v !== null);
-    if (com.length < 2) return new Set<L>();
     const min = Math.min(...com.map((x) => x.v));
-    return new Set(com.filter((x) => x.v === min).map((x) => x.l));
+    const outras = com.filter((x) => x.v !== min);
+    if (!outras.length) return new Map<L, number>();
+    const media = outras.reduce((t, x) => t + x.v, 0) / outras.length;
+    const pct = Math.round((1 - min / media) * 100);
+    return new Map(com.filter((x) => x.v === min).map((x) => [x.l, pct] as const));
   };
   return {
     avulso: menores((l) => l.precoGalaoCentavos),
-    plano: galoesMes > 0 ? menores((l) => custoMensalPlano(l.planos, galoesMes, l.precoGalaoCentavos)?.totalCentavos ?? null) : new Set<L>(),
+    plano: galoesMes > 0 ? menores((l) => custoMensalPlano(l.planos, galoesMes, l.precoGalaoCentavos)?.totalCentavos ?? null) : new Map<L, number>(),
   };
 }

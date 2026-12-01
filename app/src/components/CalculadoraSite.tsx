@@ -164,20 +164,28 @@ export default function CalculadoraSite({ lojas }: { lojas: LojaVitrine[] }) {
           <ul className="flex flex-col gap-3">
             {lista.slice(0, 20).map((item) => {
               const { l, km, entrega, retirada } = item;
-              const avulsoMaisBarato = destaque.avulso.has(item);
-              const planoMaisBarato = destaque.plano.has(item);
+              const ofertas = [
+                destaque.plano.has(item) && { pct: destaque.plano.get(item)!, texto: `Plano mais barato para ${galoes} galões` },
+                destaque.avulso.has(item) && { pct: destaque.avulso.get(item)!, texto: "Galão avulso mais barato" },
+              ].filter((o): o is { pct: number; texto: string } => !!o);
               const plano = sugerir(l.planos, galoes);
               const avulsoMes = l.precoGalaoCentavos && galoes ? l.precoGalaoCentavos * galoes : null;
               const economia = plano && avulsoMes && plano.galoesMes >= galoes ? avulsoMes - plano.precoCentavos : 0;
               const ver = l.slug ? `/l/${l.slug}` : "/entrar";
               return (
-                <li key={l.id} className={`rounded-3xl p-4 ${avulsoMaisBarato || planoMaisBarato ? "border-2 border-verde" : "border border-borda"}`}>
-                  {(avulsoMaisBarato || planoMaisBarato) && (
-                    <div className="mb-2 flex flex-wrap gap-1.5 text-xs">
-                      {planoMaisBarato && <span className="rounded-full bg-verde px-2.5 py-1 font-bold text-white">★ Plano mais barato para {galoes} galões</span>}
-                      {avulsoMaisBarato && <span className="rounded-full bg-verde px-2.5 py-1 font-bold text-white">★ Galão avulso mais barato</span>}
+                <li key={l.id} className={`rounded-3xl p-4 ${ofertas.length ? "border-2 border-oferta shadow-[0_6px_24px_-10px_rgba(251,191,36,.7)]" : "border border-borda"}`}>
+                  {ofertas.map((o) => (
+                    <div key={o.texto} className="mb-2 flex items-center gap-3 rounded-2xl bg-oferta-claro p-2">
+                      <span className="flex min-w-[72px] flex-col items-center justify-center rounded-xl bg-oferta px-2 py-1.5 text-oferta-esc">
+                        <b className="text-[22px] leading-none">{o.pct >= 1 ? `${o.pct}%` : "★"}</b>
+                        <span className="text-[10px] font-extrabold uppercase tracking-wide">{o.pct >= 1 ? "mais barato" : "menor preço"}</span>
+                      </span>
+                      <span className="text-sm font-bold leading-snug text-oferta-esc">
+                        ★ {o.texto}
+                        {o.pct >= 1 && <span className="block text-xs font-semibold">que a média das outras distribuidoras</span>}
+                      </span>
                     </div>
-                  )}
+                  ))}
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <b className="text-lg">{l.nome}</b>

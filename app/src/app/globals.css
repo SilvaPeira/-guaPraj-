@@ -24,6 +24,10 @@
   --color-borda: #dce6df;
   --color-borda2: #c9d8ce;
   --color-cinza-claro: #eceFed;
+  /* Oferta (melhor preço): amarelo que chama atenção, com texto marrom legível. */
+  --color-oferta: #fbbf24;
+  --color-oferta-esc: #713f12;
+  --color-oferta-claro: #fef6dc;
   --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
   --font-titulo: var(--font-sora), var(--font-inter), sans-serif;
 }
