@@ -1,3 +1,6 @@
 # documento da ideia (plano de negócio) fica fora do repositório
 *.docx
 ~$*
+
+# Códigos de recuperação e outros segredos baixados (nunca versionar)
+*recovery-codes*

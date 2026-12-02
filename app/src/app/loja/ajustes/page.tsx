@@ -38,6 +38,13 @@ export default async function Ajustes() {
           </span>
           <span aria-hidden="true">›</span>
         </Link>
+        <Link href="/conta/senha" className="cartao flex items-center justify-between gap-2">
+          <span>
+            <b className="block">Alterar senha</b>
+            <span className="text-sm text-tinta-suave">A senha que você usa para entrar no app</span>
+          </span>
+          <span aria-hidden="true">›</span>
+        </Link>
         <section className="cartao pilha">
           <b>App ÁguaPrajá</b>
           <p className="text-sm text-tinta-suave">

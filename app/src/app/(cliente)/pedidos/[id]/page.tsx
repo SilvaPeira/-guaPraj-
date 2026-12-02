@@ -15,6 +15,7 @@ import AvaliarPedido from "@/components/AvaliarPedido";
 import { cancelarPedido } from "../../assinatura/actions";
 import { pagarAgora } from "./actions";
 import { aceitaOnline, podePagarOnline } from "@/lib/mercadopago";
+import { urlFotoEntregador } from "@/lib/foto";
 
 export const metadata: Metadata = { title: "Pedido" };
 
@@ -55,6 +56,17 @@ export default async function Pedido({ params, searchParams }: PageProps<"/pedid
             ? "A pagar na entrega"
             : "A pagar na retirada";
   const meio = textoMeio(p);
+  // Quem vai entregar (só foto e nome; nunca CPF nem celular), enquanto a entrega está em andamento.
+  const [entregador] =
+    p.entregadorId && p.modo === "entrega" && ["confirmado", "separacao", "saiu"].includes(p.status)
+      ? await db
+          .select({ id: schema.entregadores.id, foto: schema.entregadores.foto, nome: schema.usuarios.nome })
+          .from(schema.entregadores)
+          .innerJoin(schema.usuarios, eq(schema.usuarios.id, schema.entregadores.usuarioId))
+          .where(and(eq(schema.entregadores.lojaId, loja.id), eq(schema.entregadores.usuarioId, p.entregadorId)))
+          .limit(1)
+      : [];
+  const fotoEntregador = entregador ? urlFotoEntregador(entregador) : null;
   const passos = p.modo === "entrega" ? PASSOS_ENTREGA : PASSOS_RETIRADA;
   const atual = (passos as readonly string[]).indexOf(p.status);
   const horaEvento = (s: string) => {
@@ -103,6 +115,23 @@ export default async function Pedido({ params, searchParams }: PageProps<"/pedid
             </div>
             <span className={`selo ${COR_STATUS[p.status]}`}>{ROTULO_STATUS[p.status]}</span>
           </div>
+          {entregador && (
+            <section className="flex items-center gap-3 rounded-[var(--raio-campo,12px)] bg-verde-claro p-3" aria-label="Seu entregador">
+              {fotoEntregador ? (
+                // eslint-disable-next-line @next/next/no-img-element -- a foto vem de uma rota própria, já pequena
+                <img src={fotoEntregador} alt={`Foto de ${entregador.nome ?? "seu entregador"}`} className="size-12 flex-none rounded-full object-cover" />
+              ) : (
+                <span className="flex size-12 flex-none items-center justify-center rounded-full bg-white text-xl" aria-hidden="true">
+                  🛵
+                </span>
+              )}
+              <span className="text-sm">
+                Seu entregador
+                <br />
+                <b className="text-base">{entregador.nome ?? "Entregador da loja"}</b>
+              </span>
+            </section>
+          )}
           {p.codigoRetirada && (
             <p className="aviso-info">
               Código de retirada: <b className="font-titulo text-xl tracking-widest">{p.codigoRetirada}</b>

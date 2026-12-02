@@ -72,9 +72,14 @@ export default async function Entregas() {
 
         <div className="flex items-center justify-between gap-2">
           <h2 className="titulo-secao">Suas entregas</h2>
-          <Link href="/entregas/feitas" className="link-texto text-sm">
-            Entregas feitas
-          </Link>
+          <span className="flex gap-3">
+            <Link href="/entregas/feitas" className="link-texto text-sm">
+              Entregas feitas
+            </Link>
+            <Link href="/conta/senha" className="link-texto text-sm">
+              Alterar senha
+            </Link>
+          </span>
         </div>
         <p className="aviso-info text-sm">
           {pendentes ? `${pendentes} entrega(s) para fazer.` : minhas.length ? "Tudo entregue por hoje." : "A loja ainda não passou nenhuma entrega para você hoje."} Só aparecem as

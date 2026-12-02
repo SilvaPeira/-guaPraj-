@@ -42,6 +42,9 @@ export default async function Cadastro() {
             <Link href="/avisos" className="flex min-h-12 items-center justify-between text-[15px] font-semibold">
               Avisos e notificações <span aria-hidden="true">›</span>
             </Link>
+            <Link href="/conta/senha" className="flex min-h-12 items-center justify-between text-[15px] font-semibold">
+              Alterar senha <span aria-hidden="true">›</span>
+            </Link>
             {u.papel === "cliente" && !marca && (
               <Link href="/loja/cadastro" className="flex min-h-12 items-center justify-between text-[15px] font-semibold">
                 Tenho uma distribuidora: cadastrar minha loja <span aria-hidden="true">›</span>

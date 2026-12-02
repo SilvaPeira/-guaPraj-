@@ -9,7 +9,20 @@ import { prepararFotoQuadrada } from "@/lib/imagem";
  * A imagem é recortada em quadrado e reduzida no próprio aparelho antes de enviar.
  * Envia "foto" (data URL) ou "remover_foto"=1.
  */
-export default function CampoFoto({ atualUrl = null, travado = false }: { atualUrl?: string | null; travado?: boolean }) {
+export default function CampoFoto({
+  atualUrl = null,
+  travado = false,
+  alt = "Foto do produto",
+  dica = "Foto quadrada, fundo claro. Vende mais!",
+  podeRemover = true,
+}: {
+  atualUrl?: string | null;
+  travado?: boolean;
+  alt?: string;
+  dica?: string;
+  /** Foto obrigatória (ex.: entregador): sem o botão "Remover foto". */
+  podeRemover?: boolean;
+}) {
   const [nova, setNova] = useState("");
   const [remover, setRemover] = useState(false);
   const [erro, setErro] = useState("");
@@ -39,7 +52,7 @@ export default function CampoFoto({ atualUrl = null, travado = false }: { atualU
       <input type="hidden" name="foto" value={remover ? "" : nova} />
       <input type="hidden" name="remover_foto" value={remover ? "1" : ""} />
       {previa ? (
-        <img src={previa} alt="Foto do produto" className="size-20 flex-none rounded-xl border border-borda object-cover" />
+        <img src={previa} alt={alt} className="size-20 flex-none rounded-xl border border-borda object-cover" />
       ) : (
         <span className="flex size-20 flex-none items-center justify-center rounded-xl border-2 border-dashed border-borda2 text-xs text-tinta-suave">sem foto</span>
       )}
@@ -48,7 +61,7 @@ export default function CampoFoto({ atualUrl = null, travado = false }: { atualU
           {lendo ? "Preparando…" : previa ? "Trocar foto" : "Adicionar foto"}
           <input ref={input} type="file" accept="image/*" className="sr-only" disabled={travado} onChange={(e) => receber(e.target.files?.[0])} />
         </label>
-        {previa && !travado && (
+        {previa && !travado && podeRemover && (
           <button type="button" className="text-sm font-semibold text-tinta-suave underline" onClick={() => {
               setNova("");
               setRemover(true);
@@ -56,7 +69,7 @@ export default function CampoFoto({ atualUrl = null, travado = false }: { atualU
             Remover foto
           </button>
         )}
-        {!previa && <span className="text-xs text-tinta-suave">Foto quadrada, fundo claro. Vende mais!</span>}
+        {!previa && <span className="text-xs text-tinta-suave">{dica}</span>}
         {erro && (
           <span role="alert" className="text-xs font-semibold text-terra-esc">
             {erro}

@@ -199,6 +199,10 @@ export const entregadores = pgTable(
     id: id(),
     lojaId: uuid("loja_id").notNull().references(() => lojas.id, { onDelete: "cascade" }),
     usuarioId: uuid("usuario_id").notNull().references(() => usuarios.id, { onDelete: "cascade" }),
+    /** CPF (só números), para a loja identificar o entregador. */
+    cpf: text("cpf"),
+    /** Foto do rosto (data URL JPEG reduzida no aparelho), servida em /f/entregador/<id>. */
+    foto: text("foto"),
     criadoEm: criadoEm(),
   },
   (t) => [uniqueIndex("entregadores_loja_usuario_idx").on(t.lojaId, t.usuarioId)],

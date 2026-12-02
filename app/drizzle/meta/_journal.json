@@ -176,6 +176,13 @@
       "when": 1796213534671,
       "tag": "0024_mensalidades",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796216748776,
+      "tag": "0025_entregador_cpf_foto",
+      "breakpoints": true
     }
   ]
 }
