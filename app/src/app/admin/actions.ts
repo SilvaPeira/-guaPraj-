@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { somarMes } from "@/lib/mensalidade";
 import { count, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { exigirUsuario } from "@/lib/sessao";
@@ -111,8 +112,10 @@ export async function acaoPlanoApp(form: FormData) {
     const [p] = await db.select().from(schema.planosApp).where(eq(schema.planosApp.id, id)).limit(1);
     if (p) await db.update(schema.planosApp).set({ ativo: !p.ativo }).where(eq(schema.planosApp.id, id));
   } else if (/^[0-9a-f-]{36}$/.test(id) && acao === "excluir") {
+    // Plano em uso (ou com mensalidade já paga) não some: só dá para desativar.
     const [r] = await db.select({ n: count() }).from(schema.lojas).where(eq(schema.lojas.planoAppId, id));
-    if (!r?.n) await db.delete(schema.planosApp).where(eq(schema.planosApp.id, id));
+    const [m] = await db.select({ n: count() }).from(schema.mensalidades).where(eq(schema.mensalidades.planoAppId, id));
+    if (!r?.n && !m?.n) await db.delete(schema.planosApp).where(eq(schema.planosApp.id, id));
   }
   revalidatePath("/admin/planos");
 }
@@ -158,12 +161,6 @@ export async function registrarMensalidade(_: EstadoMensalidade, form: FormData)
   return { ok: `Mensalidade registrada. Pago até ${novo.slice(8, 10)}/${novo.slice(5, 7)}/${novo.slice(0, 4)}.` };
 }
 
-function somarMes(data: string): string {
-  const [a, m, d] = data.split("-").map(Number);
-  const ultimoDia = new Date(Date.UTC(a, m + 1, 0)).getUTCDate(); // último dia do mês seguinte
-  const alvo = new Date(Date.UTC(a, m, Math.min(d, ultimoDia)));
-  return alvo.toISOString().slice(0, 10);
-}
 
 export type EstadoBeneficio = { erro?: string; ok?: string };
 

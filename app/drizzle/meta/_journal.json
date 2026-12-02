@@ -169,6 +169,13 @@
       "when": 1796210570668,
       "tag": "0023_confirma_automatico",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796213534671,
+      "tag": "0024_mensalidades",
+      "breakpoints": true
     }
   ]
 }

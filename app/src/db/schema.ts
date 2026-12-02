@@ -479,3 +479,31 @@ export const errosServidor = pgTable(
   },
   (t) => [index("erros_criado_idx").on(t.criadoEm)],
 );
+
+/**
+ * Mensalidade do plano ÁguaPrajá paga pela loja dentro do app (Mercado Pago, na conta do ÁguaPrajá).
+ * Cada tentativa vira uma linha; quando o pagamento é aprovado, a loja fica paga por mais um mês.
+ */
+export const mensalidades = pgTable(
+  "mensalidades",
+  {
+    id: id(),
+    lojaId: uuid("loja_id")
+      .notNull()
+      .references(() => lojas.id, { onDelete: "cascade" }),
+    planoAppId: uuid("plano_app_id")
+      .notNull()
+      .references(() => planosApp.id),
+    valorCentavos: integer("valor_centavos").notNull(),
+    /** pendente → pago (ou falhou). */
+    status: text("status").notNull().default("pendente"),
+    pagamentoId: text("pagamento_id"),
+    /** pix ou cartao. */
+    meio: text("meio"),
+    /** Até quando a loja ficou paga com esta mensalidade. */
+    pagoAte: date("pago_ate"),
+    pagoEm: timestamp("pago_em", { withTimezone: true }),
+    criadoEm: criadoEm(),
+  },
+  (t) => [index("mensalidades_loja_idx").on(t.lojaId)],
+);

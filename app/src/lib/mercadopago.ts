@@ -167,7 +167,19 @@ async function tokenDaLoja(lojaId: string): Promise<string> {
   return decifrar(c.accessToken);
 }
 
-async function api<T>(token: string, caminho: string, init: RequestInit = {}): Promise<T> {
+/**
+ * Token da conta do próprio ÁguaPrajá (dona da aplicação), para cobrar a mensalidade das lojas.
+ * Vem do client_credentials e vale umas horas: fica guardado em memória até perto de vencer.
+ */
+let tokenDaPlataforma: { token: string; vence: number } | null = null;
+export async function tokenPlataforma(): Promise<string> {
+  if (tokenDaPlataforma && tokenDaPlataforma.vence > Date.now()) return tokenDaPlataforma.token;
+  const t = await pedirToken({ grant_type: "client_credentials" });
+  tokenDaPlataforma = { token: t.access_token, vence: Date.now() + Math.max(60, (t.expires_in ?? 3600) - 300) * 1000 };
+  return t.access_token;
+}
+
+export async function api<T>(token: string, caminho: string, init: RequestInit = {}): Promise<T> {
   const r = await fetch(`${API}${caminho}`, {
     ...init,
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json", ...init.headers },
@@ -247,7 +259,7 @@ export async function criarCobranca(pedidoId: string, clienteId: string, base: s
 
 export type MeioPago = "pix" | "cartao";
 
-type PagamentoMP = {
+export type PagamentoMP = {
   id: number | string;
   status: string;
   external_reference?: string | null;

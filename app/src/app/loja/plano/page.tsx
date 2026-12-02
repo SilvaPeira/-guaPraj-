@@ -8,6 +8,10 @@ import { telefonesAdmin } from "@/lib/destino";
 import { formatarReais } from "@/lib/validacao";
 import { linkWhatsApp } from "@/lib/telefone";
 import { Topo, Vazio } from "@/components/ui";
+import { redirect } from "next/navigation";
+import { ErroPagamento, modoPagamento } from "@/lib/mercadopago";
+import { cobrarMensalidade, novoVencimento, processarPagamentoMensalidade, ultimaMensalidade, valorDoMes } from "@/lib/mensalidade";
+import { urlBase } from "@/lib/url";
 
 export const metadata: Metadata = { title: "Meu plano ÁguaPrajá" };
 
@@ -26,15 +30,37 @@ async function escolher(form: FormData) {
   revalidatePath("/loja/plano");
 }
 
+async function pagar() {
+  "use server";
+  const { loja } = await exigirLoja();
+  let link: string;
+  try {
+    link = await cobrarMensalidade(loja.id, await urlBase());
+  } catch (e) {
+    if (!(e instanceof ErroPagamento)) throw e;
+    console.error("[mensalidade] não gerou cobrança", loja.id, e.message);
+    redirect("/loja/plano?pagamento=falhou");
+  }
+  redirect(link);
+}
+
 const dataBr = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
 
-export default async function MeuPlano() {
+export default async function MeuPlano({ searchParams }: PageProps<"/loja/plano">) {
   const { loja } = await exigirLoja();
+  const sp = await searchParams;
+  // Voltou do Mercado Pago: confere o pagamento na hora (o aviso do Mercado Pago também chega, o que vier primeiro vale).
+  if (sp.pagamento === "retorno" && typeof sp.payment_id === "string") {
+    await processarPagamentoMensalidade(sp.payment_id).catch((e) => console.error("[mensalidade] retorno", e));
+  }
+  const ultima = sp.pagamento === "retorno" ? await ultimaMensalidade(loja.id) : null;
   const [todos, assinantes, entregadores] = await Promise.all([listarPlanosApp(), assinantesDaLoja(loja.id), entregadoresDaLoja(loja.id)]);
   const s = calcularSituacao(loja, todos);
   const disponiveis = todos.filter((p) => p.ativo);
   const suporte = telefonesAdmin()[0];
   const aguardando = s.escolhido && s.vencido;
+  const valorMes = valorDoMes(s);
+  const podePagar = !!s.escolhido && valorMes > 0 && modoPagamento() !== "desligado";
 
   return (
     <>
@@ -75,6 +101,28 @@ export default async function MeuPlano() {
           </ul>
         </section>
 
+        {ultima?.status === "pago" && ultima.pagoAte && <p className="aviso-ok">Pagamento confirmado! Sua loja está paga até {dataBr(ultima.pagoAte)}.</p>}
+        {ultima?.status === "falhou" && <p className="aviso-erro">O pagamento não foi aprovado. Tente de novo.</p>}
+        {ultima?.status === "pendente" && <p className="aviso-info">Estamos confirmando o seu pagamento. O Pix costuma levar poucos segundos: atualize a página.</p>}
+        {sp.pagamento === "falhou" && <p className="aviso-erro">Não conseguimos abrir o pagamento agora. Tente de novo em instantes.</p>}
+
+        {podePagar && (
+          <section className="cartao-elevado pilha" aria-label="Pagar mensalidade">
+            <b className="font-titulo text-lg">Mensalidade · plano {s.escolhido!.nome}</b>
+            <p className="text-sm">
+              {aguardando
+                ? "Pague agora e a loja volta ao ar na hora para os clientes."
+                : `Pague adiantado e não se preocupe: fica pago até ${dataBr(novoVencimento(loja))}.`}
+            </p>
+            <form action={pagar}>
+              <button className="botao w-full">Pagar {formatarReais(valorMes)} com Pix ou cartão</button>
+            </form>
+            <p className="text-xs text-tinta-suave">
+              Pagamento seguro pelo Mercado Pago. Aprovado o pagamento, a loja fica paga até {dataBr(novoVencimento(loja))}, sem precisar mandar comprovante.
+            </p>
+          </section>
+        )}
+
         {aguardando && (
           <div className="aviso-info pilha text-sm">
             <p>
@@ -83,12 +131,12 @@ export default async function MeuPlano() {
             </p>
             {suporte && (
               <a
-                className="botao"
+                className={podePagar ? "botao-sec" : "botao"}
                 href={linkWhatsApp(suporte, `Olá! Sou da ${loja.nome} e quero pagar o plano ${s.escolhido!.nome} do ÁguaPrajá (${formatarReais(s.valorCentavos)}/mês).`)}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Combinar o pagamento pelo WhatsApp
+                {podePagar ? "Prefere combinar pelo WhatsApp?" : "Combinar o pagamento pelo WhatsApp"}
               </a>
             )}
           </div>
