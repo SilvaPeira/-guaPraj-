@@ -307,6 +307,8 @@ export const pedidos = pgTable(
     assinaturaId: uuid("assinatura_id").references(() => assinaturas.id),
     origem: origemPedido("origem").notNull().default("avulso"),
     enderecoId: uuid("endereco_id").references(() => enderecos.id),
+    /** Entregador responsável (a loja atribui, ou o entregador pega uma entrega sem dono). */
+    entregadorId: uuid("entregador_id").references(() => usuarios.id, { onDelete: "set null" }),
     modo: modoEntrega("modo").notNull(),
     tipoHorario: tipoHorario("tipo_horario").notNull(),
     data: date("data").notNull(),

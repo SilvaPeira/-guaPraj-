@@ -73,7 +73,7 @@ export default async function Inicio() {
           {marca ? <LogoLoja marca={marca} /> : <Logo />}
           <div className="flex items-center gap-1">
             <Sininho novos={await naoLidos(u.id)} />
-            <form action={sair}>
+            <form action={sair} className="lg:hidden">
               <button className="min-h-11 text-sm font-semibold text-hero-texto underline">Sair</button>
             </form>
           </div>

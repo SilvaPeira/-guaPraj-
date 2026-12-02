@@ -67,6 +67,17 @@ export async function agendaDoDia(db: Db, lojaId: string, data: string) {
   }));
 }
 
+/** Entregadores da loja (id = usuário), para escolher quem faz cada entrega. */
+export async function equipeDaLoja(db: Db, lojaId: string): Promise<{ id: string; nome: string }[]> {
+  const linhas = await db
+    .select({ id: schema.usuarios.id, nome: schema.usuarios.nome, telefone: schema.usuarios.telefone })
+    .from(schema.entregadores)
+    .innerJoin(schema.usuarios, eq(schema.usuarios.id, schema.entregadores.usuarioId))
+    .where(eq(schema.entregadores.lojaId, lojaId))
+    .orderBy(asc(schema.usuarios.nome));
+  return linhas.map((l) => ({ id: l.id, nome: l.nome ?? l.telefone }));
+}
+
 /** Pedidos de dias anteriores que ficaram sem desfecho (para a loja resolver). */
 export async function pendentesAtrasados(db: Db, lojaId: string) {
   const hoje = agoraLocal().data;

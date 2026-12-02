@@ -5,6 +5,7 @@ import { sair } from "@/app/entrar/actions";
 import FormAjustes from "./FormAjustes";
 import Link from "next/link";
 import { situacaoDaLoja } from "@/lib/planos-app";
+import BotaoInstalar from "@/components/BotaoInstalar";
 
 export const metadata: Metadata = { title: "Ajustes da loja" };
 
@@ -37,6 +38,14 @@ export default async function Ajustes() {
           </span>
           <span aria-hidden="true">›</span>
         </Link>
+        <section className="cartao pilha">
+          <b>App ÁguaPrajá</b>
+          <p className="text-sm text-tinta-suave">
+            Instale no celular ou no computador para abrir a agenda com um toque e receber os avisos de pedido. Seus entregadores instalam o mesmo
+            app e entram com o celular deles.
+          </p>
+          <BotaoInstalar nome="ÁguaPrajá" />
+        </section>
         <FormAjustes
           fazEntrega={loja.fazEntrega}
           fazRetirada={loja.fazRetirada}

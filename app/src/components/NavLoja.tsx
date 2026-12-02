@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import SairMenu from "./SairMenu";
 
 const ITENS = [
   { href: "/loja", rotulo: "Agenda", d: "M3 4h18v18H3zM16 2v4M8 2v4M3 10h18" },
@@ -46,6 +47,7 @@ export default function NavLoja({ aConfirmar = 0 }: { aConfirmar?: number }) {
             </li>
           );
         })}
+        <SairMenu />
       </ul>
     </nav>
   );

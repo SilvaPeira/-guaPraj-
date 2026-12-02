@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { mudarStatusAcao, reagendarAcao, type EstadoOperacao } from "@/app/loja/operacao-actions";
+import { atribuirEntregadorAcao, mudarStatusAcao, reagendarAcao, type EstadoOperacao } from "@/app/loja/operacao-actions";
 import { COR_STATUS, ORIGEM, ROTULO_STATUS, proximosStatus, type StatusPedido } from "@/lib/status";
 import { enviarSemLimpar } from "@/lib/formulario";
 
@@ -29,7 +29,12 @@ export type CartaoPedido = {
   endereco: { linha: string; bairro: string; referencia: string | null; lat: number; lng: number } | null;
   itens: { id: string; nome: string; qtd: number; trocaCasco: boolean; diferencaCentavos: number; cascosFaltaram: number }[];
   atrasado: boolean;
+  /** Usuário do entregador responsável (null = ainda sem entregador). */
+  entregadorId: string | null;
 };
+
+/** Equipe da loja (id = usuário do entregador). */
+export type MembroEquipe = { id: string; nome: string };
 
 const brl = (c: number) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const horario = (p: CartaoPedido) => (p.tipoHorario === "imediato" ? `o quanto antes (até ${p.horaFim})` : p.horaInicio === p.horaFim ? `às ${p.horaInicio}` : `${p.horaInicio}–${p.horaFim}`);
@@ -48,10 +53,25 @@ const FILTROS = [
 ] as const;
 const FINAIS: StatusPedido[] = ["entregue", "retirado", "nao_entregue", "cancelado"];
 
-export default function AgendaLoja({ pedidos, ehDono, amanha }: { pedidos: CartaoPedido[]; ehDono: boolean; amanha: string }) {
+export default function AgendaLoja({
+  pedidos,
+  ehDono,
+  amanha,
+  equipe = [],
+  meuId,
+}: {
+  pedidos: CartaoPedido[];
+  ehDono: boolean;
+  amanha: string;
+  /** Entregadores da loja (para a loja escolher quem faz cada entrega). */
+  equipe?: MembroEquipe[];
+  /** Entregador logado (tela de entregas). */
+  meuId?: string;
+}) {
   const [filtro, setFiltro] = useState<(typeof FILTROS)[number][0]>("todos");
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [estadoLote, enviarLote, enviandoLote] = useActionState<EstadoOperacao, FormData>(mudarStatusAcao, {});
+  const [estadoAtrib, enviarAtrib, enviandoAtrib] = useActionState<EstadoOperacao, FormData>(atribuirEntregadorAcao, {});
 
   const visiveis = pedidos.filter((p) =>
     filtro === "confirmar" ? p.status === "recebido" : filtro === "entrega" ? p.modo === "entrega" && !FINAIS.includes(p.status) : filtro === "retirada" ? p.modo === "retirada" && !FINAIS.includes(p.status) : filtro === "feitos" ? FINAIS.includes(p.status) : true,
@@ -80,37 +100,79 @@ export default function AgendaLoja({ pedidos, ehDono, amanha }: { pedidos: Carta
       </nav>
 
       {selecionados.length > 0 && (
-        <form onSubmit={enviarSemLimpar(enviarLote)} className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-[var(--raio-cartao,20px)] border border-borda bg-white p-3 shadow-md">
-          {selecionados.map((p) => (
-            <input key={p.id} type="hidden" name="pedidoId" value={p.id} />
-          ))}
-          <b className="mr-auto text-sm">{selecionados.length} selecionado(s)</b>
-          {acoesLote.map((s) => (
-            <button key={s} name="novo" value={s} className="botao-peq" disabled={enviandoLote}>
-              {ROTULO_ACAO[s]}
+        <div className="sticky top-0 z-10 pilha rounded-[var(--raio-cartao,20px)] border border-borda bg-white p-3 shadow-md">
+          <form onSubmit={enviarSemLimpar(enviarLote)} className="flex flex-wrap items-center gap-2">
+            {selecionados.map((p) => (
+              <input key={p.id} type="hidden" name="pedidoId" value={p.id} />
+            ))}
+            <b className="mr-auto text-sm">{selecionados.length} selecionado(s)</b>
+            {acoesLote.map((s) => (
+              <button key={s} name="novo" value={s} className="botao-peq" disabled={enviandoLote}>
+                {ROTULO_ACAO[s]}
+              </button>
+            ))}
+            {acoesLote.length === 0 && <span className="text-xs text-tinta-suave">Sem ação em comum para esses pedidos.</span>}
+            <button type="button" className="botao-peq-sec" onClick={() => setSel(new Set())}>
+              Limpar
             </button>
-          ))}
-          {acoesLote.length === 0 && <span className="text-xs text-tinta-suave">Sem ação em comum para esses pedidos.</span>}
-          <button type="button" className="botao-peq-sec" onClick={() => setSel(new Set())}>
-            Limpar
-          </button>
-          {estadoLote.erro && <p className="aviso-erro w-full text-sm">{estadoLote.erro}</p>}
-          {estadoLote.ok && <p className="aviso-ok w-full text-sm">{estadoLote.ok}</p>}
-        </form>
+            {estadoLote.erro && <p className="aviso-erro w-full text-sm">{estadoLote.erro}</p>}
+            {estadoLote.ok && <p className="aviso-ok w-full text-sm">{estadoLote.ok}</p>}
+          </form>
+          {ehDono && equipe.length > 0 && selecionados.some((p) => p.modo === "entrega") && (
+            <form onSubmit={enviarSemLimpar(enviarAtrib)} className="flex flex-wrap items-center gap-2 border-t border-borda pt-2">
+              {selecionados
+                .filter((p) => p.modo === "entrega")
+                .map((p) => (
+                  <input key={p.id} type="hidden" name="pedidoId" value={p.id} />
+                ))}
+              <select className="entrada min-w-0 flex-1 py-2" name="entregadorId" aria-label="Entregador para as entregas selecionadas" defaultValue={equipe[0].id}>
+                {equipe.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.nome}
+                  </option>
+                ))}
+                <option value="">Sem entregador</option>
+              </select>
+              <button className="botao-peq" disabled={enviandoAtrib}>
+                Atribuir entregas
+              </button>
+              {estadoAtrib.erro && <p className="aviso-erro w-full text-sm">{estadoAtrib.erro}</p>}
+              {estadoAtrib.ok && <p className="aviso-ok w-full text-sm">{estadoAtrib.ok}</p>}
+            </form>
+          )}
+        </div>
       )}
 
       {visiveis.length === 0 && <div className="cartao py-8 text-center text-tinta-suave">Nada por aqui.</div>}
       {visiveis.map((p) => (
-        <Cartao key={p.id} p={p} ehDono={ehDono} marcado={sel.has(p.id)} onMarcar={() => alternar(p.id)} amanha={amanha} />
+        <Cartao key={p.id} p={p} ehDono={ehDono} marcado={sel.has(p.id)} onMarcar={() => alternar(p.id)} amanha={amanha} equipe={equipe} meuId={meuId} />
       ))}
     </div>
   );
 }
 
-function Cartao({ p, ehDono, marcado, onMarcar, amanha }: { p: CartaoPedido; ehDono: boolean; marcado: boolean; onMarcar: () => void; amanha: string }) {
+function Cartao({
+  p,
+  ehDono,
+  marcado,
+  onMarcar,
+  amanha,
+  equipe,
+  meuId,
+}: {
+  p: CartaoPedido;
+  ehDono: boolean;
+  marcado: boolean;
+  onMarcar: () => void;
+  amanha: string;
+  equipe: MembroEquipe[];
+  meuId?: string;
+}) {
   const [painel, setPainel] = useState<null | "concluir" | "falhou" | "cancelar" | "reagendar">(null);
   const [estado, enviar, enviando] = useActionState<EstadoOperacao, FormData>(mudarStatusAcao, {});
   const [estadoR, enviarR, enviandoR] = useActionState<EstadoOperacao, FormData>(reagendarAcao, {});
+  const [estadoA, enviarA, enviandoA] = useActionState<EstadoOperacao, FormData>(atribuirEntregadorAcao, {});
+  const nomeEntregador = p.entregadorId ? (p.entregadorId === meuId ? "Sua entrega" : (equipe.find((e) => e.id === p.entregadorId)?.nome ?? "Entregador")) : null;
   const proximos = proximosStatus(p.status, p.modo).filter((s) => ehDono || ["saiu", "entregue", "nao_entregue"].includes(s));
   // "Não entregue" volta para a agenda só pelo "Reagendar" (com nova data).
   const simples = proximos.filter((s) => s in ROTULO_ACAO && p.status !== "nao_entregue");
@@ -165,7 +227,43 @@ function Cartao({ p, ehDono, marcado, onMarcar, amanha }: { p: CartaoPedido; ehD
           </span>
         )}
         {p.codigoRetirada && !final && <span className="selo selo-cinza">Código {p.codigoRetirada}</span>}
+        {p.modo === "entrega" && nomeEntregador && <span className="selo selo-rio">🛵 {nomeEntregador}</span>}
+        {p.modo === "entrega" && !p.entregadorId && !final && (ehDono ? equipe.length > 0 : true) && <span className="selo selo-cinza">Sem entregador</span>}
       </div>
+
+      {/* Quem faz a entrega: a loja escolhe; o entregador pega a que está sem ninguém. */}
+      {p.modo === "entrega" && !final && ehDono && equipe.length > 0 && (
+        <form onSubmit={enviarSemLimpar(enviarA)} className="flex flex-wrap items-center gap-2">
+          <input type="hidden" name="pedidoId" value={p.id} />
+          <select
+            key={p.entregadorId ?? ""}
+            className="entrada min-w-0 flex-1 py-2"
+            name="entregadorId"
+            defaultValue={p.entregadorId ?? ""}
+            aria-label={`Entregador do pedido ${p.numero}`}
+            disabled={enviandoA}
+            onChange={(e) => e.currentTarget.form?.requestSubmit()}
+          >
+            <option value="">Sem entregador</option>
+            {equipe.map((e) => (
+              <option key={e.id} value={e.id}>
+                🛵 {e.nome}
+              </option>
+            ))}
+          </select>
+          {estadoA.erro && <p className="aviso-erro w-full text-sm">{estadoA.erro}</p>}
+        </form>
+      )}
+      {p.modo === "entrega" && !final && !ehDono && !p.entregadorId && meuId && (
+        <form onSubmit={enviarSemLimpar(enviarA)}>
+          <input type="hidden" name="pedidoId" value={p.id} />
+          <input type="hidden" name="entregadorId" value={meuId} />
+          <button className="botao-peq" disabled={enviandoA}>
+            Pegar esta entrega
+          </button>
+          {estadoA.erro && <p className="aviso-erro mt-2 text-sm">{estadoA.erro}</p>}
+        </form>
+      )}
       {p.motivo && <p className="text-sm text-terra-esc">{p.motivo}</p>}
 
       {/* Atalhos de contato e mapa */}

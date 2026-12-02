@@ -10,6 +10,8 @@ import AgendaLoja from "@/components/AgendaLoja";
 import { sair } from "../entrar/actions";
 import Sininho from "@/components/Sininho";
 import AtivarAvisos from "@/components/AtivarAvisos";
+import BotaoInstalar from "@/components/BotaoInstalar";
+import { equipeDaLoja } from "@/lib/operacao";
 import { chavePublicaPush, naoLidos } from "@/lib/notificar";
 import { calcularSituacao, listarPlanosApp } from "@/lib/planos-app";
 
@@ -26,6 +28,7 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
   if (loja.status === "aprovada") await garantirEntregasDaLoja(db, loja.id, data);
   const pedidos = loja.status === "aprovada" ? (await agendaDoDia(db, loja.id, data)).map(paraCartao) : [];
   const atrasados = loja.status === "aprovada" ? await pendentesAtrasados(db, loja.id) : [];
+  const equipe = loja.status === "aprovada" ? await equipeDaLoja(db, loja.id) : [];
   const ativos = pedidos.filter((p) => !["cancelado", "nao_entregue"].includes(p.status));
   const resumo = {
     entregas: ativos.filter((p) => p.modo === "entrega").length,
@@ -42,7 +45,7 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
           <Logo />
           <div className="flex items-center gap-1">
             <Sininho novos={await naoLidos(loja.donoId)} />
-            <form action={sair}>
+            <form action={sair} className="lg:hidden">
               <button className="min-h-11 text-sm font-semibold text-hero-texto underline">Sair</button>
             </form>
           </div>
@@ -120,9 +123,12 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
             </div>
             {resumo.aConfirmar > 0 && <p className="aviso-info text-sm">{resumo.aConfirmar} pedido(s) esperando sua confirmação. Confirme para o cliente ficar tranquilo.</p>}
 
-            <AgendaLoja pedidos={pedidos} ehDono amanha={somarDias(hoje, 1)} />
+            <AgendaLoja pedidos={pedidos} ehDono amanha={somarDias(hoje, 1)} equipe={equipe} />
           </>
         )}
+
+        {/* Usar como app no celular ou no computador (some quando já está instalado). */}
+        <BotaoInstalar nome="ÁguaPrajá" />
 
         <div className="grid grid-cols-3 gap-2">
           <Link href="/loja/financeiro" className="cartao flex min-h-16 flex-col justify-center">

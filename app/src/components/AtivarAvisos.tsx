@@ -38,7 +38,7 @@ export default function AtivarAvisos({
 }: {
   chavePublica: string | null;
   compacto?: boolean;
-  para?: "cliente" | "loja";
+  para?: "cliente" | "loja" | "entregador";
   /** Só aparece enquanto os avisos estão desligados (para o Início não ficar poluído). */
   soConvite?: boolean;
 }) {
@@ -129,7 +129,9 @@ export default function AtivarAvisos({
         <span className="text-sm text-tinta-suave">
           {para === "loja"
             ? "Pedido novo, pagamento recebido e pedidos de amanhã para confirmar. Grátis, sem precisar de WhatsApp."
-            : "Pedido confirmado, saiu para entrega, lembrete da véspera. Grátis, sem precisar de WhatsApp."}
+            : para === "entregador"
+              ? "Entrega nova atribuída a você pela loja. Grátis, sem precisar de WhatsApp."
+              : "Pedido confirmado, saiu para entrega, lembrete da véspera. Grátis, sem precisar de WhatsApp."}
         </span>
       </div>
       {erro && (

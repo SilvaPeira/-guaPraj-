@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { IconeGota } from "@/components/ui";
+import { taxaPlataforma } from "@/lib/mercadopago";
 import { textoLimite, type PlanoApp } from "@/lib/planos-app";
 import { linkWhatsApp } from "@/lib/telefone";
 import type { LojaVitrine } from "@/lib/vitrine";
@@ -8,7 +9,7 @@ import CalculadoraSite from "./CalculadoraSite";
 
 // Site público do ÁguaPrajá: apresenta o serviço para clientes e distribuidoras.
 
-const brl = (c: number) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 0 });
+const brl = (c: number) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: c % 100 ? 2 : 0 });
 
 /** Quando o admin ainda não cadastrou planos, mostra os do documento. */
 const PLANOS_PADRAO = [
@@ -31,6 +32,9 @@ export default function SiteAguaPraja({
   cidades: string[];
 }) {
   const vitrine = planos.length ? planos : PLANOS_PADRAO;
+  // Taxa do ÁguaPrajá na venda avulsa paga pelo app (ex.: "2%"); planos ficam 100% com a loja.
+  const taxa = taxaPlataforma(10000) / 100;
+  const taxaTexto = taxa > 0 ? `${taxa.toLocaleString("pt-BR")}%` : null;
   // Destaque: o plano com app próprio (ou o segundo).
   const destaque = vitrine.find((p) => p.appProprio)?.id ?? (vitrine.length > 1 ? vitrine[1].id : null);
   return (
@@ -134,7 +138,7 @@ export default function SiteAguaPraja({
             <Recurso titulo="Agenda do dia pronta" texto="Entregas por horário, com mapa, Waze e WhatsApp do cliente. Confirme tudo em lote." />
             <Recurso titulo="Assinaturas recorrentes" texto="O cliente escolhe o plano e a agenda; o app gera as entregas e a cobrança do mês." />
             <Recurso titulo="App próprio (plano Completo)" texto="Site com seu nome, logo e cores, só com a sua loja. O cliente instala no celular ou no computador, sem Play Store nem App Store." />
-            <Recurso titulo="Pix e cartão" texto="O dinheiro cai direto na sua conta Mercado Pago. Pedido pago fica marcado sozinho." />
+            <Recurso titulo="Pix e cartão" texto={`O dinheiro cai direto na sua conta Mercado Pago. Pedido pago fica marcado sozinho.${taxaTexto ? ` Taxa de ${taxaTexto} só na venda avulsa paga pelo app; nos planos você recebe 100%.` : ""}`} />
             <Recurso titulo="Controle de cascos" texto="Saiba quantos vasilhames estão com cada cliente." />
             <Recurso titulo="Financeiro e avaliações" texto="Recebido no mês, a receber, ticket médio e a nota dos seus clientes." />
           </div>
@@ -146,7 +150,14 @@ export default function SiteAguaPraja({
 
       {/* Planos */}
       <Secao id="planos" chapeu="Planos para distribuidoras" titulo="Teste grátis por 30 dias. Depois, escolha o seu plano.">
-        <p className="-mt-3 mb-6 text-tinta-suave">Para o cliente, o ÁguaPrajá é sempre gratuito.</p>
+        <p className="-mt-3 text-tinta-suave">Para o cliente, o ÁguaPrajá é sempre gratuito.</p>
+        {taxaTexto && (
+          <p className="mt-3 rounded-2xl bg-verde-claro px-4 py-3 text-sm">
+            <b>Vendas avulsas pagas pelo app:</b> taxa de {taxaTexto} por venda, descontada automaticamente pelo Mercado Pago. <b>Planos dos seus clientes:</b> você recebe
+            100%. Venda paga na entrega (dinheiro, Pix na sua chave ou maquininha) não tem taxa.
+          </p>
+        )}
+        <div className="mb-6" />
         <div className={`grid gap-4 ${vitrine.length >= 3 ? "md:grid-cols-3" : vitrine.length === 2 ? "md:grid-cols-2" : ""}`}>
           {vitrine.map((p) => {
             const top = p.id === destaque;
@@ -184,7 +195,7 @@ export default function SiteAguaPraja({
             <Pergunta p="Quanto custa para o cliente?" r="Nada. O cliente paga só a água e os produtos, pelo preço da distribuidora." />
             <Pergunta p="Posso mudar o dia ou pular uma entrega?" r="Sim. No app você pula uma entrega, muda o dia e o horário, troca de plano ou cancela quando quiser." />
             <Pergunta p="E se eu precisar de mais água no mês?" r="Peça um galão extra pelo app, pelo mesmo preço do seu plano." />
-            <Pergunta p="Como a distribuidora recebe?" r="Na entrega (Pix ou dinheiro) ou pelo app com Pix e cartão, direto na conta Mercado Pago da loja." />
+            <Pergunta p="Como a distribuidora recebe?" r={`Na entrega (Pix ou dinheiro) ou pelo app com Pix e cartão, direto na conta Mercado Pago da loja.${taxaTexto ? ` Na venda avulsa paga pelo app, o ÁguaPrajá fica com ${taxaTexto}; nos planos, a loja recebe 100%.` : ""}`} />
             <Pergunta p="Preciso instalar algo?" r="Não. O app abre no navegador do celular e pode ser instalado na tela inicial, sem loja de aplicativos." />
           </div>
         </div>

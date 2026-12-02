@@ -50,5 +50,6 @@ export function paraCartao(p: PedidoAgenda): CartaoPedido {
       cascosFaltaram: i.cascosFaltaram,
     })),
     atrasado: passou && !STATUS_FINAIS.includes(p.status),
+    entregadorId: p.entregadorId,
   };
 }

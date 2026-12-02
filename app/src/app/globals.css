@@ -66,13 +66,17 @@ h3 {
     @apply fixed inset-x-0 bottom-0 z-10 border-t border-borda bg-white lg:inset-y-0 lg:right-auto lg:w-60 lg:border-t-0 lg:border-r lg:pt-6;
   }
   .menu-app-lista {
-    @apply mx-auto grid h-[70px] max-w-xl lg:flex lg:h-auto lg:max-w-none lg:flex-col lg:gap-1 lg:px-3;
+    @apply mx-auto grid h-[70px] max-w-xl lg:flex lg:h-full lg:max-w-none lg:flex-col lg:gap-1 lg:px-3 lg:pb-6;
   }
   .menu-app-item {
     @apply flex h-full flex-col items-center justify-center gap-1 text-xs font-semibold lg:h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-[15px] lg:hover:bg-fundo;
   }
   .menu-app-item[aria-current="page"] {
     @apply lg:bg-verde-claro;
+  }
+  /* Sair: só no computador, no pé da barra lateral. */
+  .menu-app-sair {
+    @apply hidden lg:mt-auto lg:block;
   }
   .menu-app-marca {
     @apply hidden lg:mb-4 lg:flex lg:items-center lg:gap-2 lg:px-3 lg:font-titulo lg:text-xl lg:font-extrabold lg:text-floresta;

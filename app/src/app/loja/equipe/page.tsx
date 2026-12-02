@@ -22,8 +22,9 @@ export default async function Equipe() {
       <Topo titulo="Entregadores" subtitulo={loja.nome} voltar="/loja" />
       <main className="conteudo">
         <p className="aviso-info text-sm">
-          O entregador entra no app com o celular dele e vê só as entregas do dia: abre o endereço no mapa e marca “saiu”, “entregue” ou “não
-          entregue”.
+          O entregador entra no app com o celular dele (dá para instalar o app ÁguaPrajá na tela inicial) e vê as entregas do dia que você passou
+          para ele, além das que estão sem entregador. Na agenda, escolha o entregador de cada entrega ou selecione várias e toque em “Atribuir
+          entregas”: ele recebe um aviso no celular.
         </p>
         {equipe.length === 0 && <Vazio>Nenhum entregador cadastrado. Você também pode fazer as entregas pela agenda.</Vazio>}
         <ul className="pilha">

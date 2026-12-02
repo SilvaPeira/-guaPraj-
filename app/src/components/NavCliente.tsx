@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import SairMenu from "./SairMenu";
 
 const ITENS = [
   { href: "/inicio", rotulo: "Início", d: "M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z", ativoEm: ["/inicio", "/assinatura", "/simulador", "/assinar"] },
@@ -38,6 +39,7 @@ export default function NavCliente() {
             </li>
           );
         })}
+        <SairMenu />
       </ul>
     </nav>
   );

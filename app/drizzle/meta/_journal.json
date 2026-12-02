@@ -155,6 +155,13 @@
       "when": 1796121346099,
       "tag": "0021_teste_gratis_lojas",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796208484590,
+      "tag": "0022_entregador_do_pedido",
+      "breakpoints": true
     }
   ]
 }

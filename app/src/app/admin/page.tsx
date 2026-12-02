@@ -49,7 +49,7 @@ export default async function Admin() {
       <Hero>
         <div className="flex items-center justify-between">
           <Logo />
-          <form action={sair}>
+          <form action={sair} className="lg:hidden">
             <button className="min-h-11 text-sm font-semibold text-hero-texto underline">Sair</button>
           </form>
         </div>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import SairMenu from "./SairMenu";
 
 const ITENS = [
   { href: "/admin", rotulo: "Início", d: "M3 11l9-8 9 8M5 10v10h14V10" },
@@ -47,6 +48,7 @@ export default function NavAdmin({ emAnalise = 0 }: { emAnalise?: number }) {
             </li>
           );
         })}
+        <SairMenu />
       </ul>
     </nav>
   );
