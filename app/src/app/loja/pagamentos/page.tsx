@@ -74,7 +74,7 @@ export default async function Pagamentos({ searchParams }: PageProps<"/loja/paga
             <li>O pedido fica marcado como “Pago” sozinho quando o pagamento é aprovado, e você recebe um aviso.</li>
             <li>Se você ou o cliente cancelar um pedido pago, o valor volta automaticamente para o cliente.</li>
             <li>O cliente continua podendo escolher pagar na entrega.</li>
-            <li>As tarifas do Mercado Pago (Pix e cartão) são as da sua conta.{exemplo > 0 ? ` A taxa do ÁguaPrajá é de ${(exemplo / 100).toLocaleString("pt-BR")}% por venda paga pelo app.` : ""}</li>
+            <li>As tarifas do Mercado Pago (Pix e cartão) são as da sua conta.{exemplo > 0 ? ` A taxa do ÁguaPrajá é de ${(exemplo / 100).toLocaleString("pt-BR")}% por venda avulsa paga pelo app. Nos planos (mensalidade, galão extra e compra adicional de assinante) você recebe 100%.` : ""}</li>
           </ul>
           {conectada ? (
             <>

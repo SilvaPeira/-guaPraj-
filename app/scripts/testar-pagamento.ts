@@ -12,7 +12,7 @@ import { createHmac } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "../src/db";
 import { cancelarPedidoCliente, criarPedido } from "../src/lib/pedidos";
-import { aceitaOnline, assinaturaValida, cifrar, conectarSimulado, decifrar, estadoOAuth, estornarCancelados, lerEstadoOAuth, podePagarOnline, registrarPago, taxaPlataforma } from "../src/lib/mercadopago";
+import { aceitaOnline, assinaturaValida, cifrar, conectarSimulado, decifrar, estadoOAuth, estornarCancelados, lerEstadoOAuth, podePagarOnline, registrarPago, taxaPlataforma, taxaDoPedido } from "../src/lib/mercadopago";
 
 let falhas = 0;
 function confere(nome: string, obtido: unknown, esperado: unknown) {
@@ -49,6 +49,11 @@ async function main() {
   confere("sem taxa configurada", taxaPlataforma(10000), 0);
   process.env.TAXA_PLATAFORMA_PERCENTUAL = "2.5";
   confere("2,5% de R$ 39,90", taxaPlataforma(3990), 100);
+  process.env.TAXA_PLATAFORMA_PERCENTUAL = "2";
+  confere("taxa de 2% no pedido avulso", taxaDoPedido({ origem: "avulso", assinaturaId: null, totalCentavos: 5000 }), 100);
+  confere("sem taxa na entrega do plano", taxaDoPedido({ origem: "plano", assinaturaId: "a", totalCentavos: 5000 }), 0);
+  confere("sem taxa no galão extra do plano", taxaDoPedido({ origem: "extra", assinaturaId: "a", totalCentavos: 5000 }), 0);
+  confere("sem taxa na compra adicional de assinante", taxaDoPedido({ origem: "avulso", assinaturaId: "a", totalCentavos: 5000 }), 0);
   delete process.env.TAXA_PLATAFORMA_PERCENTUAL;
 
   // 5 e 6

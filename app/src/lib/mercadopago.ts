@@ -185,6 +185,11 @@ export function taxaPlataforma(totalCentavos: number): number {
   return Math.round((totalCentavos * Math.min(p, 50)) / 100);
 }
 
+/** A taxa do ÁguaPrajá vale só para a venda avulsa. Plano, galão extra do plano e compra adicional de assinante: a loja recebe 100%. */
+export function taxaDoPedido(p: { origem: string; assinaturaId: string | null; totalCentavos: number }): number {
+  return p.origem === "avulso" && !p.assinaturaId ? taxaPlataforma(p.totalCentavos) : 0;
+}
+
 const FINAIS_SEM_COBRANCA = ["cancelado", "nao_entregue"] as const;
 
 export function podePagarOnline(p: { totalCentavos: number; statusPagamento: string; status: string }): boolean {
@@ -212,7 +217,7 @@ export async function criarCobranca(pedidoId: string, clienteId: string, base: s
 
   const token = await tokenDaLoja(loja.id);
   const voltar = `${base}/pedidos/${p.id}?pagamento=retorno`;
-  const taxa = taxaPlataforma(p.totalCentavos);
+  const taxa = taxaDoPedido(p);
   const pref = await api<{ init_point: string }>(token, "/checkout/preferences", {
     method: "POST",
     body: JSON.stringify({

@@ -128,6 +128,7 @@ export default function Termos() {
               <li>A loja é responsável pela qualidade e validade dos produtos e vasilhames, pela nota fiscal, pelos preços que cadastra e pelos horários que combina.</li>
               <li>A loja usa os dados dos clientes só para atender os pedidos feitos pelo app, sem repassar a terceiros nem usar para outros fins.</li>
               <li>A loja nova tem 30 dias de teste grátis. Depois, paga ao ÁguaPrajá a mensalidade do plano escolhido. Sem pagamento em dia, a loja sai do ar para clientes novos até pagar; os planos e entregas que já existem continuam.</li>
+              <li>Nas vendas avulsas pagas pelo app (Mercado Pago), o ÁguaPrajá fica com uma taxa por venda, informada na página Pagamentos da loja e descontada automaticamente pelo Mercado Pago. Nos planos, a loja recebe o valor inteiro.</li>
             </ul>
           </Secao>
 
