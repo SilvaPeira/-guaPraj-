@@ -5,6 +5,7 @@ import { exigirCliente } from "@/lib/cliente";
 import { criarPedido, ErroPedido } from "@/lib/pedidos";
 import { reaisParaCentavos } from "@/lib/validacao";
 import { avisarLojaNovoPedido } from "@/lib/avisos";
+import { confirmarSeAutomatico } from "@/lib/entregadores";
 import { criarCobranca, ErroPagamento } from "@/lib/mercadopago";
 import { urlBase } from "@/lib/url";
 
@@ -52,6 +53,7 @@ export async function fazerPedido(_: EstadoPedido, form: FormData): Promise<Esta
       assinaturaId: String(form.get("assinaturaId") ?? "") || null,
     });
     id = p.id;
+    await confirmarSeAutomatico(p.id);
     await avisarLojaNovoPedido(p.id);
   } catch (e) {
     if (e instanceof ErroPedido) return { erro: e.message };

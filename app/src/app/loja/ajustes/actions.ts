@@ -30,6 +30,7 @@ const esquema = z.object({
   taxaExtra: z.unknown(),
   limiteAcumulo: inteiro(0, 50, "Limite de acúmulo entre 0 e 50 galões."),
   vendeAlcool: marcado,
+  confirmaAutomatico: marcado,
 });
 
 export async function salvarAjustes(_: EstadoForm, form: FormData): Promise<EstadoForm> {
@@ -64,6 +65,7 @@ export async function salvarAjustes(_: EstadoForm, form: FormData): Promise<Esta
       taxaEntregaCentavos: taxaEntrega,
       regrasHorario: regras,
       vendeAlcool: d.vendeAlcool,
+      confirmaAutomatico: d.confirmaAutomatico,
     })
     .where(eq(schema.lojas.id, loja.id));
   // Se deixou de vender álcool, tira os itens alcoólicos do catálogo.

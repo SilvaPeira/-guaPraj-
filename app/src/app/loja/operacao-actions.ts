@@ -7,8 +7,7 @@ import { ErroPedido } from "@/lib/pedidos";
 import { exigirOperador, mudarStatus, reagendar, registrarCasco } from "@/lib/operacao";
 import { normalizarTelefone } from "@/lib/telefone";
 import { avisarCliente, avisarVarios, type Evento } from "@/lib/avisos";
-import { notificar } from "@/lib/notificar";
-import { dataBonita, agoraLocal } from "@/lib/tempo";
+import { atribuirAoUnico, avisarEntregador } from "@/lib/entregadores";
 import { STATUS_FINAIS } from "@/lib/status";
 import type { StatusPedido } from "@/lib/status";
 import { entregadoresDaLoja, recursosDaLoja } from "@/lib/planos-app";
@@ -60,6 +59,7 @@ export async function mudarStatusAcao(_: EstadoOperacao, form: FormData): Promis
         .set({ entregadorId: usuario.id })
         .where(and(inArray(schema.pedidos.id, mudaram), eq(schema.pedidos.lojaId, loja.id), isNull(schema.pedidos.entregadorId)));
     }
+    if (novo === "confirmado") await atribuirAoUnico(loja.id, mudaram);
     atualizarTelas();
     if (novo !== "separacao" && novo !== "recebido") await avisarVarios(mudaram, novo as Evento);
     return { ok: ids.length > 1 ? `${mudaram.length} de ${ids.length} pedidos atualizados.` : "Atualizado." };
@@ -73,6 +73,7 @@ export async function reagendarAcao(_: EstadoOperacao, form: FormData): Promise<
   const { usuario, loja } = await exigirOperador();
   try {
     await reagendar(loja.id, usuario.id, String(form.get("pedidoId")), String(form.get("data")));
+    await atribuirAoUnico(loja.id, [String(form.get("pedidoId"))]);
     atualizarTelas();
     await avisarCliente(String(form.get("pedidoId")), "reagendado");
     return { ok: "Reagendado." };
@@ -134,22 +135,7 @@ export async function atribuirEntregadorAcao(_: EstadoOperacao, form: FormData):
   atualizarTelas();
   if (!mudaram.length) return { erro: ehDono ? "Nenhuma entrega em aberto entre as selecionadas." : "Outro entregador já pegou essa entrega." };
 
-  if (equipe) {
-    const ends = await db
-      .select({ id: schema.enderecos.id, bairro: schema.enderecos.bairro })
-      .from(schema.enderecos)
-      .where(inArray(schema.enderecos.id, mudaram.map((m) => m.enderecoId).filter((x): x is string => !!x)));
-    const hoje = agoraLocal().data;
-    const lista = mudaram
-      .slice(0, 5)
-      .map((m) => `#${m.numero} ${ends.find((e) => e.id === m.enderecoId)?.bairro ?? ""} (${dataBonita(m.data, hoje).toLowerCase()}, ${m.horaInicio}–${m.horaFim})`)
-      .join("; ");
-    await notificar(
-      equipe.usuarioId,
-      { titulo: "Nova entrega para você", texto: `🛵 ${loja.nome}: ${mudaram.length} entrega(s) para você. ${lista}${mudaram.length > 5 ? "…" : ""}`, link: "/entregas" },
-      equipe.telefone,
-    );
-  }
+  if (equipe) await avisarEntregador(loja.nome, equipe, mudaram);
   const quem = ehDono ? (equipe ? (equipe.nome ?? "o entregador") : null) : "você";
   return { ok: quem ? `${mudaram.length} entrega(s) com ${quem}.` : `${mudaram.length} entrega(s) sem entregador.` };
 }

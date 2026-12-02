@@ -52,6 +52,7 @@ export default async function Ajustes() {
           raioKm={loja.raioKm}
           taxaEntregaCentavos={loja.taxaEntregaCentavos}
           vendeAlcool={loja.vendeAlcool}
+          confirmaAutomatico={loja.confirmaAutomatico}
           regras={loja.regrasHorario}
         />
       </main>

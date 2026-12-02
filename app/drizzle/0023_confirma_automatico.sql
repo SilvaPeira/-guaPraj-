@@ -1,0 +1,1 @@
+ALTER TABLE "lojas" ADD COLUMN "confirma_automatico" boolean DEFAULT false NOT NULL;

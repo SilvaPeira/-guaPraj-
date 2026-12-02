@@ -159,6 +159,8 @@ export const lojas = pgTable("lojas", {
   taxaEntregaCentavos: integer("taxa_entrega_centavos").notNull().default(0),
   regrasHorario: jsonb("regras_horario").$type<RegrasHorario>().notNull(),
   vendeAlcool: boolean("vende_alcool").notNull().default(false),
+  /** A loja escolheu confirmar sozinha os pedidos que chegam (avulsos e entregas do plano). */
+  confirmaAutomatico: boolean("confirma_automatico").notNull().default(false),
   seloFiscalDeclarado: boolean("selo_fiscal_declarado").notNull().default(false),
   status: statusLoja("status").notNull().default("pendente"),
   observacaoAdmin: text("observacao_admin"),

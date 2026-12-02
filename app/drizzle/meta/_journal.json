@@ -162,6 +162,13 @@
       "when": 1796208484590,
       "tag": "0022_entregador_do_pedido",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796210570668,
+      "tag": "0023_confirma_automatico",
+      "breakpoints": true
     }
   ]
 }

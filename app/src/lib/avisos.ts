@@ -69,7 +69,7 @@ export async function avisarVarios(pedidoIds: string[], evento: Evento) {
 }
 
 /** Lembretes da véspera: cliente (entrega de amanhã) e loja (pedidos para confirmar). */
-export async function enviarLembretesDaVespera(amanha: string): Promise<{ clientes: number; lojas: number }> {
+export async function enviarLembretesDaVespera(amanha: string): Promise<{ clientes: number; lojas: number; entregadores: number }> {
   const db = await getDb();
   const pedidos = await db
     .select({
@@ -107,7 +107,22 @@ export async function enviarLembretesDaVespera(amanha: string): Promise<{ client
     await notificar(l.donoId, { titulo: "Pedidos de amanhã", texto: `📋 Você tem ${l.n} pedido(s) para amanhã esperando confirmação.`, link: `/loja?data=${amanha}` }, l.telefone);
     lojas++;
   }
-  return { clientes, lojas };
+
+  // Entregador: quantas entregas confirmadas são dele amanhã.
+  const porEntregador = new Map<string, { loja: string; n: number }>();
+  for (const { p, loja } of pedidos) {
+    if (p.status !== "confirmado" || p.modo !== "entrega" || !p.entregadorId) continue;
+    const atual = porEntregador.get(p.entregadorId) ?? { loja: loja.nome, n: 0 };
+    atual.n++;
+    porEntregador.set(p.entregadorId, atual);
+  }
+  if (porEntregador.size) {
+    const tels = await db.select({ id: schema.usuarios.id, telefone: schema.usuarios.telefone }).from(schema.usuarios).where(inArray(schema.usuarios.id, [...porEntregador.keys()]));
+    for (const [id, e] of porEntregador) {
+      await notificar(id, { titulo: "Entregas de amanhã", texto: `🛵 ${e.loja}: amanhã você tem ${e.n} entrega(s).`, link: "/entregas" }, tels.find((t) => t.id === id)?.telefone);
+    }
+  }
+  return { clientes, lojas, entregadores: porEntregador.size };
 }
 
 /** Loja recebe um WhatsApp a cada pedido novo (avulso ou compra adicional). */
@@ -120,7 +135,7 @@ export async function avisarLojaNovoPedido(pedidoId: string): Promise<void> {
       d.loja.donoId,
       {
         titulo: `Novo pedido #${d.p.numero}`,
-        texto: `🔔 ${d.cliente.nome ?? "Cliente"} pediu para ${quando}.${d.p.formaPagamento !== "online" && textoMeio(d.p) ? ` Pagamento: ${textoMeio(d.p)}.` : ""} Confirme na agenda.`,
+        texto: `🔔 ${d.cliente.nome ?? "Cliente"} pediu para ${quando}.${d.p.formaPagamento !== "online" && textoMeio(d.p) ? ` Pagamento: ${textoMeio(d.p)}.` : ""} ${d.p.status === "recebido" ? "Confirme na agenda." : "Já confirmado automaticamente."}`,
         link: `/loja?data=${d.p.data}`,
       },
       d.loja.telefone,

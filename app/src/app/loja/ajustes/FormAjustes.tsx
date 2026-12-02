@@ -22,6 +22,7 @@ type Props = {
   raioKm: number;
   taxaEntregaCentavos: number;
   vendeAlcool: boolean;
+  confirmaAutomatico: boolean;
   regras: RegrasHorario;
 };
 
@@ -122,6 +123,14 @@ export default function FormAjustes(p: Props) {
           <input className="entrada" name="limiteAcumulo" inputMode="numeric" defaultValue={r.limiteAcumulo ?? 4} />
           <span className="text-xs font-normal text-tinta-suave">Use 0 para não acumular.</span>
         </label>
+      </section>
+
+      <section className="cartao pilha">
+        <h2 className="titulo-secao">Confirmação dos pedidos</h2>
+        <Marcar nome="confirmaAutomatico" rotulo="Confirmar os pedidos automaticamente" ligado={p.confirmaAutomatico}>
+          Pedido novo e entrega do plano já chegam confirmados: o cliente recebe a confirmação na hora e, se você tem um entregador só, a entrega vai
+          direto para ele. Desligado, você confirma cada pedido na agenda.
+        </Marcar>
       </section>
 
       <section className="cartao pilha">

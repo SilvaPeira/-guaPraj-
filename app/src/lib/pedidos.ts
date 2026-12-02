@@ -381,6 +381,13 @@ export async function gerarEntregas(db: Db | Tx, assinaturaId: string, ate?: str
   if (a.validaAte && a.validaAte < limite) limite = a.validaAte;
   const fimCicloAtual = fimDoCiclo(a.cicloInicio);
   const taxa = a.modo === "entrega" ? loja.taxaEntregaCentavos : 0;
+  // Loja que confirma sozinha: a entrega do plano já nasce confirmada e, com um entregador só, já é dele.
+  const auto = loja.confirmaAutomatico;
+  let entregadorId: string | null = null;
+  if (auto && a.modo === "entrega") {
+    const equipe = await db.select({ u: schema.entregadores.usuarioId }).from(schema.entregadores).where(eq(schema.entregadores.lojaId, loja.id)).limit(2);
+    if (equipe.length === 1) entregadorId = equipe[0].u;
+  }
 
   for (let d = a.agenda.primeiraData > hoje ? a.agenda.primeiraData : hoje; d <= limite; d = somarDias(d, 1)) {
     if (!entregaNaData(a.agenda, d) || a.pulos.includes(d)) continue;
@@ -432,6 +439,8 @@ export async function gerarEntregas(db: Db | Tx, assinaturaId: string, ate?: str
         cascosTroca: a.agenda.qtdPorEntrega - cascos,
         cascosComprados: cascos,
         codigoRetirada: a.modo === "retirada" ? String(randomInt(1000, 10000)) : null,
+        status: auto ? "confirmado" : "recebido",
+        entregadorId,
       })
       .onConflictDoNothing()
       .returning({ id: schema.pedidos.id });
@@ -458,7 +467,8 @@ export async function gerarEntregas(db: Db | Tx, assinaturaId: string, ate?: str
       itens.push({ pedidoId, produtoId: casco.id, nome: casco.nome, qtd: cascos, precoUnitCentavos: casco.precoCentavos });
     }
     await db.insert(schema.itensPedido).values(itens);
-    await db.insert(schema.eventosPedido).values({ pedidoId, status: "recebido", nota: cobraMensalidade ? "Entrega do plano · inclui a mensalidade" : "Entrega do plano" });
+    const notaPlano = cobraMensalidade ? "Entrega do plano · inclui a mensalidade" : "Entrega do plano";
+    await db.insert(schema.eventosPedido).values({ pedidoId, status: auto ? "confirmado" : "recebido", nota: auto ? `${notaPlano} · confirmada automaticamente` : notaPlano });
     if (cascos) {
       [a] = await db
         .update(schema.assinaturas)
