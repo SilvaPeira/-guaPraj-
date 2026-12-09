@@ -56,6 +56,9 @@ export default function SiteAguaPraja({
             <a href="#planos" className="hidden hover:underline sm:inline">
               Planos
             </a>
+            <a href="#quem-somos" className="hidden hover:underline sm:inline">
+              Quem somos
+            </a>
             <Link href="/entrar" className="rounded-full bg-white px-4 py-2 text-floresta">
               Entrar
             </Link>
@@ -201,6 +204,41 @@ export default function SiteAguaPraja({
         </div>
       </section>
 
+      {/* Quem somos */}
+      <Secao id="quem-somos" chapeu="Quem somos" titulo="Feito em Canaã dos Carajás, para quem compra galão toda semana">
+        <div className="grid gap-8 md:grid-cols-[1.3fr_1fr]">
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-tinta-suave">
+            <p>
+              O <b className="text-tinta">ÁguaPrajá</b> é um aplicativo que organiza a compra de água em galão de 20 litros. A família assina um plano com a distribuidora do
+              bairro e recebe no dia e no horário combinados. A distribuidora ganha agenda, rota, controle de cascos e cobrança no mesmo lugar.
+            </p>
+            <p>
+              Nascemos em Canaã dos Carajás (PA), onde muitas famílias não bebem a água da rede e comprar galão ainda é feito no improviso: ligação, mensagem, espera e,
+              às vezes, a casa sem água. Começamos por Canaã e Parauapebas e queremos chegar a toda cidade que compra galão.
+            </p>
+            <p>
+              <b className="text-tinta">Não vendemos água.</b> Quem vende e entrega é a distribuidora da sua cidade, com o preço dela. O ÁguaPrajá é a tecnologia que liga as
+              duas pontas: para o cliente é sempre gratuito, e a loja paga uma mensalidade pelo sistema.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3">
+            <Selo titulo="Para as famílias" texto="Calcular o consumo, escolher a loja, assinar, pular ou mudar a entrega e pagar como preferir." />
+            <Selo titulo="Para as distribuidoras" texto="Assinantes com dia marcado, agenda pronta, entregadores, Pix e cartão e app com a marca da loja." />
+            <Selo titulo="Quem está por trás" texto="José da Silva Pereira, fundador, que mora na região e conhece o problema de perto." />
+            {suporte && (
+              <a
+                href={linkWhatsApp(suporte, "Olá! Quero conhecer o ÁguaPrajá.")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full bg-verde px-6 py-3.5 text-center font-bold text-white"
+              >
+                Fale com a gente no WhatsApp
+              </a>
+            )}
+          </div>
+        </div>
+      </Secao>
+
       {/* Rodapé */}
       <footer className="bg-floresta text-hero-texto">
         <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-10 sm:flex-row sm:items-center sm:justify-between">
@@ -209,6 +247,9 @@ export default function SiteAguaPraja({
             ÁguaPrajá
           </span>
           <nav className="flex flex-wrap gap-4 text-sm">
+            <a href="#quem-somos" className="hover:underline">
+              Quem somos
+            </a>
             <Link href="/termos" className="hover:underline">
               Termos e privacidade
             </Link>
