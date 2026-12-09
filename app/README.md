@@ -85,6 +85,15 @@ aparelhos que tocaram em "Ligar avisos" — grátis, sem provedor. No iPhone, s�
 Precisa de `VAPID_PUBLIC_KEY` e `VAPID_PRIVATE_KEY` (`npx web-push generate-vapid-keys`). Sem elas, fica só o aviso no app.
 Com `WHATSAPP_PROVEDOR` configurado, o mesmo aviso também sai por WhatsApp.
 
+### WhatsApp pela Evolution API (provisório, até ter CNPJ para a API oficial da Meta)
+
+- Gratuita: roda no Docker da VPS do MineirinApp (`/srv/evolution`), instância **`aguapraja`**, separada da do MineirinApp.
+- O nginx da VPS só expõe `https://mineirinapp.cloud/wa/aguapraja/enviar` (→ `/message/sendText/aguapraja`), protegido pelo token da instância.
+- Vercel: `WHATSAPP_PROVEDOR=evolution`, `WHATSAPP_URL`, `WHATSAPP_CHAVE` (ver `.env.example`).
+- Desconectou? Gerar novo código de pareamento na VPS (`/instance/connect/aguapraja?number=55...`) e digitar no WhatsApp Business → Dispositivos conectados → Conectar com número de telefone.
+- Erro "Invalid buffer"/não pareia: atualizar `CONFIG_SESSION_PHONE_VERSION` no `/srv/evolution/.env` (como no `deploy/whatsapp-evolution.sh` do MineirinApp) e recriar o container.
+- Não oficial: risco de bloqueio do número se mandar muito para quem não tem o número salvo.
+
 ## Conta e erros
 
 - O cliente exclui a própria conta em **Conta → Excluir minha conta** (LGPD): apaga nome, celular, senha,
