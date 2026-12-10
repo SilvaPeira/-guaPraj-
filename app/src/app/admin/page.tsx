@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { and, count, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import { Hero, Logo, Vazio } from "@/components/ui";
+import { Hero, Indicador, Logo, Vazio } from "@/components/ui";
 import { agoraLocal } from "@/lib/tempo";
 import { calcularSituacao, listarPlanosApp } from "@/lib/planos-app";
 import { formatarReais } from "@/lib/validacao";
@@ -81,12 +81,12 @@ export default async function Admin() {
           </Link>
         )}
         <div className="grid grid-cols-3 gap-2">
-          <Kpi valor={String(pendentes.length)} rotulo="lojas em análise" destaque={pendentes.length > 0} />
-          <Kpi valor={String(clientes)} rotulo="clientes" />
-          <Kpi valor={String(assinaturas)} rotulo="assinaturas" />
-          <Kpi valor={String(mes.pedidos)} rotulo="pedidos no mês" />
-          <Kpi valor={formatarReais(mes.movimentado)} rotulo="entregue no mês" />
-          <Kpi valor={String(aguardando.length)} rotulo="aguardando pagamento" destaque={aguardando.length > 0} />
+          <Indicador empilhado valor={String(pendentes.length)} rotulo="lojas em análise" icone="retirada" tom="terra" destaque={pendentes.length > 0} />
+          <Indicador empilhado valor={String(clientes)} rotulo="clientes" icone="pessoas" tom="azul" />
+          <Indicador empilhado valor={String(assinaturas)} rotulo="assinaturas" icone="calendario" tom="rio" />
+          <Indicador empilhado valor={String(mes.pedidos)} rotulo="pedidos no mês" icone="pedido" tom="acai" />
+          <Indicador empilhado valor={formatarReais(mes.movimentado)} rotulo="entregue no mês" icone="dinheiro" tom="sucesso" />
+          <Indicador empilhado valor={String(aguardando.length)} rotulo="aguardando pagamento" icone="relogio" tom="terra" destaque={aguardando.length > 0} />
         </div>
 
         <h2 className="titulo-secao mt-2">Lojas para aprovar</h2>
@@ -136,11 +136,3 @@ export default async function Admin() {
   );
 }
 
-function Kpi({ valor, rotulo, destaque = false }: { valor: string; rotulo: string; destaque?: boolean }) {
-  return (
-    <div className={`cartao p-3 ${destaque ? "border-2 border-terra" : ""}`}>
-      <b className="block font-titulo text-lg leading-tight">{valor}</b>
-      <span className="text-xs text-tinta-suave">{rotulo}</span>
-    </div>
-  );
-}

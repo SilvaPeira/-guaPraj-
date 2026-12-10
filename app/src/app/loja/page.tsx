@@ -5,7 +5,7 @@ import { agendaDoDia, garantirEntregasDaLoja, pendentesAtrasados } from "@/lib/o
 import { paraCartao } from "@/lib/cartao-pedido";
 import { agoraLocal, dataBonita, somarDias } from "@/lib/tempo";
 import { formatarReais } from "@/lib/validacao";
-import { Hero, Logo } from "@/components/ui";
+import { Hero, IconeCirculo, Indicador, Logo } from "@/components/ui";
 import AgendaLoja from "@/components/AgendaLoja";
 import { sair } from "../entrar/actions";
 import Sininho from "@/components/Sininho";
@@ -115,11 +115,11 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <Kpi valor={String(resumo.entregas)} rotulo="entregas" />
-              <Kpi valor={String(resumo.retiradas)} rotulo="retiradas" />
-              <Kpi valor={String(resumo.galoes)} rotulo="galões" />
-              <Kpi valor={formatarReais(resumo.receber)} rotulo="a receber" />
+            <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+              <Indicador valor={String(resumo.entregas)} rotulo="entregas" icone="entrega" tom="azul" />
+              <Indicador valor={String(resumo.retiradas)} rotulo="retiradas" icone="retirada" tom="acai" />
+              <Indicador valor={String(resumo.galoes)} rotulo="galões" icone="galao" tom="rio" />
+              <Indicador valor={formatarReais(resumo.receber)} rotulo="a receber" icone="dinheiro" tom="sucesso" />
             </div>
             {resumo.aConfirmar > 0 && <p className="aviso-info text-sm">{resumo.aConfirmar} pedido(s) esperando sua confirmação. Confirme para o cliente ficar tranquilo.</p>}
 
@@ -131,29 +131,23 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
         <BotaoInstalar nome="ÁguaPrajá" />
 
         <div className="grid grid-cols-3 gap-2">
-          <Link href="/loja/financeiro" className="cartao flex min-h-16 flex-col justify-center">
-            <b className="text-sm">Financeiro</b>
-            <span className="text-xs text-tinta-suave">Recebido, pendências, avaliações</span>
-          </Link>
-          <Link href="/loja/cascos" className="cartao flex min-h-16 flex-col justify-center">
-            <b className="text-sm">Cascos</b>
-            <span className="text-xs text-tinta-suave">Vasilhames com clientes</span>
-          </Link>
-          <Link href="/loja/equipe" className="cartao flex min-h-16 flex-col justify-center">
-            <b className="text-sm">Entregadores</b>
-            <span className="text-xs text-tinta-suave">Quem faz as entregas</span>
-          </Link>
+          <Atalho href="/loja/financeiro" titulo="Financeiro" texto="Recebido, pendências, avaliações" icone="grafico" tom="sucesso" />
+          <Atalho href="/loja/cascos" titulo="Cascos" texto="Vasilhames com clientes" icone="casco" tom="rio" />
+          <Atalho href="/loja/equipe" titulo="Entregadores" texto="Quem faz as entregas" icone="pessoas" tom="azul" />
         </div>
       </main>
     </>
   );
 }
 
-function Kpi({ valor, rotulo }: { valor: string; rotulo: string }) {
+function Atalho({ href, titulo, texto, icone, tom }: { href: string; titulo: string; texto: string; icone: "grafico" | "casco" | "pessoas"; tom: "sucesso" | "rio" | "azul" }) {
   return (
-    <div className="cartao p-3">
-      <b className="block font-titulo text-xl">{valor}</b>
-      <span className="text-xs text-tinta-suave">{rotulo}</span>
-    </div>
+    <Link href={href} className="cartao flex min-h-16 flex-col gap-2 hover:border-verde sm:flex-row sm:items-center sm:gap-3">
+      <IconeCirculo icone={icone} tom={tom} tamanho={36} />
+      <span className="min-w-0">
+        <b className="block text-sm">{titulo}</b>
+        <span className="text-xs text-tinta-suave">{texto}</span>
+      </span>
+    </Link>
   );
 }
