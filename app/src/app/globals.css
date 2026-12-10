@@ -1,29 +1,33 @@
 @import "tailwindcss";
 
-/* Paleta do protótipo ÁguaPrajá. Tema claro fixo (sol forte, celular simples). */
+/* Paleta ÁguaPrajá (azul, dez/2026). Tema claro fixo (sol forte, celular simples).
+   "verde" e "floresta" são os nomes históricos da cor PRINCIPAL e da ESCURA: a loja troca
+   as duas pela cor dela no app próprio (lib/cores.ts). Verde de verdade (pago, entregue) = "sucesso". */
 @theme {
-  --color-floresta: #0e3b2c;
-  --color-verde: #1b6b47;
-  --color-verde-hover: #155a3b;
-  --color-verde-claro: #e3f1e8;
-  --color-verde-desligado: #9db5a7;
+  --color-floresta: #1a4fc4;
+  --color-verde: #1d5fd1;
+  --color-verde-hover: #174fb0;
+  --color-verde-claro: #e6effd;
+  --color-verde-desligado: #a9c1ea;
+  --color-sucesso: #15703a;
+  --color-sucesso-claro: #e3f4e8;
   --color-acai: #4b1e52;
   --color-acai-claro: #f3ecf4;
   --color-terra: #b54e17;
   --color-terra-esc: #8f3d10;
   --color-terra-claro: #fbede4;
-  --color-rio: #1d6a8a;
-  --color-rio-esc: #134b63;
-  --color-rio-claro: #e4f1f7;
-  --color-rio-luz: #bfe3f1;
-  --color-gota: #7fc8e3;
-  --color-hero-texto: #cfe3d8;
-  --color-fundo: #f4f7f3;
-  --color-tinta: #17261f;
-  --color-tinta-suave: #4e5f56;
-  --color-borda: #dce6df;
-  --color-borda2: #c9d8ce;
-  --color-cinza-claro: #eceFed;
+  --color-rio: #0a6f9e;
+  --color-rio-esc: #08527a;
+  --color-rio-claro: #e2f2fa;
+  --color-rio-luz: #bfe4f5;
+  --color-gota: #6cc4ec;
+  --color-hero-texto: #dbe6fb;
+  --color-fundo: #f3f6fb;
+  --color-tinta: #13213a;
+  --color-tinta-suave: #4d5b72;
+  --color-borda: #dde5f0;
+  --color-borda2: #c8d4e5;
+  --color-cinza-claro: #eceff4;
   /* Oferta (melhor preço): amarelo que chama atenção, com texto marrom legível. */
   --color-oferta: #fbbf24;
   --color-oferta-esc: #713f12;
@@ -92,7 +96,7 @@ h3 {
     @apply rounded-[var(--raio-cartao,20px)] border border-borda bg-white p-4;
   }
   .cartao-elevado {
-    @apply rounded-[var(--raio-cartao,20px)] border border-borda bg-white p-4 shadow-[0_6px_20px_rgba(14,59,44,.12)];
+    @apply rounded-[var(--raio-cartao,20px)] border border-borda bg-white p-4 shadow-[0_6px_20px_rgba(26,79,196,.10)];
   }
   .titulo-secao {
     @apply font-titulo text-lg font-bold text-tinta;
@@ -134,7 +138,7 @@ h3 {
     @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold;
   }
   .selo-verde {
-    @apply bg-verde-claro text-verde;
+    @apply bg-sucesso-claro text-sucesso;
   }
   .selo-terra {
     @apply bg-terra-claro text-terra-esc;
@@ -155,7 +159,7 @@ h3 {
     @apply rounded-xl bg-rio-claro p-3 text-base text-rio-esc;
   }
   .aviso-ok {
-    @apply rounded-xl bg-verde-claro p-3 text-base font-semibold text-verde;
+    @apply rounded-xl bg-sucesso-claro p-3 text-base font-semibold text-sucesso;
   }
 }
 

@@ -42,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export async function generateViewport(): Promise<Viewport> {
   const m = await marcaAtual();
-  return { themeColor: m ? garantirContrasteComBranco(m.corEscura) : "#0e3b2c" };
+  return { themeColor: m ? garantirContrasteComBranco(m.corEscura) : "#1a4fc4" };
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

@@ -12,7 +12,7 @@ export function GET() {
       display: "standalone",
       orientation: "portrait",
       background_color: "#f4f7f3",
-      theme_color: "#0e3b2c",
+      theme_color: "#1a4fc4",
       icons: [
         { src: "/app-icone/192", sizes: "192x192", type: "image/png", purpose: "any" },
         { src: "/app-icone/512", sizes: "512x512", type: "image/png", purpose: "any" },

@@ -99,7 +99,7 @@ export default function AtivarAvisos({
     return (
       <div className={`${caixa} text-sm`}>
         <p>
-          <b className="text-verde">✓ Avisos ligados neste aparelho.</b> Você recebe a notificação mesmo com o app fechado.
+          <b className="text-sucesso">✓ Avisos ligados neste aparelho.</b> Você recebe a notificação mesmo com o app fechado.
         </p>
         <button type="button" className="self-start text-sm font-semibold text-tinta-suave underline" onClick={desligar} disabled={ocupado}>
           Desligar avisos neste aparelho

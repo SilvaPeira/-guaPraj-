@@ -5,11 +5,11 @@ import QRCode from "qrcode";
  * QR code do app da loja (para o cartaz na parede e o balcão).
  * Correção de erro "M": continua lendo mesmo com o papel um pouco amassado ou sujo.
  */
-export async function qrSvg(texto: string, cor = "#0e3b2c"): Promise<string> {
+export async function qrSvg(texto: string, cor = "#1a4fc4"): Promise<string> {
   return QRCode.toString(texto, { type: "svg", errorCorrectionLevel: "M", margin: 1, color: { dark: cor, light: "#ffffff" } });
 }
 
-export async function qrPng(texto: string, lado = 1024, cor = "#0e3b2c"): Promise<Buffer> {
+export async function qrPng(texto: string, lado = 1024, cor = "#1a4fc4"): Promise<Buffer> {
   return QRCode.toBuffer(texto, { type: "png", errorCorrectionLevel: "M", margin: 2, width: lado, color: { dark: cor, light: "#ffffff" } });
 }
 

@@ -18,7 +18,7 @@ type Props = {
   centro?: { lat: number; lng: number };
 };
 
-const pinSvg = `<svg width="36" height="46" viewBox="0 0 36 46" xmlns="http://www.w3.org/2000/svg"><path d="M18 1C8.6 1 1 8.6 1 18c0 12.4 17 27 17 27s17-14.6 17-27C35 8.6 27.4 1 18 1z" fill="#1b6b47" stroke="#fff" stroke-width="2"/><circle cx="18" cy="18" r="6.5" fill="#fff"/></svg>`;
+const pinSvg = `<svg width="36" height="46" viewBox="0 0 36 46" xmlns="http://www.w3.org/2000/svg"><path d="M18 1C8.6 1 1 8.6 1 18c0 12.4 17 27 17 27s17-14.6 17-27C35 8.6 27.4 1 18 1z" fill="#1d5fd1" stroke="#fff" stroke-width="2"/><circle cx="18" cy="18" r="6.5" fill="#fff"/></svg>`;
 
 export default function MapaPin({ nomeLat = "lat", nomeLng = "lng", inicial, cidade = "Canaã dos Carajás", uf = "PA", centro }: Props) {
   const divRef = useRef<HTMLDivElement>(null);

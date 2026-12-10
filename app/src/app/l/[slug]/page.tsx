@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export async function generateViewport({ params }: Props): Promise<Viewport> {
   const m = await marcaPorSlug((await params).slug);
-  return { themeColor: m ? garantirContrasteComBranco(m.corEscura) : "#0e3b2c" };
+  return { themeColor: m ? garantirContrasteComBranco(m.corEscura) : "#1a4fc4" };
 }
 
 export default async function SiteDaLoja({ params, searchParams }: Props) {
