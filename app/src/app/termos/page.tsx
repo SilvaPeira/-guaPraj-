@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Topo } from "@/components/ui";
-import { telefonesAdmin } from "@/lib/destino";
+import { telefoneSuporte } from "@/lib/destino";
 import { formatarTelefone, linkWhatsApp } from "@/lib/telefone";
 
 export const metadata: Metadata = { title: "Termos de uso e privacidade" };
@@ -27,7 +27,7 @@ function Secao({ n, titulo, children }: { n: number; titulo: string; children: R
 }
 
 export default function Termos() {
-  const suporte = telefonesAdmin()[0];
+  const suporte = telefoneSuporte();
   return (
     <>
       <Topo titulo="Termos de uso e privacidade" voltar="/" />

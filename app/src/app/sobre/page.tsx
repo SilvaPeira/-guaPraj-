@@ -3,7 +3,7 @@ import SiteAguaPraja from "@/components/SiteAguaPraja";
 import { listarCidades } from "@/lib/cidades";
 import { lojasDaVitrine } from "@/lib/vitrine";
 import { listarPlanosApp } from "@/lib/planos-app";
-import { telefonesAdmin } from "@/lib/destino";
+import { telefoneSuporte } from "@/lib/destino";
 
 export const metadata: Metadata = {
   title: { absolute: "ÁguaPrajá — água na sua porta, no dia certo" },
@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default async function Sobre() {
-  return <SiteAguaPraja planos={await listarPlanosApp(true)} suporte={telefonesAdmin()[0] ?? null} lojas={await lojasDaVitrine()} cidades={(await listarCidades()).map((c) => c.nome)} />;
+  return <SiteAguaPraja planos={await listarPlanosApp(true)} suporte={telefoneSuporte()} lojas={await lojasDaVitrine()} cidades={(await listarCidades()).map((c) => c.nome)} />;
 }

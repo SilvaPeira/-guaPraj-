@@ -25,3 +25,12 @@ export function telefonesAdmin(): string[] {
     .map((t) => t.replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, ""))
     .filter(Boolean);
 }
+
+/**
+ * WhatsApp oficial de atendimento do ÁguaPrajá (links "Fale conosco" para clientes e lojas).
+ * SUPORTE_WHATSAPP; sem ele, cai no primeiro celular de ADMIN_TELEFONES.
+ */
+export function telefoneSuporte(): string | null {
+  const oficial = (process.env.SUPORTE_WHATSAPP ?? "").replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "");
+  return oficial || telefonesAdmin()[0] || null;
+}

@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { schema } from "@/db";
 import { exigirLoja } from "@/lib/loja";
 import { assinantesDaLoja, calcularSituacao, entregadoresDaLoja, listarPlanosApp, textoLimite, type PlanoApp } from "@/lib/planos-app";
-import { telefonesAdmin } from "@/lib/destino";
+import { telefoneSuporte } from "@/lib/destino";
 import { formatarReais } from "@/lib/validacao";
 import { linkWhatsApp } from "@/lib/telefone";
 import { Topo, Vazio } from "@/components/ui";
@@ -57,7 +57,7 @@ export default async function MeuPlano({ searchParams }: PageProps<"/loja/plano"
   const [todos, assinantes, entregadores] = await Promise.all([listarPlanosApp(), assinantesDaLoja(loja.id), entregadoresDaLoja(loja.id)]);
   const s = calcularSituacao(loja, todos);
   const disponiveis = todos.filter((p) => p.ativo);
-  const suporte = telefonesAdmin()[0];
+  const suporte = telefoneSuporte();
   const aguardando = s.escolhido && s.vencido;
   const valorMes = valorDoMes(s);
   const podePagar = !!s.escolhido && valorMes > 0 && modoPagamento() !== "desligado";

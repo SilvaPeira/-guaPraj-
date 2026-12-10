@@ -90,6 +90,7 @@ Com `WHATSAPP_PROVEDOR` configurado, o mesmo aviso também sai por WhatsApp.
 - Gratuita: roda no Docker da VPS do MineirinApp (`/srv/evolution`), instância **`aguapraja`**, separada da do MineirinApp.
 - O nginx da VPS só expõe `https://mineirinapp.cloud/wa/aguapraja/enviar` (→ `/message/sendText/aguapraja`), protegido pelo token da instância.
 - Vercel: `WHATSAPP_PROVEDOR=evolution`, `WHATSAPP_URL`, `WHATSAPP_CHAVE` (ver `.env.example`).
+- Os links "Fale conosco no WhatsApp" (site, termos, entrar, plano da loja) usam `SUPORTE_WHATSAPP`, o número oficial; sem ele, o 1º de `ADMIN_TELEFONES`.
 - Desconectou? Gerar novo código de pareamento na VPS (`/instance/connect/aguapraja?number=55...`) e digitar no WhatsApp Business → Dispositivos conectados → Conectar com número de telefone.
 - Erro "Invalid buffer"/não pareia: atualizar `CONFIG_SESSION_PHONE_VERSION` no `/srv/evolution/.env` (como no `deploy/whatsapp-evolution.sh` do MineirinApp) e recriar o container.
 - Não oficial: risco de bloqueio do número se mandar muito para quem não tem o número salvo.
