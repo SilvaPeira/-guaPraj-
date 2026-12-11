@@ -16,11 +16,13 @@ type Props = {
   uf?: string;
   /** Centro da cidade escolhida (onde o mapa abre quando ainda não há ponto marcado). */
   centro?: { lat: number; lng: number };
+  /** Chamado quando o GPS acha a posição (para preencher o endereço). Devolve a mensagem a mostrar. */
+  aoLocalizar?: (lat: number, lng: number) => Promise<string | null>;
 };
 
 const pinSvg = `<svg width="36" height="46" viewBox="0 0 36 46" xmlns="http://www.w3.org/2000/svg"><path d="M18 1C8.6 1 1 8.6 1 18c0 12.4 17 27 17 27s17-14.6 17-27C35 8.6 27.4 1 18 1z" fill="#1d5fd1" stroke="#fff" stroke-width="2"/><circle cx="18" cy="18" r="6.5" fill="#fff"/></svg>`;
 
-export default function MapaPin({ nomeLat = "lat", nomeLng = "lng", inicial, cidade = "Canaã dos Carajás", uf = "PA", centro }: Props) {
+export default function MapaPin({ nomeLat = "lat", nomeLng = "lng", inicial, cidade = "Canaã dos Carajás", uf = "PA", centro, aoLocalizar }: Props) {
   const divRef = useRef<HTMLDivElement>(null);
   const mapaRef = useRef<LMap | null>(null);
   const pinRef = useRef<Marker | null>(null);
@@ -72,10 +74,17 @@ export default function MapaPin({ nomeLat = "lat", nomeLng = "lng", inicial, cid
     if (!("geolocation" in navigator)) return setMsg("Seu celular não permite localização. Busque a rua ou arraste o pino.");
     setCarregando(true);
     navigator.geolocation.getCurrentPosition(
-      (p) => {
-        setCarregando(false);
+      async (p) => {
         mover(p.coords.latitude, p.coords.longitude, 18);
-        setMsg("Pronto! Confira se o pino está no seu portão e arraste se precisar.");
+        const pronto = "Pronto! Confira se o pino está no seu portão e arraste se precisar.";
+        if (!aoLocalizar) {
+          setCarregando(false);
+          return setMsg(pronto);
+        }
+        setMsg("Achamos você. Buscando o endereço…");
+        const extra = await aoLocalizar(p.coords.latitude, p.coords.longitude);
+        setCarregando(false);
+        setMsg(extra ? `${pronto} ${extra}` : pronto);
       },
       () => {
         setCarregando(false);

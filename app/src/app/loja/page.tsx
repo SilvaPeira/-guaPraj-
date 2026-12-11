@@ -14,6 +14,8 @@ import BotaoInstalar from "@/components/BotaoInstalar";
 import { equipeDaLoja } from "@/lib/operacao";
 import { chavePublicaPush, naoLidos } from "@/lib/notificar";
 import { calcularSituacao, listarPlanosApp } from "@/lib/planos-app";
+import { passosDaLoja } from "@/lib/primeiros-passos";
+import PrimeirosPassos from "@/components/PrimeirosPassos";
 
 export const metadata: Metadata = { title: "Agenda" };
 
@@ -29,6 +31,7 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
   const pedidos = loja.status === "aprovada" ? (await agendaDoDia(db, loja.id, data)).map(paraCartao) : [];
   const atrasados = loja.status === "aprovada" ? await pendentesAtrasados(db, loja.id) : [];
   const equipe = loja.status === "aprovada" ? await equipeDaLoja(db, loja.id) : [];
+  const passos = loja.guia?.oculto ? null : await passosDaLoja(db, loja);
   const ativos = pedidos.filter((p) => !["cancelado", "nao_entregue"].includes(p.status));
   const resumo = {
     entregas: ativos.filter((p) => p.modo === "entrega").length,
@@ -86,6 +89,8 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
             <u>Ver planos</u>
           </Link>
         )}
+        {passos && <PrimeirosPassos passos={passos} />}
+
         {loja.status === "aprovada" && (
           <>
             <AtivarAvisos chavePublica={chavePublicaPush()} para="loja" soConvite />
@@ -130,7 +135,8 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
         {/* Usar como app no celular ou no computador (some quando já está instalado). */}
         <BotaoInstalar nome="ÁguaPrajá" />
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          <Atalho href="/loja/divulgar" titulo="Divulgar" texto="Traga clientes para o app" icone="megafone" tom="acai" />
           <Atalho href="/loja/financeiro" titulo="Financeiro" texto="Recebido, pendências, avaliações" icone="grafico" tom="sucesso" />
           <Atalho href="/loja/cascos" titulo="Cascos" texto="Vasilhames com clientes" icone="casco" tom="rio" />
           <Atalho href="/loja/equipe" titulo="Entregadores" texto="Quem faz as entregas" icone="pessoas" tom="azul" />
@@ -140,7 +146,7 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
   );
 }
 
-function Atalho({ href, titulo, texto, icone, tom }: { href: string; titulo: string; texto: string; icone: "grafico" | "casco" | "pessoas"; tom: "sucesso" | "rio" | "azul" }) {
+function Atalho({ href, titulo, texto, icone, tom }: { href: string; titulo: string; texto: string; icone: "grafico" | "casco" | "pessoas" | "megafone"; tom: "sucesso" | "rio" | "azul" | "acai" }) {
   return (
     <Link href={href} className="cartao flex min-h-16 flex-col gap-2 hover:border-verde sm:flex-row sm:items-center sm:gap-3">
       <IconeCirculo icone={icone} tom={tom} tamanho={36} />

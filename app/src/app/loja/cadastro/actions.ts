@@ -91,6 +91,7 @@ export async function cadastrarLoja(_: EstadoForm, form: FormData): Promise<Esta
         endereco: [d.logradouro, d.numero, d.complemento].filter(Boolean).join(", "),
         bairro: d.bairro,
         cidade: d.cidade,
+        cep: d.cep,
         lat: d.lat,
         lng: d.lng,
         raioKm: d.raioKm,

@@ -55,7 +55,7 @@ export async function criarAssinatura(n: {
   const db = await getDb();
   const [plano] = await db.select().from(schema.planos).where(and(eq(schema.planos.id, n.planoId), eq(schema.planos.ativo, true))).limit(1);
   if (!plano) throw new ErroPedido("Este plano não está disponível.");
-  const [loja] = await db.select().from(schema.lojas).where(and(eq(schema.lojas.id, plano.lojaId), eq(schema.lojas.status, "aprovada"))).limit(1);
+  const [loja] = await db.select().from(schema.lojas).where(and(eq(schema.lojas.id, plano.lojaId), eq(schema.lojas.status, "aprovada"), eq(schema.lojas.oculta, false))).limit(1);
   if (!loja || !(await lojaNoAr(loja.id))) throw new ErroPedido("Esta distribuidora não está disponível.");
   if (!(await aceitaNovoAssinante(loja.id))) throw new ErroPedido("Esta distribuidora não está aceitando novos assinantes no momento. Você ainda pode fazer pedidos avulsos.");
   const km = distanciaKm(n.endereco, loja);

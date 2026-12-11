@@ -24,6 +24,13 @@ export const esquemaEndereco = z.object({
   // A lista de cidades atendidas fica no banco (painel admin); a action confere com erroCidade().
   cidade: z.string().trim().min(2, "Escolha a cidade.").max(80),
   referencia: opcional(160),
+  cep: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ?? "").replace(/\D/g, ""))
+    .refine((v) => v === "" || v.length === 8, "CEP com 8 números (ex.: 68537-000), ou deixe em branco.")
+    .transform((v) => (v ? `${v.slice(0, 5)}-${v.slice(5)}` : null)),
   lat: coord(-90, 90),
   lng: coord(-180, 180),
 });

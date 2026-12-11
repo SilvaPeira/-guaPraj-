@@ -1,0 +1,1 @@
+ALTER TABLE "lojas" ADD COLUMN "guia" jsonb DEFAULT '{}'::jsonb NOT NULL;

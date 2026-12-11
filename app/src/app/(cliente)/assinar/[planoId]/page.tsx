@@ -23,7 +23,7 @@ export default async function Assinar({ params }: PageProps<"/assinar/[planoId]"
     .select({ plano: schema.planos, loja: schema.lojas })
     .from(schema.planos)
     .innerJoin(schema.lojas, eq(schema.lojas.id, schema.planos.lojaId))
-    .where(and(eq(schema.planos.id, planoId), eq(schema.planos.ativo, true), eq(schema.lojas.status, "aprovada")))
+    .where(and(eq(schema.planos.id, planoId), eq(schema.planos.ativo, true), eq(schema.lojas.status, "aprovada"), eq(schema.lojas.oculta, false)))
     .limit(1);
   if (!linha) notFound();
   const { plano, loja } = linha;

@@ -29,7 +29,7 @@ export default async function Loja({ params }: PageProps<"/lojas/[id]">) {
   const [loja] = await db
     .select()
     .from(schema.lojas)
-    .where(and(eq(schema.lojas.id, id), eq(schema.lojas.status, "aprovada")))
+    .where(and(eq(schema.lojas.id, id), eq(schema.lojas.status, "aprovada"), eq(schema.lojas.oculta, false)))
     .limit(1);
   if (!loja) notFound();
 

@@ -32,7 +32,7 @@ export async function lojasQueAtendem(ponto: { lat: number; lng: number }): Prom
   void _capa;
   const planosApp = await listarPlanosApp();
   // Só lojas no ar (plano pago em dia ou no teste grátis).
-  const lojas = (await db.select(colunas).from(schema.lojas).where(eq(schema.lojas.status, "aprovada"))).filter((l) => calcularSituacao(l, planosApp).noAr);
+  const lojas = (await db.select(colunas).from(schema.lojas).where(and(eq(schema.lojas.status, "aprovada"), eq(schema.lojas.oculta, false)))).filter((l) => calcularSituacao(l, planosApp).noAr);
   const candidatas = lojas
     .map((loja) => {
       const d = distanciaKm(ponto, loja);

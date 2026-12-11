@@ -7,7 +7,7 @@ import { calcularSituacao, listarPlanosApp } from "@/lib/planos-app";
 import { agoraLocal } from "@/lib/tempo";
 import { formatarReais } from "@/lib/validacao";
 import { formatarTelefone, linkWhatsApp } from "@/lib/telefone";
-import { ativarPlanoLoja, mudarStatusLoja } from "../actions";
+import { ativarPlanoLoja, mudarStatusLoja, ocultarLoja } from "../actions";
 import BeneficioLoja from "./BeneficioLoja";
 import BotaoMensalidade from "./BotaoMensalidade";
 import PlanoDaLoja from "./PlanoDaLoja";
@@ -86,7 +86,10 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
                     {loja.bairro}, {loja.cidade} · doc. {loja.documento}
                   </p>
                 </div>
-                <span className={`selo ${COR[loja.status]}`}>{ROTULO[loja.status]}</span>
+                <span className="flex flex-col items-end gap-1">
+                  <span className={`selo ${COR[loja.status]}`}>{ROTULO[loja.status]}</span>
+                  {loja.oculta && <span className="selo selo-cinza">Oculta (teste)</span>}
+                </span>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {loja.fazEntrega && <span className="selo selo-verde">Entrega até {loja.raioKm} km</span>}
@@ -122,6 +125,14 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
                   </button>
                 )}
                 <input name="observacao" className="entrada min-h-11 flex-1 text-sm" placeholder="Observação (opcional)" maxLength={300} defaultValue={loja.observacaoAdmin ?? ""} />
+              </form>
+              <form action={ocultarLoja} className="flex flex-wrap items-center gap-2">
+                <input type="hidden" name="id" value={loja.id} />
+                <input type="hidden" name="oculta" value={loja.oculta ? "0" : "1"} />
+                <button className="botao-peq-sec">{loja.oculta ? "Mostrar para os clientes" : "Ocultar dos clientes (teste)"}</button>
+                <span className="text-xs text-tinta-suave">
+                  {loja.oculta ? "Só você (admin) vê esta loja." : "Loja de teste? Oculte: clientes e outras lojas deixam de ver."}
+                </span>
               </form>
 
               <div className="pilha border-t border-borda pt-3">

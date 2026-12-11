@@ -212,3 +212,15 @@ export async function ativarPlanoLoja(form: FormData) {
   revalidatePath("/loja/plano");
   revalidatePath("/loja/marca");
 }
+
+/** Esconde (ou mostra de novo) uma loja de teste: clientes e outras lojas deixam de vê-la; o admin continua vendo. */
+export async function ocultarLoja(form: FormData) {
+  await exigirUsuario(["admin"]);
+  const id = String(form.get("id") ?? "");
+  if (!/^[0-9a-f-]{36}$/.test(id)) return;
+  const oculta = form.get("oculta") === "1";
+  const db = await getDb();
+  await db.update(schema.lojas).set({ oculta }).where(eq(schema.lojas.id, id));
+  revalidatePath("/admin/lojas");
+  revalidatePath("/", "layout");
+}

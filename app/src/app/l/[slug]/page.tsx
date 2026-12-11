@@ -54,7 +54,7 @@ export default async function SiteDaLoja({ params, searchParams }: Props) {
   // Cliente que já assina: mostra o plano dele (aqui) ou só pedidos avulsos (plano em outra loja), sem sugerir planos.
   const meuPlano = u?.papel === "cliente" ? await planoAtivoDoCliente(u.id) : null;
   const assinaAqui = meuPlano?.lojaId === loja.id;
-  if (m.status !== "aprovada" && !ehDono && u?.papel !== "admin") notFound();
+  if ((m.status !== "aprovada" || m.oculta) && !ehDono && u?.papel !== "admin") notFound();
   // Site/app próprio é do plano Completo: sem ele, o cliente vai para o ÁguaPrajá.
   if (!m.appProprio && !ehDono && u?.papel !== "admin") redirect("/");
 

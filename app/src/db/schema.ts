@@ -107,6 +107,7 @@ export const enderecos = pgTable("enderecos", {
   bairro: text("bairro").notNull(),
   cidade: text("cidade").notNull(),
   referencia: text("referencia"),
+  cep: text("cep"), // "68537-000"; opcional (vem da localização ou o cliente digita)
   lat: doublePrecision("lat").notNull(),
   lng: doublePrecision("lng").notNull(),
   padrao: boolean("padrao").notNull().default(true),
@@ -115,6 +116,16 @@ export const enderecos = pgTable("enderecos", {
 
 /** Regras de horário de entrega definidas pela loja (seção 3 — opções de horário). */
 /** Personalização visual do site/app da loja. Tudo opcional: o que faltar usa o padrão. */
+/** Progresso da loja no guia "Primeiros passos" (o resto do guia vem dos próprios dados da loja). */
+export type GuiaLoja = {
+  /** Salvou a tela de Ajustes (entrega, horários) ao menos uma vez. */
+  ajustesConferidos?: boolean;
+  /** Copiou ou mandou uma mensagem de divulgação para os clientes. */
+  divulgou?: boolean;
+  /** Escondeu o guia do Início (dá para abrir de novo em Ajustes). */
+  oculto?: boolean;
+};
+
 export type Personalizacao = {
   corDestaque?: string; // cards de plano, resultado do simulador
   corFundo?: string; // fundo das telas (sempre clara)
@@ -150,6 +161,9 @@ export const lojas = pgTable("lojas", {
   endereco: text("endereco").notNull(),
   bairro: text("bairro").notNull(),
   cidade: text("cidade").notNull(),
+  cep: text("cep"),
+  /** Loja de teste/demonstração escondida: clientes e outras lojas não veem; só o admin. */
+  oculta: boolean("oculta").notNull().default(false),
   lat: doublePrecision("lat").notNull(),
   lng: doublePrecision("lng").notNull(),
   raioKm: doublePrecision("raio_km").notNull().default(5),
@@ -190,6 +204,7 @@ export const lojas = pgTable("lojas", {
   pixChave: text("pix_chave"),
   pixTipo: text("pix_tipo"),
   pixNome: text("pix_nome"),
+  guia: jsonb("guia").$type<GuiaLoja>().notNull().default({}),
   criadoEm: criadoEm(),
 });
 

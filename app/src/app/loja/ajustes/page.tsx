@@ -6,6 +6,7 @@ import FormAjustes from "./FormAjustes";
 import Link from "next/link";
 import { situacaoDaLoja } from "@/lib/planos-app";
 import BotaoInstalar from "@/components/BotaoInstalar";
+import { mostrarGuia } from "../guia-actions";
 
 export const metadata: Metadata = { title: "Ajustes da loja" };
 
@@ -38,6 +39,24 @@ export default async function Ajustes() {
           </span>
           <span aria-hidden="true">›</span>
         </Link>
+        <Link href="/loja/divulgar" className="cartao flex items-center justify-between gap-2">
+          <span>
+            <b className="block">Divulgar para os clientes</b>
+            <span className="text-sm text-tinta-suave">Mensagens prontas, status do WhatsApp e cartaz com QR code</span>
+          </span>
+          <span aria-hidden="true">›</span>
+        </Link>
+        {loja.guia?.oculto && (
+          <form action={mostrarGuia}>
+            <button className="cartao flex w-full items-center justify-between gap-2 text-left">
+              <span>
+                <b className="block">Primeiros passos</b>
+                <span className="text-sm text-tinta-suave">Mostrar de novo o guia no Início</span>
+              </span>
+              <span aria-hidden="true">›</span>
+            </button>
+          </form>
+        )}
         <Link href="/conta/senha" className="cartao flex items-center justify-between gap-2">
           <span>
             <b className="block">Alterar senha</b>

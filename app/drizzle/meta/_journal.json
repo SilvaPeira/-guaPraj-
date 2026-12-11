@@ -183,6 +183,27 @@
       "when": 1796216748776,
       "tag": "0025_entregador_cpf_foto",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796994587911,
+      "tag": "0026_cep",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796999815494,
+      "tag": "0027_lojas_ocultas",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797000837052,
+      "tag": "0028_guia_loja",
+      "breakpoints": true
     }
   ]
 }

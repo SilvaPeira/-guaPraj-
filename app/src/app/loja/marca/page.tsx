@@ -58,6 +58,9 @@ export default async function MeuApp() {
             </Link>
           </div>
         )}
+        <Link href="/loja/divulgar" className="aviso-info block text-sm">
+          <b>Mensagens prontas para divulgar</b> no WhatsApp, no status e na mensagem automática. <u>Ver como trazer seus clientes</u>
+        </Link>
         <section className="cartao-elevado pilha">
           <b>Seu link</b>
           {loja.slug ? (

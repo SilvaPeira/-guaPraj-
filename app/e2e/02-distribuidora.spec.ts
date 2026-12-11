@@ -153,7 +153,11 @@ test.describe.serial("Admin e distribuidora", () => {
     await marcarNoMapa(page);
     await page.getByRole("button", { name: "Enviar cadastro para análise" }).click();
     await expect(page).toHaveURL(/\/loja$/);
-    await expect(page.getByText("Em análise")).toBeVisible();
+    await expect(page.getByText("Em análise", { exact: true })).toBeVisible();
+    // Guia "Primeiros passos": loja nova começa no passo 1 (cadastro em análise).
+    const guia = page.getByRole("region", { name: "Primeiros passos" });
+    await expect(guia.getByText("0 de 9")).toBeVisible();
+    await expect(guia.getByRole("link", { name: "Ver meus dados" })).toBeVisible();
   });
 
   test("admin → Lojas: aprova a loja e coloca no plano Completo (pago por 30 dias)", async ({ page }) => {
@@ -179,7 +183,7 @@ test.describe.serial("Admin e distribuidora", () => {
   test("distribuidora: Meu plano mostra o Completo e a agenda já funciona", async ({ page }) => {
     await entrar(page, TEL.loja);
     await expect(page).toHaveURL(/\/loja$/);
-    await expect(page.getByText("Em análise")).toHaveCount(0);
+    await expect(page.getByText("Em análise", { exact: true })).toHaveCount(0);
     await page.goto("/loja/plano");
     await expect(page.getByText("Completo").first()).toBeVisible();
   });

@@ -44,7 +44,7 @@ export async function lojasDaVitrine(): Promise<LojaVitrine[]> {
       slug: schema.lojas.slug,
     })
     .from(schema.lojas)
-    .where(eq(schema.lojas.status, "aprovada"))
+    .where(and(eq(schema.lojas.status, "aprovada"), eq(schema.lojas.oculta, false)))
     .orderBy(asc(schema.lojas.nome));
   if (!lojas.length) return [];
   const ids = lojas.map((l) => l.id);

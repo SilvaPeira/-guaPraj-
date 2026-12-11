@@ -20,6 +20,7 @@ export type Marca = {
   temCapa: boolean;
   personalizacao: Personalizacao;
   status: "pendente" | "aprovada" | "suspensa";
+  oculta: boolean;
   /** O plano da loja inclui site/app próprio? */
   appProprio: boolean;
 };
@@ -35,6 +36,7 @@ const colunas = {
   temCapa: sql<boolean>`(${schema.lojas.capa} is not null)`,
   personalizacao: schema.lojas.personalizacao,
   status: schema.lojas.status,
+  oculta: schema.lojas.oculta,
 };
 
 /** Marca de uma loja pelo endereço (/l/<slug>). Não carrega a logo inteira. */
@@ -53,7 +55,7 @@ export async function marcaAtual(): Promise<Marca | null> {
   const slug = c.get(COOKIE_MARCA)?.value;
   if (!slug) return null;
   const m = await marcaPorSlug(slug);
-  return m && m.status === "aprovada" && m.appProprio ? m : null;
+  return m && m.status === "aprovada" && !m.oculta && m.appProprio ? m : null;
 }
 
 /** "Distribuidora JM Beer" → "distribuidora-jm-beer" */

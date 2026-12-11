@@ -84,7 +84,7 @@ export async function criarPedido(n: NovoPedido): Promise<{ id: string; numero: 
   const { produtosExtras } = sit.recursos;
   if (!sit.noAr && !n.assinaturaId) throw new ErroPedido("Esta distribuidora não está recebendo pedidos no momento.");
   return db.transaction(async (tx) => {
-    const [loja] = await tx.select().from(schema.lojas).where(and(eq(schema.lojas.id, n.lojaId), eq(schema.lojas.status, "aprovada"))).limit(1);
+    const [loja] = await tx.select().from(schema.lojas).where(and(eq(schema.lojas.id, n.lojaId), eq(schema.lojas.status, "aprovada"), eq(schema.lojas.oculta, false))).limit(1);
     if (!loja) throw new ErroPedido("Esta distribuidora não está disponível.");
     if (n.modo === "entrega") {
       if (!loja.fazEntrega) throw new ErroPedido("Esta loja não faz entrega.");

@@ -7,6 +7,7 @@ import { schema } from "@/db";
 import type { RegrasHorario } from "@/db/schema";
 import { exigirLoja } from "@/lib/loja";
 import { primeiroErro, reaisParaCentavos } from "@/lib/validacao";
+import { marcarGuia } from "@/lib/primeiros-passos";
 
 export type EstadoForm = { erro?: string; ok?: string };
 
@@ -68,6 +69,7 @@ export async function salvarAjustes(_: EstadoForm, form: FormData): Promise<Esta
       confirmaAutomatico: d.confirmaAutomatico,
     })
     .where(eq(schema.lojas.id, loja.id));
+  await marcarGuia(db, loja, { ajustesConferidos: true });
   // Se deixou de vender álcool, tira os itens alcoólicos do catálogo.
   if (!d.vendeAlcool && loja.vendeAlcool) {
     await db

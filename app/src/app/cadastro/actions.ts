@@ -42,6 +42,7 @@ export async function salvarCadastro(_: EstadoForm, form: FormData): Promise<Est
     bairro: d.bairro,
     cidade: d.cidade,
     referencia: d.referencia,
+    cep: d.cep,
     lat: d.lat,
     lng: d.lng,
   };

@@ -20,7 +20,7 @@ export default async function Pedir({ params, searchParams }: PageProps<"/pedir/
   const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/.test(lojaId)) notFound();
   const { usuario, endereco, db } = await exigirCliente();
-  const [loja] = await db.select().from(schema.lojas).where(and(eq(schema.lojas.id, lojaId), eq(schema.lojas.status, "aprovada"))).limit(1);
+  const [loja] = await db.select().from(schema.lojas).where(and(eq(schema.lojas.id, lojaId), eq(schema.lojas.status, "aprovada"), eq(schema.lojas.oculta, false))).limit(1);
   if (!loja) notFound();
 
   // Compra adicional de assinante: galão pelo preço do plano.

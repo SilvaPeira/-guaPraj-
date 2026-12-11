@@ -88,6 +88,7 @@ for (const t of Object.keys(TAMANHOS) as Tamanho[]) {
       await conferir(page, t, "loja-planos", "/loja/planos", "Menu da loja");
       await conferir(page, t, "loja-meu-app", "/loja/marca", "Menu da loja");
       await conferir(page, t, "loja-pagamentos", "/loja/pagamentos", "Menu da loja");
+      await conferir(page, t, "loja-divulgar", "/loja/divulgar", "Menu da loja");
       await conferir(page, t, "loja-ajustes", "/loja/ajustes", "Menu da loja");
       await conferir(page, t, "loja-cartaz", "/loja/marca/cartaz");
       await ctx.close();
