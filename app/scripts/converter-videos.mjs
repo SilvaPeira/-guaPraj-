@@ -12,7 +12,7 @@ for (const arq of nomes) {
   const nome = arq.replace(/\.webm$/, "");
   const mp4 = path.join(destino, `${nome}.mp4`);
   const jpg = path.join(destino, `${nome}.jpg`);
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path.join(origem, arq), "-vf", "scale=720:-2,fps=30", "-c:v", "libx264", "-preset", "slow", "-crf", "27", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", mp4]);
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path.join(origem, arq), "-vf", "fps=30", "-c:v", "libx264", "-preset", "slow", "-crf", "27", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", mp4]);
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", "1.2", "-i", mp4, "-frames:v", "1", "-vf", "scale=480:-2", "-q:v", "4", jpg]);
   const dur = execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp4]).toString().trim();
   console.log(`${nome}.mp4  ${(fs.statSync(mp4).size / 1e6).toFixed(1)} MB  ${Math.round(Number(dur))} s`);

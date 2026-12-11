@@ -58,7 +58,7 @@ export async function contextoGravando(browser: Browser, sessao?: Awaited<Return
     isMobile: true,
     hasTouch: true,
     storageState: sessao,
-    recordVideo: { dir: PASTA_BRUTA, size: { width: TELA.width * 2, height: TELA.height * 2 } },
+    recordVideo: { dir: PASTA_BRUTA, size: TELA },
   });
   await ctx.addInitScript(SOBREPOSICAO);
   return ctx;
