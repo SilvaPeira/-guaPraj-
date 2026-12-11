@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, eq, isNotNull, isNull, ne } from "drizzle-orm";
+import { and, count, countDistinct, eq, gte, isNotNull, isNull, lte, ne } from "drizzle-orm";
 import { schema } from "@/db";
 import type { getDb } from "@/db";
 import { contaDaLoja } from "@/lib/mercadopago";
@@ -124,4 +124,27 @@ export async function marcarGuia(db: Db, loja: Loja, mudanca: Partial<NonNullabl
     .update(schema.lojas)
     .set({ guia: { ...atual, ...mudanca } })
     .where(eq(schema.lojas.id, loja.id));
+}
+
+/** Resultado do app no mês ("AAAA-MM"): pedidos feitos pelo app (fora as entregas dos planos), clientes diferentes e assinantes ativos. */
+export async function resultadoDoMes(db: Db, lojaId: string, mes: string) {
+  const [[pedidos], [assinantes]] = await Promise.all([
+    db
+      .select({ n: count(), clientes: countDistinct(schema.pedidos.clienteId) })
+      .from(schema.pedidos)
+      .where(
+        and(
+          eq(schema.pedidos.lojaId, lojaId),
+          ne(schema.pedidos.origem, "plano"),
+          ne(schema.pedidos.status, "cancelado"),
+          gte(schema.pedidos.data, `${mes}-01`),
+          lte(schema.pedidos.data, `${mes}-31`),
+        ),
+      ),
+    db
+      .select({ n: count() })
+      .from(schema.assinaturas)
+      .where(and(eq(schema.assinaturas.lojaId, lojaId), eq(schema.assinaturas.status, "ativa"))),
+  ]);
+  return { pedidos: pedidos.n, clientes: pedidos.clientes, assinantes: assinantes.n };
 }

@@ -6,6 +6,7 @@ import { exigirLoja } from "@/lib/loja";
 import { formatarTelefone } from "@/lib/telefone";
 import { cpfMascarado, urlFotoEntregador } from "@/lib/foto";
 import { Topo, Vazio } from "@/components/ui";
+import BotaoAjuda from "@/components/BotaoAjuda";
 import { removerEntregador } from "../operacao-actions";
 import FormEntregador, { EditarEntregador } from "./FormEntregador";
 
@@ -28,7 +29,7 @@ export default async function Equipe() {
 
   return (
     <>
-      <Topo titulo="Entregadores" subtitulo={loja.nome} voltar="/loja" />
+      <Topo titulo="Entregadores" subtitulo={loja.nome} voltar="/loja" acao={<BotaoAjuda slug="entregadores" titulo="Cadastrar entregadores" />} />
       <main className="conteudo">
         <p className="aviso-info text-sm">
           O entregador entra no app com o celular e a senha que você criar (dá para instalar o app ÁguaPrajá na tela inicial). Ele vê as entregas

@@ -77,9 +77,14 @@ export default function PrimeirosPassos({ passos }: { passos: Passo[] }) {
       </ol>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-borda pt-3">
-        <Link href="/loja/divulgar" className="link-texto text-sm">
-          Como trazer seus clientes do WhatsApp para o app
-        </Link>
+        <span className="flex flex-wrap gap-x-4 gap-y-1">
+          <Link href="/loja/ajuda" className="link-texto text-sm">
+            Aprenda a usar
+          </Link>
+          <Link href="/loja/divulgar" className="link-texto text-sm">
+            Trazer clientes do WhatsApp
+          </Link>
+        </span>
         <form action={esconderGuia}>
           <button className="text-sm text-tinta-suave underline">Esconder guia</button>
         </form>

@@ -7,6 +7,7 @@ import { exigirLoja } from "@/lib/loja";
 import { slugLivre } from "@/lib/marca";
 import { recursosDaLoja } from "@/lib/planos-app";
 import { Topo } from "@/components/ui";
+import BotaoAjuda from "@/components/BotaoAjuda";
 import FormMarca from "./FormMarca";
 import BotaoCopiar from "./BotaoCopiar";
 import { linkBonito, linkDoApp, qrSvg } from "@/lib/qr";
@@ -36,7 +37,7 @@ export default async function MeuApp() {
 
   return (
     <>
-      <Topo titulo="Meu app" subtitulo="Seu site com a cara da sua loja" />
+      <Topo titulo="Meu app" subtitulo="Seu site com a cara da sua loja" acao={<BotaoAjuda slug="meu-app" titulo="Colocar a cara da sua loja" />} />
       <main className="conteudo">
         {appProprio && (
           <div className="cartao-elevado pilha border-2 border-verde">

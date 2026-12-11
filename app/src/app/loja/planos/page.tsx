@@ -3,6 +3,7 @@ import { and, asc, count, eq, isNull } from "drizzle-orm";
 import { schema } from "@/db";
 import { exigirLoja } from "@/lib/loja";
 import { Topo } from "@/components/ui";
+import BotaoAjuda from "@/components/BotaoAjuda";
 import { formatarReais } from "@/lib/validacao";
 import { frequenciaTexto } from "@/lib/simulador";
 import { criarSugeridos } from "./actions";
@@ -30,7 +31,7 @@ export default async function Planos() {
 
   return (
     <>
-      <Topo titulo="Planos mensais" subtitulo={loja.nome} />
+      <Topo titulo="Planos mensais" subtitulo={loja.nome} acao={<BotaoAjuda slug="planos" titulo="Criar planos de assinatura" />} />
       <main className="conteudo">
         <p className="aviso-info text-sm">
           Você define quantos galões por mês e o preço de cada plano. Dica: um desconto de 5% a 15% sobre o avulso é o que faz o cliente

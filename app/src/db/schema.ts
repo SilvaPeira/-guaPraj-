@@ -124,6 +124,9 @@ export type GuiaLoja = {
   divulgou?: boolean;
   /** Escondeu o guia do Início (dá para abrir de novo em Ajustes). */
   oculto?: boolean;
+  /** Último lembrete de passo parado mandado no WhatsApp ("AAAA-MM-DD") e quantos já foram. */
+  lembreteEm?: string;
+  lembretes?: number;
 };
 
 export type Personalizacao = {

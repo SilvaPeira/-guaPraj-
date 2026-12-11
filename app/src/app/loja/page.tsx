@@ -14,7 +14,7 @@ import BotaoInstalar from "@/components/BotaoInstalar";
 import { equipeDaLoja } from "@/lib/operacao";
 import { chavePublicaPush, naoLidos } from "@/lib/notificar";
 import { calcularSituacao, listarPlanosApp } from "@/lib/planos-app";
-import { passosDaLoja } from "@/lib/primeiros-passos";
+import { passosDaLoja, resultadoDoMes } from "@/lib/primeiros-passos";
 import PrimeirosPassos from "@/components/PrimeirosPassos";
 
 export const metadata: Metadata = { title: "Agenda" };
@@ -32,6 +32,7 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
   const atrasados = loja.status === "aprovada" ? await pendentesAtrasados(db, loja.id) : [];
   const equipe = loja.status === "aprovada" ? await equipeDaLoja(db, loja.id) : [];
   const passos = loja.guia?.oculto ? null : await passosDaLoja(db, loja);
+  const doMes = loja.status === "aprovada" ? await resultadoDoMes(db, loja.id, hoje.slice(0, 7)) : null;
   const ativos = pedidos.filter((p) => !["cancelado", "nao_entregue"].includes(p.status));
   const resumo = {
     entregas: ativos.filter((p) => p.modo === "entrega").length,
@@ -47,6 +48,9 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
         <div className="flex items-center justify-between">
           <Logo />
           <div className="flex items-center gap-1">
+            <Link href="/loja/ajuda" className="flex size-11 items-center justify-center rounded-full text-lg font-bold text-white hover:bg-white/10" aria-label="Aprenda a usar" title="Aprenda a usar">
+              ?
+            </Link>
             <Sininho novos={await naoLidos(loja.donoId)} />
             <form action={sair} className="lg:hidden">
               <button className="min-h-11 text-sm font-semibold text-hero-texto underline">Sair</button>
@@ -135,6 +139,14 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
         {/* Usar como app no celular ou no computador (some quando já está instalado). */}
         <BotaoInstalar nome="ÁguaPrajá" />
 
+        {doMes && (
+          <Link href="/loja/divulgar" className="cartao flex items-center justify-between gap-2 text-sm hover:border-verde">
+            <span>
+              <b>Este mês pelo app:</b> {doMes.pedidos} pedido(s) de {doMes.clientes} cliente(s) · {doMes.assinantes} assinante(s)
+            </span>
+            <span aria-hidden="true">›</span>
+          </Link>
+        )}
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
           <Atalho href="/loja/divulgar" titulo="Divulgar" texto="Traga clientes para o app" icone="megafone" tom="acai" />
           <Atalho href="/loja/financeiro" titulo="Financeiro" texto="Recebido, pendências, avaliações" icone="grafico" tom="sucesso" />

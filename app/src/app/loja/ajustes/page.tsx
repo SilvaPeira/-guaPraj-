@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { exigirLoja } from "@/lib/loja";
 import { Topo } from "@/components/ui";
+import BotaoAjuda from "@/components/BotaoAjuda";
 import { sair } from "@/app/entrar/actions";
 import FormAjustes from "./FormAjustes";
 import Link from "next/link";
@@ -19,9 +20,12 @@ export default async function Ajustes() {
         titulo="Ajustes"
         subtitulo={loja.nome}
         acao={
-          <form action={sair}>
-            <button className="link-texto">Sair</button>
-          </form>
+          <div className="flex items-center gap-3">
+            <form action={sair}>
+              <button className="link-texto">Sair</button>
+            </form>
+            <BotaoAjuda slug="entrega-horarios" titulo="Configurar entrega e horários" />
+          </div>
         }
       />
       <main className="conteudo">
@@ -36,6 +40,13 @@ export default async function Ajustes() {
           <span>
             <b className="block">Meu plano ÁguaPrajá</b>
             <span className="text-sm text-tinta-suave">{plano.vigente?.nome ?? "Fase de testes"}{plano.vencido ? " · aguardando pagamento" : ""}</span>
+          </span>
+          <span aria-hidden="true">›</span>
+        </Link>
+        <Link href="/loja/ajuda" className="cartao flex items-center justify-between gap-2">
+          <span>
+            <b className="block">Aprenda a usar</b>
+            <span className="text-sm text-tinta-suave">Passo a passo do catálogo, planos, agenda, entregadores e mais</span>
           </span>
           <span aria-hidden="true">›</span>
         </Link>

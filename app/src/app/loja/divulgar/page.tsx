@@ -8,9 +8,12 @@ import { urlBase } from "@/lib/url";
 import { linkDoApp } from "@/lib/qr";
 import { linkCurto, urlLegivel } from "@/lib/dominio";
 import { formatarReais } from "@/lib/validacao";
-import { Topo } from "@/components/ui";
+import BotaoAjuda from "@/components/BotaoAjuda";
 import BotaoCopiar from "../marca/BotaoCopiar";
 import MensagemPronta from "./MensagemPronta";
+import { resultadoDoMes } from "@/lib/primeiros-passos";
+import { agoraLocal } from "@/lib/tempo";
+import { Indicador, Topo } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Divulgar" };
 
@@ -31,6 +34,7 @@ export default async function Divulgar() {
   const exemploPlano = plano ? `${plano.galoesMes} galões por mês por ${formatarReais(plano.precoCentavos)}` : "4 galões por mês";
   const comoAchar = appProprio ? "" : `\nÉ só cadastrar seu endereço e escolher a ${loja.nome}.`;
   const n = loja.nome;
+  const resultado = await resultadoDoMes(db, loja.id, agoraLocal().data.slice(0, 7));
 
   const mensagens = [
     {
@@ -62,8 +66,16 @@ export default async function Divulgar() {
 
   return (
     <>
-      <Topo titulo="Divulgar" subtitulo="Traga seus clientes do WhatsApp para o app" voltar="/loja" />
+      <Topo titulo="Divulgar" subtitulo="Traga seus clientes do WhatsApp para o app" voltar="/loja" acao={<BotaoAjuda slug="divulgar" titulo="Trazer os clientes do WhatsApp para o app" />} />
       <main className="conteudo">
+        <section className="pilha gap-2" aria-label="Seu resultado este mês">
+          <b>Seu resultado este mês</b>
+          <div className="grid grid-cols-3 gap-2">
+            <Indicador valor={String(resultado.pedidos)} rotulo="pedidos pelo app" icone="pedido" tom="azul" empilhado />
+            <Indicador valor={String(resultado.clientes)} rotulo="clientes no app" icone="pessoas" tom="rio" empilhado />
+            <Indicador valor={String(resultado.assinantes)} rotulo="assinantes" icone="calendario" tom="sucesso" empilhado />
+          </div>
+        </section>
         <section className="cartao-elevado pilha">
           <b className="font-titulo text-lg">Por que levar o cliente para o app?</b>
           <div className="grid gap-3 sm:grid-cols-2">

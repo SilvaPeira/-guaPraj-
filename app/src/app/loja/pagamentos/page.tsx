@@ -5,6 +5,7 @@ import { exigirLoja } from "@/lib/loja";
 import { conectarSimulado, contaDaLoja, desconectar, modoPagamento, taxaPlataforma, urlConectar } from "@/lib/mercadopago";
 import { urlBase } from "@/lib/url";
 import { Topo } from "@/components/ui";
+import BotaoAjuda from "@/components/BotaoAjuda";
 import { chaveLegivel } from "@/lib/pix";
 import FormPix from "./FormPix";
 
@@ -39,7 +40,7 @@ export default async function Pagamentos({ searchParams }: PageProps<"/loja/paga
 
   return (
     <>
-      <Topo titulo="Pagamentos" subtitulo={loja.nome} voltar="/loja/ajustes" />
+      <Topo titulo="Pagamentos" subtitulo={loja.nome} voltar="/loja/ajustes" acao={<BotaoAjuda slug="pagamentos" titulo="Receber por Pix e pelo app" />} />
       <main className="conteudo">
         <section className="cartao-elevado pilha">
           <div className="flex items-center justify-between gap-2">

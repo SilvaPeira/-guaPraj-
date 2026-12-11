@@ -3,6 +3,7 @@ import { and, asc, eq, isNull } from "drizzle-orm";
 import { schema } from "@/db";
 import { exigirLoja } from "@/lib/loja";
 import { Topo } from "@/components/ui";
+import BotaoAjuda from "@/components/BotaoAjuda";
 import { ESTOQUE_BAIXO, podeSerRetornavel, podeVender } from "@/lib/catalogo";
 import { agruparPorCategoria, categoriaDo, mapaCategorias, type MapaCategorias } from "@/lib/categorias";
 import FormNovoProduto from "./FormNovoProduto";
@@ -34,7 +35,7 @@ export default async function Produtos() {
 
   return (
     <>
-      <Topo titulo="Catálogo" subtitulo={loja.nome} />
+      <Topo titulo="Catálogo" subtitulo={loja.nome} acao={<BotaoAjuda slug="catalogo" titulo="Cadastrar produtos e preços" />} />
       <main className="conteudo">
         {!produtosExtras && (
           <p className="aviso-info text-sm">

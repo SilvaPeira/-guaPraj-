@@ -8,6 +8,7 @@ import { agoraLocal } from "@/lib/tempo";
 import { formatarReais } from "@/lib/validacao";
 import { formatarTelefone, linkWhatsApp } from "@/lib/telefone";
 import { ativarPlanoLoja, mudarStatusLoja, ocultarLoja } from "../actions";
+import { passosDaLoja } from "@/lib/primeiros-passos";
 import BeneficioLoja from "./BeneficioLoja";
 import BotaoMensalidade from "./BotaoMensalidade";
 import PlanoDaLoja from "./PlanoDaLoja";
@@ -52,6 +53,8 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
     if (!busca) return true;
     return [loja.nome, loja.bairro, loja.cidade, loja.documento, loja.telefone, dono.nome ?? ""].some((t) => t.toLowerCase().includes(busca));
   });
+  // Em que passo do guia "Primeiros passos" cada loja parou (para o admin ligar e ajudar).
+  const guias = new Map(await Promise.all(lista.map(async ({ loja }) => [loja.id, await passosDaLoja(db, loja)] as const)));
 
   return (
     <>
@@ -91,6 +94,17 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
                   {loja.oculta && <span className="selo selo-cinza">Oculta (teste)</span>}
                 </span>
               </div>
+              {(() => {
+                const passos = guias.get(loja.id) ?? [];
+                const feitos = passos.filter((x) => x.feito).length;
+                const parou = passos.find((x) => !x.feito);
+                return (
+                  <p className="text-sm">
+                    <b>Primeiros passos: {feitos} de {passos.length}</b>
+                    {parou ? <span className="text-tinta-suave"> · parou em “{parou.titulo}”{loja.guia?.lembretes ? ` · ${loja.guia.lembretes} lembrete(s) enviado(s)` : ""}</span> : <span className="text-sucesso"> · concluído</span>}
+                  </p>
+                );
+              })()}
               <div className="flex flex-wrap gap-1.5">
                 {loja.fazEntrega && <span className="selo selo-verde">Entrega até {loja.raioKm} km</span>}
                 {loja.fazRetirada && <span className="selo selo-rio">Retirada</span>}

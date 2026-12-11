@@ -3,6 +3,7 @@ import { exigirLoja } from "@/lib/loja";
 import { cascosEmMaos } from "@/lib/operacao";
 import { formatarTelefone, linkWhatsApp } from "@/lib/telefone";
 import { Topo, Vazio } from "@/components/ui";
+import BotaoAjuda from "@/components/BotaoAjuda";
 import { cascoAcao } from "../operacao-actions";
 
 export const metadata: Metadata = { title: "Cascos" };
@@ -14,7 +15,7 @@ export default async function Cascos() {
 
   return (
     <>
-      <Topo titulo="Cascos com clientes" subtitulo={loja.nome} voltar="/loja" />
+      <Topo titulo="Cascos com clientes" subtitulo={loja.nome} voltar="/loja" acao={<BotaoAjuda slug="cascos" titulo="Controlar os cascos" />} />
       <main className="conteudo">
         <p className="aviso-info text-sm">
           Aqui aparecem os vasilhames da loja que ficaram com clientes: quando o entregador recolhe menos cascos do que entregou. A troca 1 por 1 e

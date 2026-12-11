@@ -9,6 +9,7 @@ import { agoraLocal } from "@/lib/tempo";
 import { formatarReais } from "@/lib/validacao";
 import { formatarTelefone, linkWhatsApp } from "@/lib/telefone";
 import { Topo, Vazio } from "@/components/ui";
+import BotaoAjuda from "@/components/BotaoAjuda";
 
 export const metadata: Metadata = { title: "Financeiro" };
 
@@ -35,7 +36,7 @@ export default async function Financeiro({ searchParams }: PageProps<"/loja/fina
 
   return (
     <>
-      <Topo titulo="Financeiro" subtitulo={loja.nome} voltar="/loja" />
+      <Topo titulo="Financeiro" subtitulo={loja.nome} voltar="/loja" acao={<BotaoAjuda slug="financeiro" titulo="Financeiro" />} />
       <main className="conteudo">
         <nav className="flex items-center justify-between" aria-label="Mês">
           <Link className="botao-peq-sec" href={`/loja/financeiro?mes=${mesVizinho(mes, -1)}`} aria-label="Mês anterior">

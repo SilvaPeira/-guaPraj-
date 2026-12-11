@@ -16,7 +16,7 @@
     "test:retornavel": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/testar-retornavel.ts",
     "test:e2e": "next build && playwright test",
     "test:e2e:rapido": "playwright test",
-    "test:unit": "npm run -s test:assinatura && npm run -s test:pagamento && npm run -s test:senha && npm run -s test:planos-app && npm run -s test:retornavel && npm run -s test:avisos-conta && npm run -s test:gerador-beneficio && npm run -s test:pix && npm run -s test:ordenar-lojas && npm run -s test:backup && npm run -s test:rota && npm run -s test:mensalidade && npm run -s test:whatsapp && npm run -s test:geocodificar",
+    "test:unit": "npm run -s test:assinatura && npm run -s test:pagamento && npm run -s test:senha && npm run -s test:planos-app && npm run -s test:retornavel && npm run -s test:avisos-conta && npm run -s test:gerador-beneficio && npm run -s test:pix && npm run -s test:ordenar-lojas && npm run -s test:backup && npm run -s test:rota && npm run -s test:mensalidade && npm run -s test:whatsapp && npm run -s test:geocodificar && npm run -s test:primeiros-passos",
     "test:avisos-conta": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/testar-avisos-conta.ts",
     "test:gerador-beneficio": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/testar-gerador-beneficio.ts",
     "test:pix": "tsx --tsconfig tsconfig.json scripts/testar-pix.ts",
@@ -25,7 +25,8 @@
     "test:rota": "tsx --tsconfig tsconfig.json scripts/testar-rota.ts",
     "test:mensalidade": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/testar-mensalidade.ts",
     "test:whatsapp": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/testar-whatsapp.ts",
-    "test:geocodificar": "tsx --tsconfig tsconfig.json scripts/testar-geocodificar.ts"
+    "test:geocodificar": "tsx --tsconfig tsconfig.json scripts/testar-geocodificar.ts",
+    "test:primeiros-passos": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/testar-primeiros-passos.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.16",
