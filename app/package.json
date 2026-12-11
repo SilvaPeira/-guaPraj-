@@ -26,6 +26,7 @@
     "test:mensalidade": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/testar-mensalidade.ts",
     "test:whatsapp": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/testar-whatsapp.ts",
     "test:geocodificar": "tsx --tsconfig tsconfig.json scripts/testar-geocodificar.ts",
+    "videos": "next build && playwright test -c playwright.videos.config.ts && node scripts/converter-videos.mjs",
     "test:primeiros-passos": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/testar-primeiros-passos.ts"
   },
   "dependencies": {

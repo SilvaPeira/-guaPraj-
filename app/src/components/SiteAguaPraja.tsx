@@ -56,6 +56,9 @@ export default function SiteAguaPraja({
             <a href="#planos" className="hidden hover:underline sm:inline">
               Planos
             </a>
+            <Link href="/como-funciona" className="hover:underline">
+              Como funciona
+            </Link>
             <a href="#quem-somos" className="hidden hover:underline sm:inline">
               Quem somos
             </a>
@@ -145,9 +148,14 @@ export default function SiteAguaPraja({
             <Recurso titulo="Controle de cascos" texto="Saiba quantos vasilhames estão com cada cliente." />
             <Recurso titulo="Financeiro e avaliações" texto="Recebido no mês, a receber, ticket médio e a nota dos seus clientes." />
           </div>
-          <Link href="/entrar?para=loja" className="mt-8 inline-block rounded-full bg-verde px-6 py-3.5 font-bold text-white">
-            Cadastrar minha distribuidora
-          </Link>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/entrar?para=loja" className="inline-block rounded-full bg-verde px-6 py-3.5 font-bold text-white">
+              Cadastrar minha distribuidora
+            </Link>
+            <Link href="/como-funciona" className="inline-block rounded-full border-2 border-verde px-6 py-3.5 font-bold text-verde">
+              ▶ Ver vídeos de como funciona
+            </Link>
+          </div>
         </div>
       </section>
 

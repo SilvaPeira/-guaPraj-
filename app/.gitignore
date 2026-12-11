@@ -49,4 +49,5 @@ next-env.d.ts
 
 # Testes ponta a ponta
 /e2e-resultados/
+/videos-resultados/
 /e2e-relatorio/

@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { exigirLoja } from "@/lib/loja";
 import { TUTORIAIS, tutorial } from "@/lib/tutoriais";
 import { Topo } from "@/components/ui";
+import VideoDemo from "@/components/VideoDemo";
+import { videoDoTutorial } from "@/lib/videos";
 
 export async function generateMetadata({ params }: PageProps<"/loja/ajuda/[slug]">): Promise<Metadata> {
   return { title: tutorial((await params).slug)?.titulo ?? "Ajuda" };
@@ -13,6 +15,7 @@ export default async function TutorialLoja({ params }: PageProps<"/loja/ajuda/[s
   await exigirLoja();
   const t = tutorial((await params).slug);
   if (!t) notFound();
+  const video = videoDoTutorial(t.slug);
   const doGrupo = TUTORIAIS.filter((x) => x.grupo === t.grupo && x.slug !== t.slug);
 
   return (
@@ -35,6 +38,12 @@ export default async function TutorialLoja({ params }: PageProps<"/loja/ajuda/[s
             {t.acao}
           </Link>
         </section>
+        {video && (
+          <section className="cartao-elevado pilha">
+            <b>Veja no vídeo</b>
+            <VideoDemo v={video} comTexto={false} />
+          </section>
+        )}
         {t.dicas && (
           <section className="aviso-info pilha text-sm">
             <b>Dicas</b>
