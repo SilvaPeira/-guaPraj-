@@ -10,6 +10,7 @@ import { slugLivre } from "@/lib/marca";
 import { normalizarTelefone } from "@/lib/telefone";
 import { esquemaEndereco, primeiroErro, reaisParaCentavos } from "@/lib/validacao";
 import { erroCidade } from "@/lib/cidades";
+import { avisarAdmins } from "@/lib/avisos-admin";
 
 export type EstadoForm = { erro?: string };
 
@@ -120,6 +121,12 @@ export async function cadastrarLoja(_: EstadoForm, form: FormData): Promise<Esta
     await tx.insert(schema.produtos).values({ lojaId: loja.id, nome: "Casco (vasilhame 20 L)", categoria: "casco", precoCentavos: d.precoCasco, ordem: 99 });
     await tx.update(schema.usuarios).set({ papel: "loja", aceitouTermosEm: u.aceitouTermosEm ?? new Date(), nome: u.nome ?? d.nome }).where(eq(schema.usuarios.id, u.id));
   });
+
+  await avisarAdmins({
+    titulo: "Loja nova para aprovar",
+    texto: `🆕 Loja nova para aprovar: ${d.nome} (${d.bairro}, ${d.cidade}). Toque para ver e aprovar:`,
+    link: "/admin",
+  }).catch((e) => console.error("[cadastro] aviso ao admin", e));
 
   redirect("/loja");
 }
