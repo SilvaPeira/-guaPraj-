@@ -61,6 +61,11 @@ h3 {
   .conteudo {
     @apply mx-auto flex w-full max-w-xl flex-col gap-3 px-4 pt-4 pb-24 md:max-w-2xl lg:max-w-3xl lg:px-6 lg:pb-12;
   }
+  /* Painéis que usam a tela toda no computador (celular e tablet não mudam). */
+  .largura.largo,
+  .conteudo.largo {
+    @apply lg:max-w-6xl;
+  }
   /* Área ao lado do menu lateral (computador). */
   .com-menu {
     @apply lg:pl-60;
