@@ -25,13 +25,14 @@ export default async function Categorias() {
 
   return (
     <>
-      <Topo titulo="Categorias do catálogo" subtitulo="Como os produtos aparecem para o cliente" voltar="/admin/ajustes" />
-      <main className="conteudo">
-        <p className="text-sm text-tinta-suave">
+      <Topo largo titulo="Categorias do catálogo" subtitulo="Como os produtos aparecem para o cliente" voltar="/admin/ajustes" />
+      <main className="conteudo largo">
+        <p className="text-sm text-tinta-suave lg:max-w-4xl">
           As lojas escolhem a categoria ao cadastrar o produto, e o cliente vê os produtos separados por elas, nesta ordem. O <b>tipo</b> de cada categoria define as
           regras (18+, retornável, plano da loja) e não muda depois de criada. Desativar esconde a categoria para produtos novos; quem já tem produto nela continua.
         </p>
 
+        <div className="grade-cartoes">
         {lista.map((c) => {
           const n = nProdutos.get(c.id) ?? 0;
           return (
@@ -85,6 +86,7 @@ export default async function Categorias() {
             <FormCategoria key={lista.length} c={{ nome: "", tipo: "", ordem: lista.length }} tipos={TIPOS_EDITAVEIS} />
           </div>
         </details>
+        </div>
       </main>
     </>
   );

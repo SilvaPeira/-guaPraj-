@@ -56,8 +56,9 @@ export default async function Pedidos({ searchParams }: PageProps<"/admin/pedido
 
   return (
     <>
-      <Topo titulo="Pedidos" subtitulo="Todas as distribuidoras" voltar="/admin" />
-      <main className="conteudo">
+      <Topo largo titulo="Pedidos" subtitulo="Todas as distribuidoras" voltar="/admin" />
+      <main className="conteudo largo">
+        <div className="contents lg:grid lg:grid-cols-2 lg:items-center lg:gap-6">
         <nav className="flex items-center justify-between" aria-label="Mês">
           <Link className="botao-peq-sec" href={q(vizinho(mes, -1), lojaId)} aria-label="Mês anterior">
             ‹
@@ -83,6 +84,7 @@ export default async function Pedidos({ searchParams }: PageProps<"/admin/pedido
           </select>
           <button className="botao-peq-sec">Filtrar</button>
         </form>
+        </div>
 
         <div className="grid grid-cols-3 gap-2">
           <div className="cartao p-3">
@@ -99,9 +101,11 @@ export default async function Pedidos({ searchParams }: PageProps<"/admin/pedido
           </div>
         </div>
 
+        <div className={`contents ${!lojaId && porLoja.length > 0 ? "lg:grid lg:grid-cols-[2fr_3fr] lg:items-start lg:gap-6" : ""}`}>
+          <section className="contents lg:flex lg:flex-col lg:gap-3">
         {!lojaId && porLoja.length > 0 && (
           <>
-            <h2 className="titulo-secao mt-2">Por loja</h2>
+            <h2 className="titulo-secao mt-2 lg:mt-0">Por loja</h2>
             <ul className="cartao divide-y divide-borda py-1">
               {porLoja
                 .sort((a, b) => b.valor - a.valor)
@@ -122,8 +126,9 @@ export default async function Pedidos({ searchParams }: PageProps<"/admin/pedido
             </ul>
           </>
         )}
-
-        <h2 className="titulo-secao mt-2">Últimos pedidos</h2>
+          </section>
+          <section className="contents lg:flex lg:flex-col lg:gap-3">
+        <h2 className="titulo-secao mt-2 lg:mt-0">Últimos pedidos</h2>
         {pedidos.length === 0 ? (
           <Vazio>Nenhum pedido neste mês.</Vazio>
         ) : (
@@ -147,6 +152,8 @@ export default async function Pedidos({ searchParams }: PageProps<"/admin/pedido
             ))}
           </ul>
         )}
+          </section>
+        </div>
       </main>
     </>
   );

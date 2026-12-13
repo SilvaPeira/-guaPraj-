@@ -13,12 +13,13 @@ export default async function Erros() {
   const lista = await errosAgrupados();
   return (
     <>
-      <Topo titulo="Erros do servidor" subtitulo="Últimos 30 dias, agrupados" voltar="/admin/ajustes" />
-      <main className="conteudo">
-        <p className="text-sm text-tinta-suave">
+      <Topo largo titulo="Erros do servidor" subtitulo="Últimos 30 dias, agrupados" voltar="/admin/ajustes" />
+      <main className="conteudo largo">
+        <p className="text-sm text-tinta-suave lg:max-w-4xl">
           Quando algo quebra numa tela ou num botão, aparece aqui. Mande o código do erro para quem cuida do app: ele aponta o registro completo no log da Vercel.
         </p>
         {lista.length === 0 && <Vazio>Nenhum erro registrado. 🎉</Vazio>}
+        <div className="grade-cartoes">
         {lista.map((e, i) => (
           <article key={i} className="cartao pilha">
             <div className="flex items-baseline justify-between gap-2">
@@ -33,6 +34,7 @@ export default async function Erros() {
             </p>
           </article>
         ))}
+        </div>
       </main>
     </>
   );

@@ -46,10 +46,11 @@ export default async function Usuarios({ searchParams }: PageProps<"/admin/usuar
 
   return (
     <>
-      <Topo titulo="Usuários" subtitulo="Clientes, lojas, entregadores e admins" voltar="/admin" />
-      <main className="conteudo">
+      <Topo largo titulo="Usuários" subtitulo="Clientes, lojas, entregadores e admins" voltar="/admin" />
+      <main className="conteudo largo">
         <LinkSenha />
-        <form className="flex gap-2">
+        <div className="contents lg:flex lg:items-center lg:gap-4">
+        <form className="flex gap-2 lg:flex-1">
           {papel !== "todos" && <input type="hidden" name="papel" value={papel} />}
           <input className="entrada min-h-11 flex-1" name="q" defaultValue={busca} placeholder="Buscar por nome ou celular" />
           <button className="botao-peq-sec">Buscar</button>
@@ -61,10 +62,11 @@ export default async function Usuarios({ searchParams }: PageProps<"/admin/usuar
             </Link>
           ))}
         </nav>
+        </div>
         {usuarios.length === 0 ? (
           <Vazio>Ninguém encontrado.</Vazio>
         ) : (
-          <ul className="cartao divide-y divide-borda py-1">
+          <ul className="cartao divide-y divide-borda py-1 lg:grid lg:grid-cols-2 lg:gap-x-10 lg:divide-y-0 lg:[&>li]:border-b lg:[&>li]:border-borda">
             {usuarios.map((u) => (
               <li key={u.id} className="flex items-center justify-between gap-2 py-2.5 text-sm">
                 <div className="min-w-0">

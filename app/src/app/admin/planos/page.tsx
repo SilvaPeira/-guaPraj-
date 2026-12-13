@@ -19,9 +19,9 @@ export default async function PlanosApp() {
 
   return (
     <>
-      <Topo titulo="Planos para as distribuidoras" subtitulo="O que cada loja paga para usar o ÁguaPrajá" voltar="/admin" />
-      <main className="conteudo">
-        <p className="text-sm text-tinta-suave">
+      <Topo largo titulo="Planos para as distribuidoras" subtitulo="O que cada loja paga para usar o ÁguaPrajá" voltar="/admin" />
+      <main className="conteudo largo">
+        <p className="text-sm text-tinta-suave lg:max-w-4xl">
           As lojas escolhem o plano em <b>Ajustes → Meu plano</b>. Plano pago passa a valer quando você registra o pagamento em <b>Lojas</b>. Sem plano pago em dia, a loja
           fica fora do ar para os clientes. Loja nova ganha 30 dias de teste grátis ao ser aprovada. Limite vazio = ilimitado.
         </p>
@@ -37,6 +37,7 @@ export default async function PlanosApp() {
           </div>
         )}
 
+        <div className="grade-cartoes">
         {planos.map((p) => {
           const n = lojasNoPlano.get(p.id) ?? 0;
           return (
@@ -80,6 +81,7 @@ export default async function PlanosApp() {
             />
           </div>
         </details>
+        </div>
       </main>
     </>
   );

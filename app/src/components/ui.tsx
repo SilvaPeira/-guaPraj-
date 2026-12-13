@@ -19,9 +19,9 @@ export function Logo() {
 }
 
 /** Barra superior das telas internas (botão voltar + título). */
-export function Topo({ titulo, subtitulo, voltar, acao }: { titulo: string; subtitulo?: string; voltar?: string; acao?: ReactNode }) {
+export function Topo({ titulo, subtitulo, voltar, acao, largo = false }: { titulo: string; subtitulo?: string; voltar?: string; acao?: ReactNode; /** Usa a largura de painel no computador. */ largo?: boolean }) {
   return (
-    <header className="largura flex items-center gap-3 px-4 pt-4 lg:px-6 lg:pt-6">
+    <header className={`largura flex items-center gap-3 px-4 pt-4 lg:px-6 lg:pt-6 ${largo ? "largo" : ""}`}>
       {voltar && (
         <Link href={voltar} aria-label="Voltar" className="flex h-11 w-11 flex-none items-center justify-center rounded-full border border-borda bg-white">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

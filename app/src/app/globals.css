@@ -66,6 +66,10 @@ h3 {
   .conteudo.largo {
     @apply lg:max-w-6xl;
   }
+  /* Lista de cartões: uma coluna no celular e tablet, duas no computador. */
+  .grade-cartoes {
+    @apply flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4;
+  }
   /* Área ao lado do menu lateral (computador). */
   .com-menu {
     @apply lg:pl-60;

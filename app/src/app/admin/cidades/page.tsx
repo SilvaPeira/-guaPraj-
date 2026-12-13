@@ -22,15 +22,16 @@ export default async function Cidades() {
 
   return (
     <>
-      <Topo titulo="Cidades atendidas" subtitulo="Onde clientes e distribuidoras podem se cadastrar" voltar="/admin/ajustes" />
-      <main className="conteudo">
-        <p className="text-sm text-tinta-suave">
+      <Topo largo titulo="Cidades atendidas" subtitulo="Onde clientes e distribuidoras podem se cadastrar" voltar="/admin/ajustes" />
+      <main className="conteudo largo">
+        <p className="text-sm text-tinta-suave lg:max-w-4xl">
           Só as cidades <b>ativas</b> aparecem no cadastro do cliente e da distribuidora, e no site. Desativar não apaga ninguém: quem já está cadastrado continua
           funcionando, mas não entram novos.
         </p>
 
         {cidades.length === 0 && <Vazio>Nenhuma cidade cadastrada: ninguém consegue se cadastrar. Adicione a primeira abaixo.</Vazio>}
 
+        <div className="grade-cartoes">
         {cidades.map((c) => {
           const l = nLojas.get(c.nome) ?? 0;
           const e = nEnd.get(c.nome) ?? 0;
@@ -70,6 +71,7 @@ export default async function Cidades() {
             </article>
           );
         })}
+        </div>
 
         {foraDaLista.length > 0 && (
           <p className="aviso-info text-sm">

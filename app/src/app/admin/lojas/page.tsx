@@ -58,11 +58,12 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
 
   return (
     <>
-      <Topo titulo="Distribuidoras" subtitulo={`${linhas.length} cadastrada(s)`} voltar={ver ? "/admin/lojas" : "/admin"} />
-      <main className="conteudo">
+      <Topo largo titulo="Distribuidoras" subtitulo={`${linhas.length} cadastrada(s)`} voltar={ver ? "/admin/lojas" : "/admin"} />
+      <main className="conteudo largo">
         {!ver && (
           <>
-            <form className="flex gap-2">
+            <div className="contents lg:flex lg:items-center lg:gap-4">
+            <form className="flex gap-2 lg:flex-1">
               {filtro !== "todas" && <input type="hidden" name="status" value={filtro} />}
               <input className="entrada min-h-11 flex-1" name="q" defaultValue={busca} placeholder="Buscar por nome, bairro, CNPJ, telefone" />
               <button className="botao-peq-sec">Buscar</button>
@@ -74,14 +75,17 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
                 </Link>
               ))}
             </nav>
+            </div>
           </>
         )}
 
         {lista.length === 0 && <Vazio>Nenhuma distribuidora aqui.</Vazio>}
+        <div className={ver ? "pilha" : "grade-cartoes"}>
         {lista.map(({ loja, dono }) => {
           const s = calcularSituacao(loja, planosApp, hoje);
           return (
-            <article key={loja.id} className="cartao pilha">
+            <article key={loja.id} className={`cartao pilha ${ver ? "lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8" : ""}`}>
+              <div className="contents lg:flex lg:flex-col lg:gap-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h3 className="text-[17px] font-bold">{loja.nome}</h3>
@@ -94,6 +98,14 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
                   {loja.oculta && <span className="selo selo-cinza">Oculta (teste)</span>}
                 </span>
               </div>
+              <form action={ocultarLoja} className={`flex flex-wrap items-center gap-2 rounded-xl p-2.5 ${loja.oculta ? "bg-cinza-claro" : "bg-terra-claro"}`}>
+                <input type="hidden" name="id" value={loja.id} />
+                <input type="hidden" name="oculta" value={loja.oculta ? "0" : "1"} />
+                <button className={loja.oculta ? "botao-peq-sec" : "botao-peq"}>{loja.oculta ? "👁 Mostrar para os clientes" : "🙈 Ocultar dos clientes (teste)"}</button>
+                <span className="text-xs text-tinta-suave">
+                  {loja.oculta ? "Só você (admin) vê esta loja." : "Loja de teste? Oculte: clientes e outras lojas deixam de ver."}
+                </span>
+              </form>
               {(() => {
                 const passos = guias.get(loja.id) ?? [];
                 const feitos = passos.filter((x) => x.feito).length;
@@ -140,16 +152,9 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
                 )}
                 <input name="observacao" className="entrada min-h-11 flex-1 text-sm" placeholder="Observação (opcional)" maxLength={300} defaultValue={loja.observacaoAdmin ?? ""} />
               </form>
-              <form action={ocultarLoja} className="flex flex-wrap items-center gap-2">
-                <input type="hidden" name="id" value={loja.id} />
-                <input type="hidden" name="oculta" value={loja.oculta ? "0" : "1"} />
-                <button className="botao-peq-sec">{loja.oculta ? "Mostrar para os clientes" : "Ocultar dos clientes (teste)"}</button>
-                <span className="text-xs text-tinta-suave">
-                  {loja.oculta ? "Só você (admin) vê esta loja." : "Loja de teste? Oculte: clientes e outras lojas deixam de ver."}
-                </span>
-              </form>
+              </div>
 
-              <div className="pilha border-t border-borda pt-3">
+              <div className={`pilha border-t border-borda pt-3 ${ver ? "lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0" : ""}`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <b>Plano ÁguaPrajá</b>
                   <span className="text-sm">
@@ -230,6 +235,7 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
             </article>
           );
         })}
+        </div>
       </main>
     </>
   );

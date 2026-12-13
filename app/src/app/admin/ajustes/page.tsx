@@ -14,11 +14,11 @@ export default async function AjustesAdmin() {
   ];
   return (
     <>
-      <Topo titulo="Ajustes do app" voltar="/admin" />
-      <main className="conteudo">
-        <nav className="cartao divide-y divide-borda py-1" aria-label="Ajustes do app">
+      <Topo largo titulo="Ajustes do app" voltar="/admin" />
+      <main className="conteudo largo">
+        <nav className="cartao divide-y divide-borda py-1 lg:grid lg:grid-cols-2 lg:gap-4 lg:divide-y-0 lg:border-0 lg:bg-transparent lg:p-0" aria-label="Ajustes do app">
           {itens.map((i) => (
-            <Link key={i.href} href={i.href} className="flex min-h-14 items-center justify-between gap-2 py-2">
+            <Link key={i.href} href={i.href} className="flex min-h-14 items-center justify-between gap-2 py-2 lg:rounded-[var(--raio-cartao,20px)] lg:border lg:border-borda lg:bg-white lg:p-4 lg:hover:border-floresta">
               <span>
                 <b className="block text-[15px]">{i.titulo}</b>
                 <span className="text-sm text-tinta-suave">{i.texto}</span>
