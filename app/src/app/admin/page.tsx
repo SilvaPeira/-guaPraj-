@@ -61,7 +61,7 @@ export default async function Admin() {
           </Link>
         </p>
       </Hero>
-      <main className="conteudo largo -mt-10">
+      <main className="conteudo largo -mt-10 lg:mt-0 lg:pt-6">
         {/* Celular e tablet: uma coluna (os "contents" somem). Computador: receita ao lado dos 6 números. */}
         <div className="contents lg:grid lg:grid-cols-3 lg:gap-3">
           <section className="cartao-elevado lg:flex lg:flex-col lg:justify-center lg:p-6">

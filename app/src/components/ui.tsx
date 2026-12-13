@@ -41,7 +41,7 @@ export function Topo({ titulo, subtitulo, voltar, acao }: { titulo: string; subt
 /** Cabeçalho verde-floresta usado nas telas de entrada. */
 export function Hero({ children, largo = false }: { children: ReactNode; /** Usa a largura de painel no computador. */ largo?: boolean }) {
   return (
-    <header className="bg-floresta pb-16 pt-5 text-white">
+    <header className={`bg-floresta pb-16 pt-5 text-white ${largo ? "lg:pb-8" : ""}`}>
       <div className={`largura px-4 lg:px-6 ${largo ? "largo" : ""}`}>{children}</div>
     </header>
   );
