@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>ÁguaPrajá — Pitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Cores do app ÁguaPrajá (app/src/app/globals.css) */
+  :root {
+    --floresta: #0e3b2c; --verde: #1b6b47; --verde-claro: #e3f1e8;
+    --rio: #1d6a8a; --rio-claro: #e4f1f7; --gota: #7fc8e3;
+    --terra: #b54e17; --terra-claro: #fbede4; --acai: #4b1e52;
+    --hero-texto: #cfe3d8; --fundo: #f4f7f3; --tinta: #17261f; --tinta-suave: #4e5f56;
+    --borda: #dce6df; --oferta: #fbbf24; --oferta-claro: #fef6dc;
+  }
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, "Segoe UI", Arial, sans-serif; color: var(--tinta); }
+  h1, h2, h3, .big, .mid, .tag, th, .step b, .ph b { font-family: Sora, Inter, sans-serif; }
+  .s { width: 1280px; height: 720px; padding: 60px 80px; position: relative; overflow: hidden; page-break-after: always; background: #fff; }
+  .s::after { content: "ÁguaPrajá"; position: absolute; bottom: 26px; right: 80px; font-size: 14px; color: var(--verde); font-weight: 700; font-family: Sora, sans-serif; }
+  .n { position: absolute; bottom: 26px; left: 80px; font-size: 14px; color: #9db5a7; }
+  h2 { font-size: 40px; color: var(--floresta); margin-bottom: 28px; letter-spacing: -0.5px; line-height: 1.15; font-weight: 800; }
+  .tag { font-size: 14px; font-weight: 700; color: var(--terra); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 12px; }
+  p, li { font-size: 21px; line-height: 1.45; }
+  ul { list-style: none; }
+  li { padding-left: 30px; position: relative; margin-bottom: 12px; }
+  li::before { content: ""; position: absolute; left: 0; top: 12px; width: 11px; height: 11px; border-radius: 50%; background: var(--gota); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; }
+  .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+  .card { background: var(--verde-claro); border-radius: 16px; padding: 24px 26px; }
+  .card h3 { font-size: 21px; color: var(--floresta); margin-bottom: 10px; }
+  .card p, .card li { font-size: 17px; }
+  .card li { margin-bottom: 8px; } .card li::before { top: 10px; width: 9px; height: 9px; background: var(--verde); }
+  .big { font-size: 54px; font-weight: 800; color: var(--verde); line-height: 1.05; }
+  .small { font-size: 14px; color: var(--tinta-suave); line-height: 1.4; }
+  table { border-collapse: collapse; width: 100%; font-size: 18px; }
+  td, th { padding: 10px 12px; border-bottom: 1px solid var(--borda); text-align: left; vertical-align: top; }
+  th { color: var(--verde); font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+  td.r, th.r { text-align: right; white-space: nowrap; }
+  tr.tot td { font-weight: 800; color: var(--floresta); border-bottom: none; }
+
+  .cover { background: radial-gradient(circle at 85% 110%, #1b6b47 0%, transparent 55%), linear-gradient(135deg, #0a2e22 0%, #0e3b2c 50%, #145338 100%); color: #fff; display: flex; align-items: center; gap: 72px; padding: 0 100px; }
+  .cover::after { content: ""; }
+  .badge { flex: none; width: 260px; height: 260px; border-radius: 58px; background: linear-gradient(160deg, #134b63, #0e3b2c); border: 3px solid rgba(127,200,227,.45); box-shadow: 0 24px 60px rgba(0,0,0,.35), inset 0 0 0 10px rgba(255,255,255,.04); display: flex; align-items: center; justify-content: center; }
+  .cover .kick { font-family: Sora, sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--oferta); }
+  .cover h1 { font-family: Sora, sans-serif; font-size: 92px; font-weight: 800; letter-spacing: -2px; line-height: 1; margin: 14px 0 22px; }
+  .cover h1 span { color: var(--gota); }
+  .cover .sub { font-size: 30px; line-height: 1.4; color: #fff; max-width: 720px; }
+  .cover .where { font-family: Sora, sans-serif; font-size: 19px; font-weight: 700; color: var(--oferta); margin-top: 28px; }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 26px; }
+  .step { border-top: 5px solid var(--gota); padding-top: 12px; }
+  .step b { display: block; font-size: 14px; color: var(--rio); letter-spacing: 1px; }
+  .step p { font-size: 17px; line-height: 1.35; margin-top: 4px; }
+
+  .map { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 6px; }
+  .ph { padding: 20px 20px 20px 20px; border-left: 4px solid var(--borda); }
+  .ph.on { border-left-color: var(--verde); }
+  .ph b { font-size: 13px; color: var(--terra); letter-spacing: 1.5px; text-transform: uppercase; }
+  .ph h3 { font-size: 21px; color: var(--floresta); margin: 6px 0 8px; }
+  .ph p { font-size: 16px; line-height: 1.4; }
+
+  .end { background: linear-gradient(135deg, #0a2e22, #0e3b2c 60%, #1b6b47); color: #fff; }
+  .end::after { color: var(--gota); }
+  .end h2, .end .big { color: #fff; }
+  .end p, .end li { color: var(--hero-texto); }
+  .end .tag { color: var(--oferta); }
+  .end li::before { background: var(--gota); }
+</style>
+</head>
+<body>
+
+<!-- 1. CAPA -->
+<section class="s cover">
+  <div class="badge">
+    <svg width="150" height="150" viewBox="0 0 24 24" fill="#7fc8e3" aria-hidden="true"><path d="M12 2.5C8.5 7 6 10.2 6 13.5a6 6 0 0 0 12 0C18 10.2 15.5 7 12 2.5z"/><path d="M9.2 13.8a2.9 2.9 0 0 0 2.8 2.9" fill="none" stroke="#0e3b2c" stroke-width="1.3" stroke-linecap="round" opacity=".55"/></svg>
+  </div>
+  <div>
+    <div class="kick">Rodada pré-seed · 2026</div>
+    <h1>Água<span>Prajá</span></h1>
+    <div class="sub">Água de beber por assinatura: a família nunca fica sem galão e a distribuidora sabe quanto vai vender no mês.</div>
+    <div class="where">Canaã dos Carajás (PA) · águaprajá.tech</div>
+  </div>
+</section>
+
+
+<!-- 2. EM 30 SEGUNDOS -->
+<section class="s">
+  <div class="tag">O ÁguaPrajá em 30 segundos</div>
+  <h2>Organizamos uma compra que as famílias já fazem toda semana</h2>
+  <div class="cols">
+    <table>
+      <tr><td style="width:150px"><b>O quê</b></td><td>App de pedidos e assinatura de água em galão de 20 L, com agenda, rota, cascos e cobrança para a distribuidora.</td></tr>
+      <tr><td><b>Para quem</b></td><td>Famílias que não bebem a água da rede e as distribuidoras e mercados que vendem galão.</td></tr>
+      <tr><td><b>Como ganha</b></td><td>Mensalidade da loja (R$ 49,90 ou R$ 99,90) + 2% sobre a venda avulsa paga no app.</td></tr>
+      <tr><td><b>Onde</b></td><td>Começa em Canaã dos Carajás e Parauapebas; depois Marabá, outras cidades do Pará e do Brasil.</td></tr>
+      <tr><td><b>Estágio</b></td><td>MVP completo em produção; entrando nas primeiras distribuidoras.</td></tr>
+    </table>
+    <div>
+      <div class="card" style="margin-bottom:18px">
+        <h3>Por que água por assinatura funciona</h3>
+        <ul>
+          <li>O hábito já existe: ninguém precisa ser convencido a beber água.</li>
+          <li>Consumo quase fixo, toda semana: dá para prever.</li>
+          <li>A loja ganha caixa no início do mês e rota planejada.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>A pergunta que o app responde</h3>
+        <p>"Quantos galões a minha casa precisa?" — o simulador calcula pela família e sugere o plano certo.</p>
+      </div>
+    </div>
+  </div>
+  <div class="n">2</div>
+</section>
+
+<!-- 3. PROBLEMA -->
+<section class="s">
+  <div class="tag">Problema</div>
+  <h2>Comprar água de beber ainda é feito no improviso</h2>
+  <div class="cols">
+    <div class="card"><h3>Para a família</h3><ul>
+      <li>Nas cidades mineradoras, boa parte das casas não confia na água da rede e compra galão de 20 L toda semana.</li>
+      <li>Pede por WhatsApp ou ligação, sem horário confirmado — ou carrega 20 kg para casa.</li>
+      <li>Muita gente trabalha em turno fixo e só está em casa no intervalo.</li>
+      <li>Fica sem água porque esqueceu de pedir.</li></ul></div>
+    <div class="card"><h3>Para a distribuidora</h3><ul>
+      <li>Pedidos espalhados no WhatsApp; rota montada de cabeça.</li>
+      <li>Controle de cascos (vasilhames) no caderno.</li>
+      <li>Cobrança na porta, muitas vezes em dinheiro.</li>
+      <li>Venda imprevisível: não sabe quanto vai entrar no mês.</li></ul></div>
+  </div>
+  <div class="n">3</div>
+</section>
+
+<!-- 4. SOLUÇÃO -->
+<section class="s">
+  <div class="tag">Solução</div>
+  <h2>Do simulador à entrega, tudo no mesmo app</h2>
+  <div class="steps">
+    <div class="step"><b>1 · SIMULA</b><p>Informa quem mora na casa e recebe quantos galões precisa por mês.</p></div>
+    <div class="step"><b>2 · ASSINA</b><p>Escolhe a loja, o plano, os dias e o horário (imediato, exato, janela ou período).</p></div>
+    <div class="step"><b>3 · PAGA</b><p>Pix ou cartão no app (Mercado Pago), ou na entrega. O dinheiro cai na conta da loja.</p></div>
+    <div class="step"><b>4 · RECEBE</b><p>Acompanha o status, avalia a entrega e pode pular semana, pausar ou pedir extra.</p></div>
+  </div>
+  <div class="cols3">
+    <div class="card"><h3>Cliente</h3><ul>
+      <li>Pino no mapa para bairro sem número</li>
+      <li>Saldo do plano: "12 de 15 galões"</li>
+      <li>Bebidas, gelo e polpas no mesmo pedido</li></ul></div>
+    <div class="card"><h3>Distribuidora</h3><ul>
+      <li>Agenda do dia, cascos e financeiro</li>
+      <li>Confirmação automática opcional</li>
+      <li>Site e app com a marca da própria loja</li></ul></div>
+    <div class="card"><h3>Entregador</h3><ul>
+      <li>Rota do dia pronta no Google Maps</li>
+      <li>Mapa, Waze e WhatsApp com 1 toque</li>
+      <li>Aviso no celular e lembrete da véspera</li></ul></div>
+  </div>
+  <div class="n">4</div>
+</section>
+
+<!-- 5. MERCADO -->
+<section class="s">
+  <div class="tag">Mercado</div>
+  <h2>~R$ 18 milhões por mês só nas três primeiras cidades</h2>
+  <div class="cols" style="grid-template-columns: 1.25fr 1fr; gap: 36px;">
+    <div>
+      <table>
+        <tr><th>Cidade</th><th class="r">Habitantes</th><th class="r">Domicílios</th><th class="r">Compram galão</th><th class="r">R$/mês</th></tr>
+        <tr><td>Parauapebas</td><td class="r">305.771</td><td class="r">~92 mil</td><td class="r">~55 mil</td><td class="r">~R$ 8,3 mi</td></tr>
+        <tr><td>Marabá</td><td class="r">290.975</td><td class="r">~88 mil</td><td class="r">~53 mil</td><td class="r">~R$ 7,9 mi</td></tr>
+        <tr><td>Canaã dos Carajás</td><td class="r">77.079</td><td class="r">~24 mil</td><td class="r">~15 mil</td><td class="r">~R$ 2,2 mi</td></tr>
+        <tr class="tot"><td>Total</td><td class="r">~674 mil</td><td class="r">~204 mil</td><td class="r">~123 mil</td><td class="r">~R$ 18 mi</td></tr>
+      </table>
+      <p class="small" style="margin-top:12px">População: IBGE (estimativa 2025; Canaã, Censo 2022). Moradores por domicílio: Censo 2022 — Pará 3,31; Canaã 3,15. Hipótese a validar em campo: 60% das casas compram galão.</p>
+    </div>
+    <div class="card">
+      <h3>A conta de uma casa típica (3,3 pessoas)</h3>
+      <table style="font-size:17px">
+        <tr><td>~2,2 adultos × 2,5 L + ~1,1 criança × 1,3 L, +20% pelo calor</td><td class="r">~8,3 L/dia</td></tr>
+        <tr><td>+ 0,5 L por pessoa para cozinhar, café, suco</td><td class="r">~10 L/dia</td></tr>
+        <tr><td>× 30 dias ÷ 20 L</td><td class="r"><b>~15 galões/mês</b></td></tr>
+        <tr><td>Galão de R$ 7 a R$ 13 (média R$ 10)</td><td class="r"><b>~R$ 150/mês</b></td></tr>
+      </table>
+      <p style="margin-top:14px;font-size:17px">Plano médio do cliente: <b>~R$ 150</b>, raramente acima de <b>R$ 180</b>. É a mesma fórmula do simulador do app.</p>
+    </div>
+  </div>
+  <div class="n">5</div>
+</section>
+
+<!-- 6. MODELO -->
+<section class="s">
+  <div class="tag">Modelo de negócio</div>
+  <h2>Mensalidade da loja, não comissão sobre o galão</h2>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><th>Plano da loja</th><th>Preço</th><th>Inclui</th></tr>
+        <tr><td>Teste</td><td>30 dias grátis</td><td>Tudo liberado</td></tr>
+        <tr><td>Essencial</td><td>R$ 49,90/mês</td><td>Até 250 assinantes, 3 entregadores</td></tr>
+        <tr><td>Completo</td><td>R$ 99,90/mês</td><td>Ilimitado + app com a marca da loja</td></tr>
+      </table>
+      <p style="margin-top:22px;font-size:19px">+ <b>2%</b> sobre a venda avulsa paga pelo app (separado automaticamente no Mercado Pago). Nos planos dos clientes, a loja fica com 100%.</p>
+      <p style="margin-top:12px;font-size:19px">A loja paga a mensalidade no próprio app; sem pagamento, sai do ar para clientes novos.</p>
+    </div>
+    <div class="card">
+      <h3>Por que a loja paga</h3>
+      <p>Uma distribuidora com 100 assinantes de ~R$ 150 tem <b>~R$ 15 mil/mês garantidos</b> no início do mês. O plano Completo custa menos de 1% disso — e economiza horas de WhatsApp e cobrança na porta.</p>
+      <p style="margin-top:14px">Como não cobramos por galão, a loja não ganha nada tirando o cliente do app — e a margem pequena do galão fica com ela.</p>
+    </div>
+  </div>
+  <div class="n">6</div>
+</section>
+
+<!-- 7. TRAÇÃO -->
+<section class="s">
+  <div class="tag">Tração e estágio</div>
+  <h2>MVP completo no ar, pronto para as primeiras lojas</h2>
+  <div class="cols">
+    <ul>
+      <li>Em produção em <b>águaprajá.tech</b>, instalável no celular e no computador (PWA)</li>
+      <li>4 perfis prontos: cliente, distribuidora, entregador e administrador</li>
+      <li>Pix e cartão no Mercado Pago com divisão automática; mensalidade da loja paga no app</li>
+      <li>Rota do dia, cascos, financeiro, avaliação, notificações e lembrete da véspera</li>
+      <li>Backup diário, termos de uso e LGPD publicados</li>
+    </ul>
+    <div class="card">
+      <h3>Próximos marcos (6 meses)</h3>
+      <ul>
+        <li>Abrir CNPJ e ligar o WhatsApp oficial</li>
+        <li>2–3 distribuidoras parceiras em Canaã e Parauapebas</li>
+        <li>30 famílias em plano real → 300 famílias</li>
+        <li>Metas: ≥ 30% de adesão, ≥ 70% de renovação no 2º mês, ≥ 90% das entregas no horário</li>
+      </ul>
+    </div>
+  </div>
+  <div class="n">7</div>
+</section>
+
+<!-- 8. CONCORRÊNCIA -->
+<section class="s">
+  <div class="tag">Concorrência</div>
+  <h2>O concorrente real é o WhatsApp da distribuidora</h2>
+  <table>
+    <tr><th>Alternativa</th><th>O que falta</th></tr>
+    <tr><td>WhatsApp da loja</td><td>Sem agenda, sem assinatura, sem cobrança automática; depende de alguém responder</td></tr>
+    <tr><td>iFood, Quero Delivery</td><td>Foco em pedido avulso, comissão alta, sem plano recorrente</td></tr>
+    <tr><td>H2App, Hidrata.vc</td><td>Intermediários genéricos ou de outras regiões; sem plano com dia e horário</td></tr>
+    <tr><td>Chama</td><td>Foco em gás de cozinha e grandes centros</td></tr>
+  </table>
+  <p style="margin-top:24px"><b>Diferenciais:</b> assinatura com dia e horário · simulador da família · ferramenta que a loja quer usar (não um intermediário) · feito para bairros sem endereço claro · só lojas com selo fiscal de qualidade da água.</p>
+  <div class="n">8</div>
+</section>
+
+<!-- 9. EXPANSÃO -->
+<section class="s">
+  <div class="tag">Expansão</div>
+  <h2>Começa em Carajás, mas serve para qualquer cidade que compra galão</h2>
+  <div class="map">
+    <div class="ph on"><b>Agora</b><h3>Canaã e Parauapebas</h3><p>Primeiras distribuidoras, cadastro presencial, validação de adesão e renovação.</p></div>
+    <div class="ph on"><b>Ano 1</b><h3>Marabá e vizinhas</h3><p>Repetir o playbook nas cidades do sudeste do Pará com o mesmo problema de água.</p></div>
+    <div class="ph"><b>Ano 2</b><h3>Pará e Região Norte</h3><p>Cidades médias onde se bebe água de galão; a loja se cadastra sozinha pelo app.</p></div>
+    <div class="ph"><b>Depois</b><h3>Outras regiões do Brasil</h3><p>O produto não depende da cidade: qualquer distribuidora pode usar.</p></div>
+  </div>
+  <div class="cols" style="margin-top:28px">
+    <div class="card"><h3>Mais itens na mesma entrega</h3><p>Bebidas, gelo e polpas já estão no app. Depois: gás de cozinha (revendas autorizadas pela ANP).</p></div>
+    <div class="card"><h3>Planos para empresas</h3><p>Terceirizadas da mineração, escritórios, alojamentos e escolas: 30 a 100 galões/mês com comodato de vasilhames.</p></div>
+  </div>
+  <div class="n">9</div>
+</section>
+
+<!-- 10. FUNDADOR -->
+<section class="s">
+  <div class="tag">Fundador</div>
+  <h2>Quem está construindo</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>José da Silva Pereira — fundador e CEO</h3>
+      <ul>
+        <li>Mora na região e conhece o problema de perto</li>
+        <li>Desenhou o negócio e construiu sozinho o MVP completo — simulador, app do cliente, painel da loja, entregador e pagamentos — em cerca de um mês</li>
+        <li>Dedicação integral: produto, tecnologia e cadastro presencial das lojas</li>
+      </ul>
+    </div>
+    <div>
+      <p>Além do capital, buscamos <b>mentoria</b> em vendas para pequenos negócios e em expansão para novas cidades.</p>
+    </div>
+  </div>
+  <div class="n">10</div>
+</section>
+
+<!-- 11. FINANCEIRO -->
+<section class="s">
+  <div class="tag">Plano financeiro</div>
+  <h2>Custo enxuto e equilíbrio com poucas lojas</h2>
+  <div class="cols">
+    <table>
+      <tr><td>Infraestrutura, banco de dados, ferramentas</td><td class="r">R$ 400 – 1.000/mês</td></tr>
+      <tr><td>WhatsApp/SMS</td><td class="r">R$ 200 – 500/mês</td></tr>
+      <tr><td>Marketing local</td><td class="r">R$ 1.000 – 2.000/mês</td></tr>
+      <tr class="tot"><td>Total</td><td class="r">R$ 1.600 – 3.500/mês</td></tr>
+    </table>
+    <div>
+      <div class="big">25 a 54</div><p>lojas pagantes para o ponto de equilíbrio (ticket médio ~R$ 65)</p>
+      <p style="margin-top:18px"><b>Ano 1:</b> 40 lojas ≈ R$ 2.600/mês recorrente<br><b>Ano 2:</b> 150 lojas em 3+ cidades ≈ R$ 9.750/mês</p>
+      <p class="small" style="margin-top:10px">Sem contar os 2% sobre vendas avulsas. Estimativas a validar.</p>
+    </div>
+  </div>
+  <div class="n">11</div>
+</section>
+
+<!-- 12. RODADA -->
+<section class="s end">
+  <div class="tag">A rodada</div>
+  <h2>Captação pré-seed</h2>
+  <div class="cols">
+    <div>
+      <div class="big">R$ 75 mil</div>
+      <p style="margin-top:10px">Participação e valuation a negociar.</p>
+      <p style="margin-top:24px">Fôlego para 12–18 meses até as primeiras dezenas de lojas pagantes e a prova de que as famílias assinam e renovam.</p>
+    </div>
+    <div>
+      <p><b>Uso dos recursos</b></p>
+      <ul style="margin-top:12px">
+        <li>Marketing local e cadastro presencial das lojas</li>
+        <li>WhatsApp oficial, banco de dados e infraestrutura</li>
+        <li>CNPJ, jurídico e registro da marca (INPI)</li>
+        <li>Dedicação do fundador e deslocamento entre as cidades</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

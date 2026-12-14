@@ -2,7 +2,7 @@
 
 Legenda: ✅ feito · 🟡 parcial · ⬜ falta · ↔️ mudou por decisão do dono
 
-Atualizado em: 24/11/2026 (etapa 7)
+Atualizado em: 09/12/2026 · lista do lançamento: `docs/lancamento.md`
 
 ## Seção 6 — MVP (tabela)
 
@@ -55,8 +55,8 @@ Atualizado em: 24/11/2026 (etapa 7)
 
 | Item | Situação |
 |---|---|
-| Mensalidade da loja (Grátis / R$ 99 / R$ 199) | ⬜ |
-| Gateway com subconta por loja + split | ✅ Mercado Pago marketplace (conta da loja + `TAXA_PLATAFORMA_PERCENTUAL`) · 🟡 falta credencial de produção |
+| Mensalidade da loja | ✅ Paga pelo app (Pix/cartão na conta do ÁguaPrajá), 30 dias de teste, loja fora do ar sem plano pago |
+| Gateway com subconta por loja + split | ✅ Mercado Pago marketplace (conta da loja + `TAXA_PLATAFORMA_PERCENTUAL`) · 🟡 credenciais cadastradas em 02/12; falta conferir se são de produção e o `MP_WEBHOOK_SECRET` |
 
 ## Seções 8 e 10 — Confiança e riscos
 
