@@ -17,6 +17,7 @@ import { formatarReais } from "@/lib/validacao";
 import { textoEntregaAvulso, textoEntregaPlano } from "@/lib/texto-entrega";
 import { Topo } from "@/components/ui";
 import { planoAtivoDoCliente } from "@/lib/assinaturas";
+import BotaoCarrinho from "@/components/BotaoCarrinho";
 import FotoProduto, { urlFoto } from "@/components/FotoProduto";
 
 export const metadata: Metadata = { title: "Distribuidora" };
@@ -64,6 +65,8 @@ export default async function Loja({ params }: PageProps<"/lojas/[id]">) {
     return u.size ? `/pedir/${loja.id}?${u}` : `/pedir/${loja.id}`;
   };
 
+  const carrinho = { lojaId: loja.id, lojaNome: loja.nome, link: linkPedir() };
+
   return (
     <>
       <Topo titulo={loja.nome} subtitulo={`${loja.bairro} · ${formatarKm(km)}${nota ? ` · ${nota}` : ""}`} voltar={marca ? "/inicio" : "/catalogo"} />
@@ -83,7 +86,7 @@ export default async function Loja({ params }: PageProps<"/lojas/[id]">) {
             {regras.aceitaImediato && entregaAqui ? ` · entrega “o quanto antes” em até ${regras.prazoImediatoMin} min` : ""}
           </p>
           {galao && (
-            <Link href={linkPedir()} className="flex items-center gap-3 rounded-xl bg-fundo p-2">
+            <div className="flex items-center gap-3 rounded-xl bg-fundo p-2">
               <FotoProduto url={urlFoto(galao)} categoria="agua_galao" nome={galao.nome} />
               <span className="min-w-0 flex-1 text-sm">
                 <b className="block text-[15px]">{galao.nome}</b>
@@ -91,7 +94,8 @@ export default async function Loja({ params }: PageProps<"/lojas/[id]">) {
                 <b className="block">{formatarReais(galao.precoCentavos)} avulso</b>
                 {textoEntregaAvulso(loja) && <span className={`block text-xs font-semibold ${loja.taxaEntregaCentavos ? "text-terra-esc" : "text-verde"}`}>{textoEntregaAvulso(loja)}{loja.taxaEntregaCentavos ? " por pedido" : ""}</span>}
               </span>
-            </Link>
+              <BotaoCarrinho loja={carrinho} produto={{ id: galao.id, nome: galao.nome, precoCentavos: galao.precoCentavos, galao: true }} />
+            </div>
           )}
           <Link href={linkPedir()} className="botao">
             {assinaAqui ? "Compra adicional" : "Fazer pedido"}
@@ -157,7 +161,7 @@ export default async function Loja({ params }: PageProps<"/lojas/[id]">) {
             <ul className="divide-y divide-borda">
               {itens.map((p) => (
                 <li key={p.id}>
-                  <Link href={linkPedir(p.id)} className="flex items-center gap-3 py-2.5">
+                  <div className="flex items-center gap-3 py-2.5">
                     <FotoProduto url={urlFoto(p)} categoria={p.categoria} nome={p.nome} />
                     <div className="min-w-0 flex-1">
                       <p className="text-[15px] font-semibold">{p.nome}</p>
@@ -169,10 +173,8 @@ export default async function Loja({ params }: PageProps<"/lojas/[id]">) {
                       {p.precoLiquidoCentavos !== null && <span className="block text-xs font-semibold text-rio-esc">retornável {formatarReais(p.precoLiquidoCentavos)}</span>}
                       {p.embalagemTipo && p.embalagemUnidades && p.embalagemPrecoCentavos ? <span className="block text-xs font-semibold text-verde">{descricaoEmbalagem(p.embalagemTipo, p.embalagemUnidades)} {formatarReais(p.embalagemPrecoCentavos)}</span> : null}
                     </div>
-                    <span className="flex size-9 flex-none items-center justify-center rounded-full bg-verde text-xl font-bold text-white" aria-label={`Adicionar ${p.nome}`}>
-                      +
-                    </span>
-                  </Link>
+                    <BotaoCarrinho loja={carrinho} produto={{ id: p.id, nome: p.nome, precoCentavos: p.precoCentavos }} />
+                  </div>
                 </li>
               ))}
             </ul>

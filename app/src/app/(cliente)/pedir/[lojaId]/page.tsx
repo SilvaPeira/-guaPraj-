@@ -86,6 +86,8 @@ export default async function Pedir({ params, searchParams }: PageProps<"/pedir/
         ) : (
           <FormPedido
             lojaId={loja.id}
+            lojaNome={loja.nome}
+            linkCarrinho={assinaturaId ? `/pedir/${loja.id}?assinatura=${assinaturaId}` : `/pedir/${loja.id}`}
             assinaturaId={assinaturaId}
             precoGalaoCentavos={precoGalaoPlano ?? galao?.precoCentavos ?? 0}
             precoCascoCentavos={casco?.precoCentavos ?? null}

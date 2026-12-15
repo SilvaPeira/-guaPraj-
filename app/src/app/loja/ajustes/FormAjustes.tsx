@@ -97,13 +97,16 @@ export default function FormAjustes(p: Props) {
         <label className="campo">
           Prazo máximo do “o quanto antes” (minutos)
           <input className="entrada" name="prazoImediatoMin" inputMode="numeric" defaultValue={r.prazoImediatoMin} />
+          <span className="text-xs font-normal text-tinta-suave">
+            Quem escolhe paga a taxa extra, então é a opção mais rápida: o cliente espera algo como 20 a 30 minutos.
+          </span>
         </label>
         <Marcar nome="aceitaExato" rotulo="Aceito horário exato (ex.: 10h20)" ligado={r.aceitaExato}>
           Para quem só está em casa no intervalo do trabalho.
         </Marcar>
         <div className="grid grid-cols-2 gap-3">
           <label className="campo">
-            Janela mínima (min)
+            Tamanho mínimo da janela (min)
             <input className="entrada" name="janelaMinimaMin" inputMode="numeric" defaultValue={r.janelaMinimaMin} />
           </label>
           <label className="campo">
@@ -111,6 +114,10 @@ export default function FormAjustes(p: Props) {
             <input className="entrada" name="capacidadePorJanela" inputMode="numeric" defaultValue={r.capacidadePorJanela} />
           </label>
         </div>
+        <p className="-mt-1 text-xs text-tinta-suave">
+          A janela é o intervalo que o cliente escolhe para receber, como “entre 14h e 15h”. Não é prazo de entrega: ela começa, no mínimo, 1 hora
+          depois do pedido.
+        </p>
         <label className="campo">
           Taxa extra para imediato / horário exato (R$)
           <input className="entrada" name="taxaExtra" inputMode="decimal" defaultValue={reais(r.taxaExtraCentavos)} />

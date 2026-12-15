@@ -14,6 +14,8 @@ import { ehExtra, recursosDaLoja } from "@/lib/planos-app";
 import { formatarKm } from "@/lib/geo";
 import { formatarReais } from "@/lib/validacao";
 import { Topo, Vazio } from "@/components/ui";
+import BotaoCarrinho from "@/components/BotaoCarrinho";
+import type { LojaCarrinho } from "@/lib/carrinho";
 import FotoProduto, { urlFoto } from "@/components/FotoProduto";
 
 export const metadata: Metadata = { title: "Catálogo" };
@@ -114,7 +116,6 @@ export default async function Catalogo({ searchParams }: PageProps<"/catalogo">)
     if (assinatura?.lojaId === lojaId) u.set("assinatura", assinatura.id);
     return u.size ? `/pedir/${lojaId}?${u}` : `/pedir/${lojaId}`;
   };
-  const hrefItem = (i: Item) => linkPedido(i.lojaId, i.categoria === "agua_galao" ? undefined : i.id);
   const nomeLoja = (id: string) => lojas.find((l) => l.loja.id === id)?.loja.nome ?? "";
   const lojaAssinada = assinatura ? lojas.find((l) => l.loja.id === assinatura.lojaId) : undefined;
   const hrefGrupo = (g: string) => {
@@ -186,7 +187,7 @@ export default async function Catalogo({ searchParams }: PageProps<"/catalogo">)
             <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
               {achados.map((i) => (
                 <li key={i.id}>
-                  <CartaoProduto item={i} href={hrefItem(i)} loja={nomeLoja(i.lojaId)} />
+                  <CartaoProduto item={i} carrinho={{ lojaId: i.lojaId, lojaNome: nomeLoja(i.lojaId), link: linkPedido(i.lojaId) }} loja={nomeLoja(i.lojaId)} />
                 </li>
               ))}
             </ul>
@@ -224,7 +225,7 @@ export default async function Catalogo({ searchParams }: PageProps<"/catalogo">)
                   <ul className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1" aria-label={`Produtos de ${loja.nome}`}>
                     {daLoja.slice(0, 12).map((i) => (
                       <li key={i.id} className="w-[132px] flex-none snap-start">
-                        <CartaoProduto item={i} href={hrefItem(i)} />
+                        <CartaoProduto item={i} carrinho={{ lojaId: i.lojaId, lojaNome: nomeLoja(i.lojaId), link: linkPedido(i.lojaId) }} />
                       </li>
                     ))}
                   </ul>
@@ -245,9 +246,9 @@ export default async function Catalogo({ searchParams }: PageProps<"/catalogo">)
   );
 }
 
-function CartaoProduto({ item: i, href, loja }: { item: Item; href: string; loja?: string }) {
+function CartaoProduto({ item: i, carrinho, loja }: { item: Item; carrinho: LojaCarrinho; loja?: string }) {
   return (
-    <Link href={href} className="flex h-full flex-col gap-1.5 rounded-[var(--raio-cartao,16px)] border border-borda bg-white p-2 transition hover:border-verde">
+    <div className="flex h-full flex-col gap-1.5 rounded-[var(--raio-cartao,16px)] border border-borda bg-white p-2">
       <FotoProduto url={i.fotoUrl} categoria={i.categoria} nome={i.nome} tamanho="cheia" />
       <span className="line-clamp-2 text-sm font-semibold leading-tight">{i.nome}</span>
       {i.marca && <span className="truncate text-xs text-tinta-suave">{i.marca}</span>}
@@ -258,7 +259,7 @@ function CartaoProduto({ item: i, href, loja }: { item: Item; href: string; loja
         {i.alcoolico && <span className="selo selo-acai mt-0.5">18+</span>}
         {loja && <span className="block truncate text-xs text-tinta-suave">{loja}</span>}
       </span>
-      <span className="flex min-h-9 items-center justify-center rounded-full bg-verde-claro text-sm font-bold text-verde">+ Adicionar</span>
-    </Link>
+      <BotaoCarrinho loja={carrinho} produto={{ id: i.id, nome: i.nome, precoCentavos: i.precoCentavos, galao: i.categoria === "agua_galao" }} largo />
+    </div>
   );
 }

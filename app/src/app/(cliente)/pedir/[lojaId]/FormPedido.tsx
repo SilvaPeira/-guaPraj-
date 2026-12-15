@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import EscolhaHorario, { valorInicialPedido, type ValorHorario } from "@/components/EscolhaHorario";
 import type { OpcaoData, RegrasCliente } from "@/lib/opcoes-pedido";
 import { fazerPedido, type EstadoPedido } from "./actions";
 import FotoProduto from "@/components/FotoProduto";
 import { enviarSemLimpar } from "@/lib/formulario";
 import { rotuloEmbalagem, type TipoEmbalagem } from "@/lib/embalagem";
+import { lerCarrinho, limparCarrinho, salvarCarrinho, type Carrinho } from "@/lib/carrinho";
 
 export type ProdutoVenda = {
   id: string;
@@ -28,6 +29,9 @@ export type ProdutoVenda = {
 
 type Props = {
   lojaId: string;
+  lojaNome: string;
+  /** Endereço desta tela (com ?assinatura= na compra adicional), guardado no carrinho. */
+  linkCarrinho: string;
   assinaturaId: string | null;
   precoGalaoCentavos: number;
   precoCascoCentavos: number | null;
@@ -51,16 +55,58 @@ type Props = {
 
 const brl = (c: number) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
+/** O carrinho fica no aparelho: o formulário só monta no navegador, já com ele. */
 export default function FormPedido(p: Props) {
+  const noNavegador = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  if (!noNavegador) return <p className="cartao text-center text-tinta-suave">Carregando…</p>;
+  return <FormPedidoCarrinho {...p} carrinhoInicial={lerCarrinho()} />;
+}
+
+function FormPedidoCarrinho(p: Props & { carrinhoInicial: Carrinho | null }) {
   const [estado, enviar, enviando] = useActionState<EstadoPedido, FormData>(fazerPedido, {});
-  const [galoes, setGaloes] = useState(p.galoesInicial);
-  const [qtd, setQtd] = useState<Record<string, number>>(() => (p.itemInicial ? { [p.itemInicial]: 1 } : {}));
+  const doCarrinho = p.carrinhoInicial?.lojaId === p.lojaId ? p.carrinhoInicial : null;
+  const [galoes, setGaloes] = useState(doCarrinho ? doCarrinho.galoes : p.galoesInicial);
+  const [qtd, setQtd] = useState<Record<string, number>>(() => {
+    const q: Record<string, number> = {};
+    const ids = new Set(p.produtos.map((x) => x.id));
+    for (const [id, it] of Object.entries(doCarrinho?.itens ?? {})) if (ids.has(id) && it.qtd > 0) q[id] = it.qtd;
+    if (p.itemInicial && !q[p.itemInicial]) q[p.itemInicial] = 1;
+    return q;
+  });
   /** Produtos que o cliente escolheu como retornável (vai entregar o casco vazio). */
   const [ret, setRet] = useState<Record<string, boolean>>({});
-  /** Fardo/caixa: quantas embalagens de cada produto e qual opção o cliente está vendo (unidade ou embalagem). */
-  const [qtdEmb, setQtdEmb] = useState<Record<string, number>>({});
-  const [verEmb, setVerEmb] = useState<Record<string, boolean>>({});
-  const precoDe = (x: ProdutoVenda) => (ret[x.id] && x.precoLiquidoCentavos !== null ? x.precoLiquidoCentavos : x.precoCentavos);
+  /** Fardo/caixa: o produto vai OU por unidade OU pela embalagem. Trocar mantém a quantidade (1 un. → 1 fardo). */
+  const [emb, setEmb] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(Object.entries(doCarrinho?.itens ?? {}).filter(([, it]) => it.emb).map(([id]) => [id, true])),
+  );
+  const usaEmb = (x: ProdutoVenda) => !!x.embalagem && !!emb[x.id];
+  const precoDe = (x: ProdutoVenda) =>
+    usaEmb(x) ? x.embalagem!.precoCentavos : ret[x.id] && x.precoLiquidoCentavos !== null ? x.precoLiquidoCentavos : x.precoCentavos;
+  /** Máximo pelo estoque (em unidades): no fardo, quantos fardos inteiros cabem. */
+  const maxDe = (x: ProdutoVenda, comEmb = usaEmb(x)) =>
+    x.estoque === null ? (comEmb ? 20 : 50) : comEmb && x.embalagem ? Math.floor(x.estoque / x.embalagem.unidades) : x.estoque;
+
+  // Carrinho: o formulário já começou com o que o cliente separou nesta loja; cada mudança fica guardada.
+  // Visitar a loja sem mexer em nada não apaga o carrinho de outra loja.
+  const primeira = useRef(true);
+  useEffect(() => {
+    if (primeira.current) {
+      primeira.current = false;
+      if (p.carrinhoInicial?.lojaId !== p.lojaId && !p.itemInicial) return;
+    }
+    const itens: Carrinho["itens"] = {};
+    for (const x of p.produtos) {
+      const n = qtd[x.id] ?? 0;
+      if (n > 0) itens[x.id] = { nome: x.nome, qtd: n, emb: usaEmb(x), precoCentavos: precoDe(x) };
+    }
+    salvarCarrinho({ lojaId: p.lojaId, lojaNome: p.lojaNome, link: p.linkCarrinho, galoes, precoGalaoCentavos: p.precoGalaoCentavos, itens });
+    // Regrava também depois de um erro no envio (o carrinho é limpo ao enviar).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [qtd, emb, ret, galoes, estado]);
   const [modo, setModo] = useState<"entrega" | "retirada">(p.podeEntregar ? "entrega" : "retirada");
   const [casco, setCasco] = useState<"tenho" | "comprar">("tenho");
   const [cascosComprar, setCascosComprar] = useState(1);
@@ -74,22 +120,28 @@ export default function FormPedido(p: Props) {
   const [troco, setTroco] = useState("");
 
   const grupos = [...new Set([...p.produtos].sort((a, b) => a.ordemGrupo - b.ordemGrupo).map((x) => x.grupo))];
-  const temAlcool = p.produtos.some((x) => x.alcoolico && ((qtd[x.id] ?? 0) > 0 || (qtdEmb[x.id] ?? 0) > 0));
+  const temAlcool = p.produtos.some((x) => x.alcoolico && (qtd[x.id] ?? 0) > 0);
   const nCascos = casco === "comprar" ? Math.min(cascosComprar, galoes) : 0;
   const gratis = Math.min(galoes, p.saldoGaloes ?? 0);
-  const subtotal =
-    (galoes - gratis) * p.precoGalaoCentavos +
-    p.produtos.reduce((s, x) => s + (qtd[x.id] ?? 0) * precoDe(x) + (x.embalagem ? (qtdEmb[x.id] ?? 0) * x.embalagem.precoCentavos : 0), 0) +
-    nCascos * (p.precoCascoCentavos ?? 0);
+  const escolhidos = p.produtos.filter((x) => (qtd[x.id] ?? 0) > 0);
+  const subtotal = (galoes - gratis) * p.precoGalaoCentavos + escolhidos.reduce((s, x) => s + (qtd[x.id] ?? 0) * precoDe(x), 0) + nCascos * (p.precoCascoCentavos ?? 0);
   const taxaEntrega = modo === "entrega" ? p.taxaEntregaCentavos : 0;
   const taxaHorario = modo === "entrega" && (horario?.tipo === "imediato" || horario?.tipo === "exato") ? p.regras.taxaExtraCentavos : 0;
   const total = subtotal + taxaEntrega + taxaHorario;
-  const vazio = galoes === 0 && !Object.values(qtd).some((n) => n > 0) && !Object.values(qtdEmb).some((n) => n > 0);
+  const vazio = galoes === 0 && escolhidos.length === 0;
+  const enviarForm = enviarSemLimpar(enviar);
   // Com algo a pagar, precisa escolher quando e como.
   const falta = total > 0 && (!pagamento || !meio);
 
   return (
-    <form onSubmit={enviarSemLimpar(enviar)} className="pilha">
+    <form
+      onSubmit={(e) => {
+        // Pedido enviado: o carrinho esvazia (se der erro, volta a ser gravado).
+        limparCarrinho();
+        enviarForm(e);
+      }}
+      className="pilha"
+    >
       <input type="hidden" name="lojaId" value={p.lojaId} />
       {p.assinaturaId && <input type="hidden" name="assinaturaId" value={p.assinaturaId} />}
 
@@ -142,12 +194,13 @@ export default function FormPedido(p: Props) {
               .filter((x) => x.grupo === g)
               .map((x) => {
                 const e = x.embalagem;
-                const naEmb = !!e && !!verEmb[x.id];
-                const un = qtd[x.id] ?? 0;
-                const nEmb = qtdEmb[x.id] ?? 0;
-                // Estoque é contado em unidades: o que vai no fardo/caixa sai do mesmo estoque.
-                const maxUn = x.estoque === null ? 50 : Math.max(0, x.estoque - nEmb * (e?.unidades ?? 0));
-                const maxEmb = !e ? 0 : x.estoque === null ? 20 : Math.max(0, Math.floor((x.estoque - un) / e.unidades));
+                const naEmb = usaEmb(x);
+                const n = qtd[x.id] ?? 0;
+                // Trocar unidade ↔ fardo/caixa mantém a quantidade (até o que o estoque permite).
+                const trocar = (paraEmb: boolean) => {
+                  setEmb((v) => ({ ...v, [x.id]: paraEmb }));
+                  setQtd((q) => ({ ...q, [x.id]: Math.min(q[x.id] ?? 0, maxDe(x, paraEmb)) }));
+                };
                 return (
                 <li key={x.id} className="flex flex-col gap-2 py-2.5">
                   <div className="flex items-center justify-between gap-3">
@@ -171,33 +224,23 @@ export default function FormPedido(p: Props) {
                         </p>
                       )}
                     </div>
-                    {naEmb && e ? (
-                      <>
-                        <input type="hidden" name={`item:${x.id}`} value={un} />
-                        <Passo valor={nEmb} onChange={(n) => setQtdEmb((q) => ({ ...q, [x.id]: n }))} nome={`emb:${x.id}`} rotulo={`${rotuloEmbalagem(e.tipo)} de ${x.nome}`} max={maxEmb} />
-                      </>
-                    ) : (
-                      <>
-                        {e && <input type="hidden" name={`emb:${x.id}`} value={nEmb} />}
-                        <Passo valor={un} onChange={(n) => setQtd((q) => ({ ...q, [x.id]: n }))} nome={`item:${x.id}`} rotulo={x.nome} max={maxUn} />
-                      </>
-                    )}
+                    {naEmb && e && <input type="hidden" name={`item:${x.id}`} value={0} />}
+                    <Passo
+                      valor={n}
+                      onChange={(v) => setQtd((q) => ({ ...q, [x.id]: v }))}
+                      nome={naEmb ? `emb:${x.id}` : `item:${x.id}`}
+                      rotulo={naEmb && e ? `${rotuloEmbalagem(e.tipo)} de ${x.nome}` : x.nome}
+                      max={maxDe(x)}
+                    />
                   </div>
                   {e && (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <div className="inline-flex rounded-full border border-borda2 bg-white p-0.5 text-sm font-semibold" role="radiogroup" aria-label={`Comprar ${x.nome} por unidade ou ${rotuloEmbalagem(e.tipo).toLowerCase()}`}>
-                        {([false, true] as const).map((emb) => (
-                          <label key={String(emb)} className={`cursor-pointer rounded-full px-3 py-1.5 ${naEmb === emb ? "bg-verde text-white" : "text-tinta-suave"}`}>
-                            <input type="radio" checked={naEmb === emb} onChange={() => setVerEmb((v) => ({ ...v, [x.id]: emb }))} className="sr-only" />
-                            {emb ? rotuloEmbalagem(e.tipo) : "Unidade"}
-                          </label>
-                        ))}
-                      </div>
-                      {un > 0 && nEmb > 0 && (
-                        <span className="text-xs text-tinta-suave">
-                          No pedido: {nEmb} {rotuloEmbalagem(e.tipo).toLowerCase()}(s) + {un} un.
-                        </span>
-                      )}
+                    <div className="inline-flex self-start rounded-full border border-borda2 bg-white p-0.5 text-sm font-semibold" role="radiogroup" aria-label={`Comprar ${x.nome} por unidade ou ${rotuloEmbalagem(e.tipo).toLowerCase()}`}>
+                      {([false, true] as const).map((opcao) => (
+                        <label key={String(opcao)} className={`cursor-pointer rounded-full px-3 py-1.5 ${naEmb === opcao ? "bg-verde text-white" : "text-tinta-suave"}`}>
+                          <input type="radio" checked={naEmb === opcao} onChange={() => trocar(opcao)} className="sr-only" />
+                          {opcao ? rotuloEmbalagem(e.tipo) : "Unidade"}
+                        </label>
+                      ))}
                     </div>
                   )}
                   {!naEmb && x.precoLiquidoCentavos !== null && (
@@ -334,6 +377,26 @@ export default function FormPedido(p: Props) {
               </fieldset>
             )}
           </>
+        )}
+        {/* Carrinho: o que vai no pedido. */}
+        {(galoes > 0 || escolhidos.length > 0) && (
+          <ul className="flex flex-col gap-1 rounded-xl bg-fundo p-3 text-sm" aria-label="Itens do pedido">
+            {galoes > 0 && (
+              <li className="flex justify-between gap-2">
+                <span>{galoes}× Galão de água 20 L</span>
+                <span>{brl((galoes - gratis) * p.precoGalaoCentavos)}</span>
+              </li>
+            )}
+            {escolhidos.map((x) => (
+              <li key={x.id} className="flex justify-between gap-2">
+                <span>
+                  {qtd[x.id]}× {x.nome}
+                  {usaEmb(x) && x.embalagem ? ` (${rotuloEmbalagem(x.embalagem.tipo).toLowerCase()} com ${x.embalagem.unidades} un.)` : ret[x.id] && x.precoLiquidoCentavos !== null ? " (retornável)" : ""}
+                </span>
+                <span>{brl((qtd[x.id] ?? 0) * precoDe(x))}</span>
+              </li>
+            ))}
+          </ul>
         )}
         <div className="flex justify-between text-sm">
           <span className="text-tinta-suave">Produtos</span>

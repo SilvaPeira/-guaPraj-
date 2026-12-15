@@ -49,9 +49,10 @@ function tiposPermitidos(regras: RegrasCliente, podeImediato: boolean, ehHoje = 
   const tipos: [Tipo, string, string][] = [];
   const minimo = inicioMinimo(regras, ehHoje);
   const fecha = min(regras.fecha);
-  if (podeImediato) tipos.push(["imediato", "O quanto antes", `até ${regras.prazoImediatoMin} min`]);
+  if (podeImediato) tipos.push(["imediato", "O quanto antes", `chega em até ${regras.prazoImediatoMin} min`]);
   if (regras.aceitaExato && minimo <= fecha) tipos.push(["exato", "Horário exato", "ex.: às 10h20"]);
-  if (minimo + regras.janelaMinimaMin <= fecha) tipos.push(["janela", "Janela", `mínimo ${regras.janelaMinimaMin} min`]);
+  // A janela é um intervalo que o cliente escolhe (ex.: 14h–15h), não um prazo de entrega.
+  if (minimo + regras.janelaMinimaMin <= fecha) tipos.push(["janela", "Janela", "ex.: entre 14h e 15h"]);
   if (periodosDoDia(regras, ehHoje).length) tipos.push(["periodo", "Manhã ou tarde", "mais flexível"]);
   return tipos;
 }

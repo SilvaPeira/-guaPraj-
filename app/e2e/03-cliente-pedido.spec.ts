@@ -89,11 +89,18 @@ test.describe.serial("Cliente: pedido avulso e entrega", () => {
     await expect(page.getByText("Nada encontrado.")).toBeVisible();
   });
 
-  test("pedido avulso: produto tocado entra no carrinho; retornável mostra o aviso do casco", async ({ page }) => {
+  test("pedido avulso: produto vai para o carrinho; retornável mostra o aviso do casco", async ({ page }) => {
     await entrar(page, TEL.cliente);
     await page.goto("/catalogo");
-    await page.locator("section", { hasText: LOJA.nome }).getByRole("link", { name: /Refrigerante 2 L vidro/ }).click();
-    await expect(page).toHaveURL(/\/pedir\/[0-9a-f-]{36}\?item=/);
+    // "+ Carrinho" guarda o item; a barra do carrinho leva ao pedido.
+    await page.locator("section", { hasText: LOJA.nome }).getByRole("button", { name: "Adicionar Refrigerante 2 L vidro ao carrinho" }).click();
+    const barra = page.getByRole("link", { name: /Ver carrinho/ });
+    await expect(barra).toContainText("1 item");
+    // O carrinho continua ao navegar.
+    await page.goto("/catalogo?q=coca");
+    await expect(barra).toContainText("1 item");
+    await barra.click();
+    await expect(page).toHaveURL(/\/pedir\/[0-9a-f-]{36}$/);
     guardar("lojaId", page.url().match(/pedir\/([0-9a-f-]{36})/)![1]);
 
     await horarioAmanha(page);
@@ -138,12 +145,13 @@ test.describe.serial("Cliente: pedido avulso e entrega", () => {
     await expect(total).toBeDisabled();
     await page.locator("label", { hasText: /18 anos/ }).locator("input").check();
     await expect(total).toBeEnabled();
-    await cerveja.getByRole("button", { name: "Menos Cerveja lata 350 ml" }).click();
-    // Fardo: o mesmo produto, com preço da embalagem inteira.
+    await expect(total).toContainText("R$ 38,00");
+    // Fardo: 1 unidade vira 1 fardo (não soma os dois), com o preço da embalagem inteira.
     await cerveja.getByText("Fardo", { exact: true }).click();
     await expect(cerveja.getByText("Fardo com 12 un. · R$ 50,00")).toBeVisible();
-    await cerveja.getByRole("button", { name: "Mais Fardo de Cerveja lata 350 ml" }).click();
+    await expect(cerveja.locator("[aria-live=polite]")).toHaveText("1");
     await expect(total).toContainText("R$ 83,00");
+    await expect(page.getByRole("list", { name: "Itens do pedido" })).toContainText("1× Cerveja lata 350 ml (fardo com 12 un.)");
     await cerveja.getByRole("button", { name: "Menos Fardo de Cerveja lata 350 ml" }).click();
     await expect(total).toContainText("R$ 33,00");
     await cerveja.getByText("Unidade", { exact: true }).click();

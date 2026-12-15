@@ -91,7 +91,7 @@ export async function cadastrarLoja(_: EstadoForm, form: FormData): Promise<Esta
     fecha: d.fecha,
     dias: [...new Set(d.dias)].sort(),
     aceitaImediato: true,
-    prazoImediatoMin: 60,
+    prazoImediatoMin: 20,
     aceitaExato: true,
     janelaMinimaMin: 30,
     capacidadePorJanela: 4,
