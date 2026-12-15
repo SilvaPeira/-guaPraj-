@@ -1,56 +1,188 @@
 "use client";
 
-import { useState } from "react";
-import { adicionarAoCarrinho, lerCarrinho, type LojaCarrinho, type ProdutoCarrinho } from "@/lib/carrinho";
+import { useEffect, useRef, useState } from "react";
+import FotoProduto from "@/components/FotoProduto";
+import { adicionarAoCarrinho, lerCarrinho, type LojaCarrinho } from "@/lib/carrinho";
+import { rotuloEmbalagem, type TipoEmbalagem } from "@/lib/embalagem";
+
+/** Produto como a janela "Adicionar" precisa: preços e opções de venda. */
+export type ProdutoFolha = {
+  id: string;
+  nome: string;
+  marca: string | null;
+  categoria: string;
+  fotoUrl: string | null;
+  precoCentavos: number;
+  /** Retornável: preço só do líquido, entregando o casco vazio. */
+  precoLiquidoCentavos: number | null;
+  embalagem: { tipo: TipoEmbalagem; unidades: number; precoCentavos: number } | null;
+  /** Estoque em unidades (null = a loja não controla). */
+  estoque: number | null;
+  alcoolico: boolean;
+  galao?: boolean;
+};
+
+const brl = (c: number) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 /**
- * "Adicionar ao carrinho". Soma 1 do produto; se o carrinho é de outra loja,
- * pergunta antes de começar um novo (um pedido é sempre de uma loja só).
+ * Botão "Adicionar": abre a janela do produto (como nos apps de entrega), onde o cliente escolhe
+ * unidade ou fardo/caixa, normal ou retornável, e a quantidade, antes de pôr no carrinho.
  */
-export default function BotaoCarrinho({ loja, produto, largo = false }: { loja: LojaCarrinho; produto: ProdutoCarrinho; largo?: boolean }) {
-  const [estado, setEstado] = useState<"livre" | "ok" | "pergunta">("livre");
+export default function BotaoCarrinho({ loja, produto: p, largo = false }: { loja: LojaCarrinho; produto: ProdutoFolha; largo?: boolean }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [emb, setEmb] = useState(false);
+  const [ret, setRet] = useState(false);
+  const [qtd, setQtd] = useState(1);
+  const [outraLoja, setOutraLoja] = useState<string | null>(null);
+  const [adicionado, setAdicionado] = useState(false);
+  // A janela só existe enquanto está aberta (fechada, não fica escondida na página).
+  const [aberto, setAberto] = useState(false);
+  useEffect(() => {
+    if (aberto && ref.current && !ref.current.open) ref.current.showModal();
+  }, [aberto]);
 
+  const usaEmb = emb && !!p.embalagem;
+  const preco = usaEmb ? p.embalagem!.precoCentavos : ret && p.precoLiquidoCentavos !== null ? p.precoLiquidoCentavos : p.precoCentavos;
+  const max = p.estoque === null ? (usaEmb ? 20 : 50) : usaEmb ? Math.floor(p.estoque / p.embalagem!.unidades) : p.estoque;
+
+  function abrir() {
+    setEmb(false);
+    setRet(false);
+    setQtd(1);
+    setOutraLoja(null);
+    setAberto(true);
+  }
+  function fechar() {
+    ref.current?.close();
+  }
   function adicionar(trocar = false) {
-    const r = adicionarAoCarrinho(loja, produto, trocar);
-    if (r === "outra_loja") return setEstado("pergunta");
-    setEstado("ok");
-    setTimeout(() => setEstado("livre"), 1500);
+    const r = adicionarAoCarrinho(loja, { id: p.id, nome: p.nome, galao: p.galao, qtd, emb: usaEmb, ret: !usaEmb && ret, precoCentavos: preco }, trocar);
+    if (r === "outra_loja") return setOutraLoja(lerCarrinho()?.lojaNome ?? "outra loja");
+    fechar();
+    setAdicionado(true);
+    setTimeout(() => setAdicionado(false), 1500);
   }
 
-  if (estado === "pergunta") {
-    const outra = lerCarrinho()?.lojaNome ?? "outra loja";
-    return (
-      <div className="flex flex-col gap-1.5 rounded-xl bg-terra-claro p-2 text-xs" role="alert">
-        <span>
-          Seu carrinho tem itens de <b>{outra}</b>. Um pedido é de uma loja só. Começar um carrinho novo com {loja.lojaNome}?
-        </span>
-        <span className="flex gap-1.5">
-          <button type="button" className="botao-peq min-h-9 flex-1 px-2" onClick={() => adicionar(true)}>
-            Sim, trocar
-          </button>
-          <button type="button" className="botao-peq-sec min-h-9 flex-1 px-2" onClick={() => setEstado("livre")}>
-            Não
-          </button>
-        </span>
-      </div>
-    );
-  }
-
-  if (largo) {
-    return (
-      <button type="button" className="botao-peq w-full" onClick={() => adicionar()} aria-label={`Adicionar ${produto.nome} ao carrinho`}>
-        {estado === "ok" ? "✓ No carrinho" : "+ Carrinho"}
-      </button>
-    );
-  }
   return (
-    <button
-      type="button"
-      className="flex size-10 flex-none items-center justify-center rounded-full bg-verde text-xl font-bold text-white"
-      onClick={() => adicionar()}
-      aria-label={`Adicionar ${produto.nome} ao carrinho`}
-    >
-      {estado === "ok" ? "✓" : "+"}
-    </button>
+    <>
+      {largo ? (
+        <button type="button" className="botao-peq w-full" onClick={abrir} aria-label={`Adicionar ${p.nome}`}>
+          {adicionado ? "✓ No carrinho" : "Adicionar"}
+        </button>
+      ) : (
+        <button type="button" className="flex size-10 flex-none items-center justify-center rounded-full bg-verde text-xl font-bold text-white" onClick={abrir} aria-label={`Adicionar ${p.nome}`}>
+          {adicionado ? "✓" : "+"}
+        </button>
+      )}
+
+      {aberto && (
+      <dialog
+        ref={ref}
+        onClose={() => setAberto(false)}
+        aria-label={p.nome}
+        className="m-0 mt-auto w-full max-w-none rounded-t-3xl bg-white p-0 backdrop:bg-black/40 sm:m-auto sm:max-w-md sm:rounded-3xl"
+        onClick={(e) => e.target === ref.current && fechar()}
+      >
+        <div className="pilha max-h-[85vh] overflow-y-auto p-4">
+          <div className="flex items-start gap-3">
+            <FotoProduto url={p.fotoUrl} categoria={p.categoria} nome={p.nome} />
+            <div className="min-w-0 flex-1">
+              <h2 className="text-lg font-bold leading-tight">{p.nome}</h2>
+              {p.marca && <p className="text-sm text-tinta-suave">{p.marca}</p>}
+              {p.alcoolico && <span className="selo selo-acai mt-1">18+</span>}
+            </div>
+            <button type="button" onClick={fechar} aria-label="Fechar" className="flex size-10 flex-none items-center justify-center rounded-full border border-borda text-xl">
+              ×
+            </button>
+          </div>
+
+          {p.embalagem && (
+            <fieldset className="pilha gap-2">
+              <legend className="mb-2 text-sm font-semibold">Como quer comprar?</legend>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="escolha flex-col items-start p-2.5 text-sm">
+                  <input type="radio" name={`emb-${p.id}`} checked={!emb} onChange={() => setEmb(false)} className="sr-only" />
+                  <b>Unidade · {brl(p.precoCentavos)}</b>
+                  <span className="text-xs text-tinta-suave">1 unidade</span>
+                </label>
+                <label className="escolha flex-col items-start p-2.5 text-sm">
+                  <input
+                    type="radio"
+                    name={`emb-${p.id}`}
+                    checked={emb}
+                    onChange={() => {
+                      setEmb(true);
+                      setQtd((q) => Math.max(1, Math.min(q, p.estoque === null ? 20 : Math.floor(p.estoque / p.embalagem!.unidades))));
+                    }}
+                    className="sr-only"
+                  />
+                  <b>
+                    {rotuloEmbalagem(p.embalagem.tipo)} · {brl(p.embalagem.precoCentavos)}
+                  </b>
+                  <span className="text-xs text-tinta-suave">
+                    {p.embalagem.unidades} un. · {brl(Math.round(p.embalagem.precoCentavos / p.embalagem.unidades))} cada
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+          )}
+
+          {p.precoLiquidoCentavos !== null && !usaEmb && (
+            <fieldset>
+              <legend className="mb-2 text-sm font-semibold">Tem o casco vazio para trocar?</legend>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="escolha flex-col items-start p-2.5 text-sm">
+                  <input type="radio" name={`ret-${p.id}`} checked={!ret} onChange={() => setRet(false)} className="sr-only" />
+                  <b>Normal · {brl(p.precoCentavos)}</b>
+                  <span className="text-xs text-tinta-suave">com o casco</span>
+                </label>
+                <label className="escolha flex-col items-start p-2.5 text-sm">
+                  <input type="radio" name={`ret-${p.id}`} checked={ret} onChange={() => setRet(true)} className="sr-only" />
+                  <b>Retornável · {brl(p.precoLiquidoCentavos)}</b>
+                  <span className="text-xs text-tinta-suave">entrego o casco vazio</span>
+                </label>
+              </div>
+            </fieldset>
+          )}
+
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-semibold">Quantidade{usaEmb ? ` de ${rotuloEmbalagem(p.embalagem!.tipo).toLowerCase()}s` : ""}</span>
+            <div className="flex items-center gap-2">
+              <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full border border-borda2 bg-white text-lg font-bold text-verde disabled:opacity-40" aria-label="Menos" disabled={qtd <= 1} onClick={() => setQtd(qtd - 1)}>
+                −
+              </button>
+              <span className="w-8 text-center font-titulo text-lg font-bold tabular-nums" aria-live="polite">
+                {qtd}
+              </span>
+              <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full border border-verde bg-verde text-lg font-bold text-white disabled:opacity-40" aria-label="Mais" disabled={qtd >= max} onClick={() => setQtd(qtd + 1)}>
+                +
+              </button>
+            </div>
+          </div>
+          {max <= 0 && <p className="aviso-info text-sm">Sem estoque nesta opção agora.</p>}
+
+          {outraLoja ? (
+            <div className="pilha rounded-xl bg-terra-claro p-3 text-sm" role="alert">
+              <span>
+                Seu carrinho tem itens de <b>{outraLoja}</b>. Um pedido é de uma loja só. Começar um carrinho novo com {loja.lojaNome}?
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" className="botao-peq" onClick={() => adicionar(true)}>
+                  Sim, trocar
+                </button>
+                <button type="button" className="botao-peq-sec" onClick={fechar}>
+                  Não
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" className="botao" disabled={max <= 0} onClick={() => adicionar()}>
+              Adicionar ao carrinho · {brl(preco * qtd)}
+            </button>
+          )}
+        </div>
+      </dialog>
+      )}
+    </>
   );
 }

@@ -75,7 +75,7 @@ export default async function Pedir({ params, searchParams }: PageProps<"/pedir/
 
   return (
     <>
-      <Topo titulo={assinaturaId ? "Compra adicional" : "Pedido avulso"} subtitulo={loja.nome} voltar={assinaturaId ? "/assinatura" : `/lojas/${loja.id}`} />
+      <Topo titulo={assinaturaId ? "Carrinho · compra adicional" : "Carrinho"} subtitulo={loja.nome} voltar={assinaturaId ? "/assinatura" : `/lojas/${loja.id}`} />
       <main className="conteudo">
         {!galao && !extras.length ? (
           <Vazio>Esta loja está sem produtos disponíveis agora.</Vazio>

@@ -5,6 +5,7 @@ import EscolhaHorario, { valorInicialPedido, type ValorHorario } from "@/compone
 import type { OpcaoData, RegrasCliente } from "@/lib/opcoes-pedido";
 import { fazerPedido, type EstadoPedido } from "./actions";
 import FotoProduto from "@/components/FotoProduto";
+import Link from "next/link";
 import { enviarSemLimpar } from "@/lib/formulario";
 import { rotuloEmbalagem, type TipoEmbalagem } from "@/lib/embalagem";
 import { lerCarrinho, limparCarrinho, salvarCarrinho, type Carrinho } from "@/lib/carrinho";
@@ -78,7 +79,9 @@ function FormPedidoCarrinho(p: Props & { carrinhoInicial: Carrinho | null }) {
     return q;
   });
   /** Produtos que o cliente escolheu como retornável (vai entregar o casco vazio). */
-  const [ret, setRet] = useState<Record<string, boolean>>({});
+  const [ret, setRet] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(Object.entries(doCarrinho?.itens ?? {}).filter(([, it]) => it.ret).map(([id]) => [id, true])),
+  );
   /** Fardo/caixa: o produto vai OU por unidade OU pela embalagem. Trocar mantém a quantidade (1 un. → 1 fardo). */
   const [emb, setEmb] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(Object.entries(doCarrinho?.itens ?? {}).filter(([, it]) => it.emb).map(([id]) => [id, true])),
@@ -101,7 +104,7 @@ function FormPedidoCarrinho(p: Props & { carrinhoInicial: Carrinho | null }) {
     const itens: Carrinho["itens"] = {};
     for (const x of p.produtos) {
       const n = qtd[x.id] ?? 0;
-      if (n > 0) itens[x.id] = { nome: x.nome, qtd: n, emb: usaEmb(x), precoCentavos: precoDe(x) };
+      if (n > 0) itens[x.id] = { nome: x.nome, qtd: n, emb: usaEmb(x), ret: !usaEmb(x) && !!ret[x.id], precoCentavos: precoDe(x) };
     }
     salvarCarrinho({ lojaId: p.lojaId, lojaNome: p.lojaNome, link: p.linkCarrinho, galoes, precoGalaoCentavos: p.precoGalaoCentavos, itens });
     // Regrava também depois de um erro no envio (o carrinho é limpo ao enviar).
@@ -119,7 +122,6 @@ function FormPedidoCarrinho(p: Props & { carrinhoInicial: Carrinho | null }) {
   const [meio, setMeio] = useState<"dinheiro" | "pix" | "cartao" | null>(null);
   const [troco, setTroco] = useState("");
 
-  const grupos = [...new Set([...p.produtos].sort((a, b) => a.ordemGrupo - b.ordemGrupo).map((x) => x.grupo))];
   const temAlcool = p.produtos.some((x) => x.alcoolico && (qtd[x.id] ?? 0) > 0);
   const nCascos = casco === "comprar" ? Math.min(cascosComprar, galoes) : 0;
   const gratis = Math.min(galoes, p.saldoGaloes ?? 0);
@@ -145,6 +147,30 @@ function FormPedidoCarrinho(p: Props & { carrinhoInicial: Carrinho | null }) {
       <input type="hidden" name="lojaId" value={p.lojaId} />
       {p.assinaturaId && <input type="hidden" name="assinaturaId" value={p.assinaturaId} />}
 
+      {vazio && (
+        <div className="cartao pilha items-center py-6 text-center">
+          <b>Seu carrinho está vazio</b>
+          <p className="text-sm text-tinta-suave">Adicione o galão aqui embaixo ou escolha outros produtos da loja.</p>
+        </div>
+      )}
+
+      {galoes === 0 ? (
+        // Sem galão no carrinho: só a sugestão, em uma linha.
+        <section className="cartao flex items-center gap-3">
+          <input type="hidden" name="galoes" value={0} />
+          <FotoProduto url={p.galaoFotoUrl ?? null} categoria="agua_galao" nome="Galão de água 20 L" />
+          <div className="min-w-0 flex-1">
+            <b className="text-[15px]">Precisa de água?</b>
+            <p className="text-sm text-tinta-suave">
+              Galão 20 L · {brl(p.precoGalaoCentavos)}
+              {p.assinaturaId ? " · preço do seu plano" : ""}
+            </p>
+          </div>
+          <button type="button" className="botao-peq" aria-label="Mais galões" onClick={() => setGaloes(1)}>
+            + Adicionar
+          </button>
+        </section>
+      ) : (
       <section className="cartao pilha">
         <div className="flex items-center justify-between gap-3">
           <FotoProduto url={p.galaoFotoUrl ?? null} categoria="agua_galao" nome="Galão de água 20 L" />
@@ -185,14 +211,14 @@ function FormPedidoCarrinho(p: Props & { carrinhoInicial: Carrinho | null }) {
           </div>
         )}
       </section>
+      )}
 
-      {grupos.map((g) => (
-        <section key={g} className="cartao">
-          <h2 className="mb-1 font-bold">{g}</h2>
+      {/* Carrinho: só os produtos que o cliente adicionou (o galão fica no cartão acima). */}
+      {escolhidos.length > 0 && (
+        <section className="cartao">
+          <h2 className="mb-1 font-bold">Seu carrinho</h2>
           <ul className="divide-y divide-borda">
-            {p.produtos
-              .filter((x) => x.grupo === g)
-              .map((x) => {
+            {escolhidos.map((x) => {
                 const e = x.embalagem;
                 const naEmb = usaEmb(x);
                 const n = qtd[x.id] ?? 0;
@@ -225,6 +251,8 @@ function FormPedidoCarrinho(p: Props & { carrinhoInicial: Carrinho | null }) {
                       )}
                     </div>
                     {naEmb && e && <input type="hidden" name={`item:${x.id}`} value={0} />}
+                    <div className="flex flex-col items-end gap-1">
+                    <b className="text-sm tabular-nums">{brl(n * precoDe(x))}</b>
                     <Passo
                       valor={n}
                       onChange={(v) => setQtd((q) => ({ ...q, [x.id]: v }))}
@@ -232,6 +260,7 @@ function FormPedidoCarrinho(p: Props & { carrinhoInicial: Carrinho | null }) {
                       rotulo={naEmb && e ? `${rotuloEmbalagem(e.tipo)} de ${x.nome}` : x.nome}
                       max={maxDe(x)}
                     />
+                    </div>
                   </div>
                   {e && (
                     <div className="inline-flex self-start rounded-full border border-borda2 bg-white p-0.5 text-sm font-semibold" role="radiogroup" aria-label={`Comprar ${x.nome} por unidade ou ${rotuloEmbalagem(e.tipo).toLowerCase()}`}>
@@ -269,7 +298,10 @@ function FormPedidoCarrinho(p: Props & { carrinhoInicial: Carrinho | null }) {
               })}
           </ul>
         </section>
-      ))}
+      )}
+      <Link href={`/lojas/${p.lojaId}`} className="botao-sec">
+        + Adicionar mais produtos
+      </Link>
 
       {temAlcool && (
         <label className="escolha items-start border-2 border-terra bg-terra-claro">

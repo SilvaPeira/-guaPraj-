@@ -12,7 +12,7 @@ export default function BarraCarrinho() {
   const c = useSyncExternalStore(assinarCarrinho, lerCarrinho, () => null);
   const caminho = usePathname();
   const { n, total } = resumoCarrinho(c);
-  if (!c || n === 0 || caminho.startsWith("/pedir") || caminho.startsWith("/pedidos")) return null;
+  if (!c || n === 0 || caminho.startsWith("/pedir") || caminho.startsWith("/pedidos") || caminho.startsWith("/carrinho")) return null;
   return (
     <>
       {/* Espaço para a barra não cobrir o fim da página. */}

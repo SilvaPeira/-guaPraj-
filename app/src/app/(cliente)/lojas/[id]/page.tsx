@@ -17,7 +17,8 @@ import { formatarReais } from "@/lib/validacao";
 import { textoEntregaAvulso, textoEntregaPlano } from "@/lib/texto-entrega";
 import { Topo } from "@/components/ui";
 import { planoAtivoDoCliente } from "@/lib/assinaturas";
-import BotaoCarrinho from "@/components/BotaoCarrinho";
+import BotaoCarrinho, { type ProdutoFolha } from "@/components/BotaoCarrinho";
+import { temEmbalagem } from "@/lib/embalagem";
 import FotoProduto, { urlFoto } from "@/components/FotoProduto";
 
 export const metadata: Metadata = { title: "Distribuidora" };
@@ -66,6 +67,19 @@ export default async function Loja({ params }: PageProps<"/lojas/[id]">) {
   };
 
   const carrinho = { lojaId: loja.id, lojaNome: loja.nome, link: linkPedir() };
+  /** Dados do produto para a janela "Adicionar" (opções de venda e estoque). */
+  const folha = (x: (typeof aVenda)[number]): ProdutoFolha => ({
+    id: x.id,
+    nome: x.nome,
+    marca: x.marca,
+    categoria: x.categoria,
+    fotoUrl: urlFoto(x),
+    precoCentavos: x.precoCentavos,
+    precoLiquidoCentavos: x.precoLiquidoCentavos,
+    embalagem: temEmbalagem(x) ? { tipo: x.embalagemTipo, unidades: x.embalagemUnidades, precoCentavos: x.embalagemPrecoCentavos } : null,
+    estoque: x.estoque,
+    alcoolico: x.alcoolico,
+  });
 
   return (
     <>
@@ -94,7 +108,7 @@ export default async function Loja({ params }: PageProps<"/lojas/[id]">) {
                 <b className="block">{formatarReais(galao.precoCentavos)} avulso</b>
                 {textoEntregaAvulso(loja) && <span className={`block text-xs font-semibold ${loja.taxaEntregaCentavos ? "text-terra-esc" : "text-verde"}`}>{textoEntregaAvulso(loja)}{loja.taxaEntregaCentavos ? " por pedido" : ""}</span>}
               </span>
-              <BotaoCarrinho loja={carrinho} produto={{ id: galao.id, nome: galao.nome, precoCentavos: galao.precoCentavos, galao: true }} />
+              <BotaoCarrinho loja={carrinho} produto={{ ...folha(galao), galao: true }} />
             </div>
           )}
           <Link href={linkPedir()} className="botao">
@@ -173,7 +187,7 @@ export default async function Loja({ params }: PageProps<"/lojas/[id]">) {
                       {p.precoLiquidoCentavos !== null && <span className="block text-xs font-semibold text-rio-esc">retornável {formatarReais(p.precoLiquidoCentavos)}</span>}
                       {p.embalagemTipo && p.embalagemUnidades && p.embalagemPrecoCentavos ? <span className="block text-xs font-semibold text-verde">{descricaoEmbalagem(p.embalagemTipo, p.embalagemUnidades)} {formatarReais(p.embalagemPrecoCentavos)}</span> : null}
                     </div>
-                    <BotaoCarrinho loja={carrinho} produto={{ id: p.id, nome: p.nome, precoCentavos: p.precoCentavos }} />
+                    <BotaoCarrinho loja={carrinho} produto={folha(p)} />
                   </div>
                 </li>
               ))}

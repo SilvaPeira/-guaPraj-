@@ -42,6 +42,7 @@ type Item = {
   embalagemTipo: "fardo" | "caixa" | null;
   embalagemUnidades: number | null;
   embalagemPrecoCentavos: number | null;
+  estoque: number | null;
   fotoUrl: string | null;
   alcoolico: boolean;
 };
@@ -97,6 +98,7 @@ export default async function Catalogo({ searchParams }: PageProps<"/catalogo">)
       embalagemTipo: p.embalagemTipo,
       embalagemUnidades: p.embalagemUnidades,
       embalagemPrecoCentavos: p.embalagemPrecoCentavos,
+      estoque: p.estoque,
       fotoUrl: urlFoto(p),
       alcoolico: p.alcoolico,
     }));
@@ -259,7 +261,23 @@ function CartaoProduto({ item: i, carrinho, loja }: { item: Item; carrinho: Loja
         {i.alcoolico && <span className="selo selo-acai mt-0.5">18+</span>}
         {loja && <span className="block truncate text-xs text-tinta-suave">{loja}</span>}
       </span>
-      <BotaoCarrinho loja={carrinho} produto={{ id: i.id, nome: i.nome, precoCentavos: i.precoCentavos, galao: i.categoria === "agua_galao" }} largo />
+      <BotaoCarrinho
+        loja={carrinho}
+        produto={{
+          id: i.id,
+          nome: i.nome,
+          marca: i.marca,
+          categoria: i.categoria,
+          fotoUrl: i.fotoUrl,
+          precoCentavos: i.precoCentavos,
+          precoLiquidoCentavos: i.precoLiquidoCentavos,
+          embalagem: i.embalagemTipo && i.embalagemUnidades && i.embalagemPrecoCentavos ? { tipo: i.embalagemTipo, unidades: i.embalagemUnidades, precoCentavos: i.embalagemPrecoCentavos } : null,
+          estoque: i.estoque,
+          alcoolico: i.alcoolico,
+          galao: i.categoria === "agua_galao",
+        }}
+        largo
+      />
     </div>
   );
 }

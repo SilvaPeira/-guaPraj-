@@ -9,6 +9,8 @@ export type ItemCarrinho = {
   qtd: number;
   /** Comprando o fardo/caixa (qtd = número de embalagens). */
   emb: boolean;
+  /** Bebida retornável: o cliente entrega o casco vazio e paga só o líquido (só na unidade). */
+  ret?: boolean;
   /** Preço de cada (unidade ou embalagem), só para mostrar o total na barra. */
   precoCentavos: number;
 };
@@ -77,25 +79,38 @@ export function assinarCarrinho(aviso: () => void) {
 }
 
 export type LojaCarrinho = { lojaId: string; lojaNome: string; link: string };
-export type ProdutoCarrinho = { id: string; nome: string; precoCentavos: number; galao?: boolean };
+
+/** O que o cliente escolheu na janela do produto. */
+export type EscolhaCarrinho = {
+  id: string;
+  nome: string;
+  galao?: boolean;
+  qtd: number;
+  emb?: boolean;
+  ret?: boolean;
+  /** Preço de cada, já na opção escolhida. */
+  precoCentavos: number;
+};
 
 /**
- * Soma 1 do produto. Se o carrinho é de outra loja, não mexe e devolve "outra_loja"
- * (a tela pergunta antes de trocar).
+ * Coloca o produto no carrinho. Mesma opção (unidade/fardo, retornável): soma a quantidade;
+ * opção diferente: troca pela nova. Se o carrinho é de outra loja, não mexe e devolve
+ * "outra_loja" (a tela pergunta antes de começar um carrinho novo).
  */
-export function adicionarAoCarrinho(loja: LojaCarrinho, p: ProdutoCarrinho, trocarLoja = false): "ok" | "outra_loja" {
+export function adicionarAoCarrinho(loja: LojaCarrinho, e: EscolhaCarrinho, trocarLoja = false): "ok" | "outra_loja" {
   const atual = lerCarrinho();
   if (atual && atual.lojaId !== loja.lojaId && !trocarLoja) return "outra_loja";
   const c: Carrinho =
     atual && atual.lojaId === loja.lojaId
       ? { ...atual, link: loja.link, itens: { ...atual.itens } }
       : { ...loja, galoes: 0, precoGalaoCentavos: 0, itens: {} };
-  if (p.galao) {
-    c.galoes += 1;
-    c.precoGalaoCentavos = p.precoCentavos;
+  if (e.galao) {
+    c.galoes += e.qtd;
+    c.precoGalaoCentavos = e.precoCentavos;
   } else {
-    const it = c.itens[p.id];
-    c.itens[p.id] = it ? { ...it, qtd: it.qtd + 1 } : { nome: p.nome, qtd: 1, emb: false, precoCentavos: p.precoCentavos };
+    const it = c.itens[e.id];
+    const mesma = it && !!it.emb === !!e.emb && !!it.ret === !!e.ret;
+    c.itens[e.id] = { nome: e.nome, qtd: (mesma ? it.qtd : 0) + e.qtd, emb: !!e.emb, ret: !!e.ret, precoCentavos: e.precoCentavos };
   }
   gravar(c);
   return "ok";
