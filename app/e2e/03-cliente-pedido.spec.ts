@@ -96,7 +96,9 @@ test.describe.serial("Cliente: pedido avulso e entrega", () => {
     const adicionarRefri = page.locator("section", { hasText: LOJA.nome }).getByRole("button", { name: "Adicionar Refrigerante 2 L vidro" });
     await adicionarRefri.click();
     let janela = page.getByRole("dialog", { name: "Refrigerante 2 L vidro" });
-    await expect(janela.getByText("Tem o casco vazio para trocar?")).toBeVisible();
+    // Grade única: em cima Unidade | Fardo (preço normal), embaixo o retornável de cada um.
+    await expect(janela.getByText("Tem os cascos vazios para trocar?")).toBeVisible();
+    await expect(janela.locator("label b")).toHaveText(["Unidade · R$ 14,00", "Fardo · R$ 80,00", "Retornável · R$ 9,00", "Retornável · R$ 50,00"]);
     // 2 unidades retornáveis (entregando os cascos): R$ 9,00 cada.
     await janela.getByText("Retornável · R$ 9,00").click();
     await janela.getByRole("button", { name: "Mais" }).click();
@@ -106,8 +108,7 @@ test.describe.serial("Cliente: pedido avulso e entrega", () => {
     await expect(barra).toContainText("2 itens");
     // Fardo retornável: entrega os 6 cascos e paga o preço do fardo retornável.
     await adicionarRefri.click();
-    await janela.getByText("Fardo · R$ 80,00").click();
-    await expect(janela.getByText("Tem os 6 cascos vazios para trocar?")).toBeVisible();
+    await expect(janela.getByText("entrego 6 cascos vazios")).toBeVisible();
     await janela.getByText("Retornável · R$ 50,00").click();
     await janela.getByRole("button", { name: "Adicionar ao carrinho · R$ 50,00" }).click();
     await expect(barra).toContainText("3 itens");

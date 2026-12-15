@@ -54,6 +54,30 @@ export default function BotaoCarrinho({ loja, produto: p, largo = false }: { loj
   const livre = p.estoque === null ? null : Math.max(0, p.estoque - noCarrinho);
   const max = livre === null ? (usaEmb ? 20 : 50) : Math.floor(livre / unidades);
 
+  // Todas as opções de compra numa grade só: colunas = unidade | fardo; linhas = normal | retornável.
+  const e = p.embalagem;
+  const nomeEmb = e ? rotuloEmbalagem(e.tipo) : "";
+  const opcoes = [
+    { emb: false, ret: false, titulo: e ? "Unidade" : "Normal", preco: p.precoCentavos, detalhe: e ? "1 unidade" : "com o casco" },
+    ...(e ? [{ emb: true, ret: false, titulo: nomeEmb, preco: e.precoCentavos, detalhe: `${e.unidades} un. · ${brl(Math.round(e.precoCentavos / e.unidades))} cada` }] : []),
+    ...(p.precoLiquidoCentavos !== null ? [{ emb: false, ret: true, titulo: "Retornável", preco: p.precoLiquidoCentavos, detalhe: "entrego o casco vazio" }] : []),
+    ...(e && e.precoLiquidoCentavos !== null ? [{ emb: true, ret: true, titulo: "Retornável", preco: e.precoLiquidoCentavos, detalhe: `entrego ${e.unidades} cascos vazios` }] : []),
+  ];
+  // Com fardo: linhas normal | retornável, colunas unidade | fardo.
+  // Sem fardo: Normal e Retornável lado a lado, numa linha só.
+  type Opcao = (typeof opcoes)[number];
+  const grade: { ret: boolean | null; celulas: (Opcao | undefined)[] }[] = e
+    ? [false, true]
+        .map((r) => ({ ret: r as boolean | null, celulas: [false, true].map((m) => opcoes.find((o) => o.ret === r && o.emb === m)) }))
+        .filter((l) => l.celulas.some(Boolean))
+    : [{ ret: null, celulas: opcoes }];
+  function escolher(novoEmb: boolean, novoRet: boolean) {
+    setEmb(novoEmb);
+    setRet(novoRet);
+    const un = novoEmb && e ? e.unidades : 1;
+    setQtd((q) => Math.max(1, Math.min(q, livre === null ? (novoEmb ? 20 : 50) : Math.floor(livre / un))));
+  }
+
   function abrir() {
     setEmb(false);
     setRet(false);
@@ -113,52 +137,38 @@ export default function BotaoCarrinho({ loja, produto: p, largo = false }: { loj
             </button>
           </div>
 
-          {p.embalagem && (
+          {opcoes.length > 1 && (
             <fieldset className="pilha gap-2">
               <legend className="mb-2 text-sm font-semibold">Como quer comprar?</legend>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="escolha flex-col items-start p-2.5 text-sm">
-                  <input type="radio" name={`emb-${p.id}`} checked={!emb} onChange={() => setEmb(false)} className="sr-only" />
-                  <b>Unidade · {brl(p.precoCentavos)}</b>
-                  <span className="text-xs text-tinta-suave">1 unidade</span>
-                </label>
-                <label className="escolha flex-col items-start p-2.5 text-sm">
-                  <input
-                    type="radio"
-                    name={`emb-${p.id}`}
-                    checked={emb}
-                    onChange={() => {
-                      setEmb(true);
-                      setQtd((q) => Math.max(1, Math.min(q, livre === null ? 20 : Math.floor(livre / p.embalagem!.unidades))));
-                    }}
-                    className="sr-only"
-                  />
-                  <b>
-                    {rotuloEmbalagem(p.embalagem.tipo)} · {brl(p.embalagem.precoCentavos)}
-                  </b>
-                  <span className="text-xs text-tinta-suave">
-                    {p.embalagem.unidades} un. · {brl(Math.round(p.embalagem.precoCentavos / p.embalagem.unidades))} cada
-                  </span>
-                </label>
-              </div>
-            </fieldset>
-          )}
-
-          {retornavel !== null && (
-            <fieldset>
-              <legend className="mb-2 text-sm font-semibold">Tem {usaEmb ? `os ${unidades} cascos vazios` : "o casco vazio"} para trocar?</legend>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="escolha flex-col items-start p-2.5 text-sm">
-                  <input type="radio" name={`ret-${p.id}`} checked={!ret} onChange={() => setRet(false)} className="sr-only" />
-                  <b>Normal · {brl(normal)}</b>
-                  <span className="text-xs text-tinta-suave">{usaEmb ? "com os cascos" : "com o casco"}</span>
-                </label>
-                <label className="escolha flex-col items-start p-2.5 text-sm">
-                  <input type="radio" name={`ret-${p.id}`} checked={ret} onChange={() => setRet(true)} className="sr-only" />
-                  <b>Retornável · {brl(retornavel)}</b>
-                  <span className="text-xs text-tinta-suave">{usaEmb ? `entrego ${unidades} cascos vazios` : "entrego o casco vazio"}</span>
-                </label>
-              </div>
+              {/* Em cima o preço normal; embaixo, na mesma coluna, o retornável (entregando os cascos vazios). */}
+              {grade.map((linha) => {
+                return (
+                  <div key={String(linha.ret)} className="pilha gap-1.5">
+                    {linha.ret && <span className="mt-1 text-sm font-semibold">Tem os cascos vazios para trocar?</span>}
+                    <div className="grid grid-cols-2 gap-2">
+                      {linha.celulas.map((o, k) => {
+                        if (!o) return <span key={k} aria-hidden="true" />;
+                        const marcado = usaEmb === o.emb && usaRet === o.ret;
+                        return (
+                          <label key={k} className="escolha flex-col items-start p-2.5 text-sm">
+                            <input
+                              type="radio"
+                              name={`opcao-${p.id}`}
+                              checked={marcado}
+                              onChange={() => escolher(o.emb, o.ret)}
+                              className="sr-only"
+                            />
+                            <b>
+                              {o.titulo} · {brl(o.preco)}
+                            </b>
+                            <span className="text-xs text-tinta-suave">{o.detalhe}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
             </fieldset>
           )}
 
