@@ -190,6 +190,14 @@ test.describe.serial("Cliente: pedido avulso e entrega", () => {
     guardar("pedidoId", page.url().match(/pedidos\/([0-9a-f-]{36})/)![1]);
     await expect(page.getByText("R$ 33,00").first()).toBeVisible();
     await expect(page.getByText(/casco/i).first()).toBeVisible();
+
+    // Barra de status do pedido em andamento, nas outras telas (como nos apps de entrega).
+    await page.goto("/catalogo");
+    const status = page.getByRole("link", { name: /Pedido #\d+: Pedido recebido, aguardando a loja confirmar/ });
+    await expect(status).toBeVisible();
+    await expect(status.getByRole("img", { name: "Etapa 1 de 4: Recebido" })).toBeVisible();
+    await status.click();
+    await expect(page).toHaveURL(new RegExp("/pedidos/" + ler("pedidoId") + "$"));
   });
 
   test("horários de hoje: nada que já passou; 'o quanto antes' soma a taxa no total", async ({ page }) => {

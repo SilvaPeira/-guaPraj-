@@ -2,7 +2,10 @@ import "server-only";
 import { and, eq, inArray } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { descreverHorario } from "./agenda";
-import { notificar } from "./notificar";
+import { notificar, type Aviso } from "./notificar";
+import { bolinhas, etapaDo, previsao } from "./acompanhamento";
+import { ROTULO_STATUS } from "./status";
+import { linkWhatsApp } from "./telefone";
 import { textoMeio } from "./pedidos";
 import { dataBonita } from "./tempo";
 import type { StatusPedido } from "./status";
@@ -52,13 +55,34 @@ export function textoAviso(evento: Evento, d: NonNullable<Awaited<ReturnType<typ
   }
 }
 
+/**
+ * Notificação do celular como nos apps de entrega: uma só por pedido (cada etapa substitui a anterior),
+ * com a etapa no título, 🟢🟢🟢⚪ e quando chega, a imagem da barra de progresso e botões.
+ */
+function notificacaoDoPedido(d: NonNullable<Awaited<ReturnType<typeof dadosDoPedido>>>): Aviso["push"] {
+  const { p, loja } = d;
+  const etapa = etapaDo(p.status, p.modo);
+  // Cancelado / não entregue: o texto normal basta (só substitui a notificação do pedido).
+  if (!etapa) return { tag: `pedido-${p.id}` };
+  const base = (process.env.APP_URL ?? "").replace(/\/$/, "");
+  const acoes: NonNullable<Aviso["push"]>["acoes"] = [{ acao: "ver", titulo: "Ver pedido", link: `/pedidos/${p.id}` }];
+  if (loja.telefone) acoes.push({ acao: "loja", titulo: "Falar com a loja", link: linkWhatsApp(loja.telefone) });
+  return {
+    titulo: `Pedido #${p.numero} · ${ROTULO_STATUS[p.status]}`,
+    texto: `${etapa ? `${bolinhas(etapa)}  ` : ""}${loja.nome} · ${previsao(p)}`,
+    tag: `pedido-${p.id}`,
+    imagem: etapa && base ? `${base}/api/acompanhamento/imagem?modo=${p.modo}&etapa=${etapa}` : undefined,
+    acoes,
+  };
+}
+
 /** Avisa o cliente sobre uma mudança no pedido. Nunca derruba a operação se o envio falhar. */
 export async function avisarCliente(pedidoId: string, evento: Evento): Promise<void> {
   try {
     const d = await dadosDoPedido(pedidoId);
     if (!d) return;
     const texto = textoAviso(evento, d);
-    if (texto) await notificar(d.cliente.id, { titulo: d.loja.nome, texto, link: `/pedidos/${d.p.id}` }, d.cliente.telefone);
+    if (texto) await notificar(d.cliente.id, { titulo: d.loja.nome, texto, link: `/pedidos/${d.p.id}`, push: notificacaoDoPedido(d) }, d.cliente.telefone);
   } catch (e) {
     console.error("[avisos] falha ao avisar cliente", pedidoId, e);
   }

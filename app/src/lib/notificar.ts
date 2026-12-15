@@ -15,7 +15,22 @@ import { urlLegivel } from "./dominio";
  * Gerar: npx web-push generate-vapid-keys
  */
 
-export type Aviso = { titulo: string; texto: string; link?: string | null };
+export type Aviso = {
+  titulo: string;
+  texto: string;
+  link?: string | null;
+  /**
+   * Só na notificação do celular (o histórico e o WhatsApp usam titulo/texto):
+   * título e texto próprios, etiqueta (a nova substitui a anterior), imagem e botões.
+   */
+  push?: {
+    titulo?: string;
+    texto?: string;
+    tag?: string;
+    imagem?: string;
+    acoes?: { acao: string; titulo: string; link: string }[];
+  };
+};
 
 export function chavePublicaPush(): string | null {
   return process.env.VAPID_PUBLIC_KEY || null;
@@ -39,7 +54,14 @@ async function enviarPush(usuarioId: string, a: Aviso): Promise<number> {
   if (!pushLigado()) return 0;
   const db = await getDb();
   const inscricoes = await db.select().from(schema.inscricoesPush).where(eq(schema.inscricoesPush.usuarioId, usuarioId));
-  const corpo = JSON.stringify({ titulo: a.titulo, texto: a.texto, link: a.link ?? "/" });
+  const corpo = JSON.stringify({
+    titulo: a.push?.titulo ?? a.titulo,
+    texto: a.push?.texto ?? a.texto,
+    link: a.link ?? "/",
+    tag: a.push?.tag,
+    imagem: a.push?.imagem,
+    acoes: a.push?.acoes,
+  });
   let ok = 0;
   await Promise.allSettled(
     inscricoes.map(async (i) => {

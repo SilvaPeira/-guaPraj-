@@ -5,7 +5,9 @@ import { schema } from "@/db";
 import { exigirCliente } from "@/lib/cliente";
 import { descreverHorario } from "@/lib/agenda";
 import { agoraLocal, dataBonita } from "@/lib/tempo";
-import { COR_STATUS, ORIGEM, ROTULO_STATUS } from "@/lib/status";
+import { COR_STATUS, ORIGEM, ROTULO_STATUS, STATUS_FINAIS } from "@/lib/status";
+import { previsao } from "@/lib/acompanhamento";
+import AtualizarPedido from "@/components/AtualizarPedido";
 import { formatarReais } from "@/lib/validacao";
 import { textoMeio } from "@/lib/pedidos";
 import PagarComPix from "@/components/PagarComPix";
@@ -68,6 +70,8 @@ export default async function Pedido({ params, searchParams }: PageProps<"/pedid
       : [];
   const fotoEntregador = entregador ? urlFotoEntregador(entregador) : null;
   const passos = p.modo === "entrega" ? PASSOS_ENTREGA : PASSOS_RETIRADA;
+  /** Pedido ainda andando: a tela se atualiza sozinha e mostra quando chega. */
+  const emAndamento = !STATUS_FINAIS.includes(p.status);
   const atual = (passos as readonly string[]).indexOf(p.status);
   const horaEvento = (s: string) => {
     const e = eventos.filter((x) => x.status === s).at(-1);
@@ -105,6 +109,7 @@ export default async function Pedido({ params, searchParams }: PageProps<"/pedid
             />
           )}
 
+        {emAndamento && <AtualizarPedido />}
         <section className="cartao-elevado pilha">
           <div className="flex items-start justify-between gap-2">
             <div>
@@ -112,6 +117,7 @@ export default async function Pedido({ params, searchParams }: PageProps<"/pedid
               <p className="text-sm text-tinta-suave">
                 {p.modo === "entrega" ? "Entrega" : "Retirada"} {descreverHorario(p.tipoHorario, p.horaInicio, p.horaFim)}
               </p>
+              {emAndamento && <p className="mt-0.5 font-semibold text-verde first-letter:uppercase">{previsao(p, hoje)}</p>}
             </div>
             <span className={`selo ${COR_STATUS[p.status]}`}>{ROTULO_STATUS[p.status]}</span>
           </div>

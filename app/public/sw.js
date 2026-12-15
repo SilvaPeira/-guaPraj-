@@ -33,8 +33,12 @@ self.addEventListener("push", (e) => {
       body: d.texto || "",
       icon: "/favicon.ico",
       badge: "/favicon.ico",
-      data: { link: d.link || "/" },
-      tag: d.link || undefined,
+      // Pedido: imagem da barra de progresso (Android) e botões "Ver pedido" / "Falar com a loja".
+      image: d.imagem || undefined,
+      actions: Array.isArray(d.acoes) ? d.acoes.slice(0, 2).map((a) => ({ action: a.acao, title: a.titulo })) : [],
+      data: { link: d.link || "/", acoes: Array.isArray(d.acoes) ? d.acoes : [] },
+      // Mesma etiqueta = a nova notificação do pedido substitui a anterior (uma só por pedido).
+      tag: d.tag || d.link || undefined,
       renotify: true,
     }),
   );
@@ -43,7 +47,14 @@ self.addEventListener("push", (e) => {
 // Tocar na notificação abre (ou traz para frente) o app na tela certa.
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const alvo = new URL((e.notification.data && e.notification.data.link) || "/", self.location.origin).href;
+  const dados = e.notification.data || {};
+  const botao = e.action && Array.isArray(dados.acoes) ? dados.acoes.find((a) => a.acao === e.action) : null;
+  const alvo = new URL((botao && botao.link) || dados.link || "/", self.location.origin).href;
+  // Botão com link de fora (WhatsApp da loja): abre direto.
+  if (new URL(alvo).origin !== self.location.origin) {
+    e.waitUntil(self.clients.openWindow(alvo));
+    return;
+  }
   e.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((janelas) => {
       for (const j of janelas) {
