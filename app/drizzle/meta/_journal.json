@@ -218,6 +218,13 @@
       "when": 1797341802882,
       "tag": "0030_venda_fardo_caixa",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797346336381,
+      "tag": "0031_prazo_imediato_20",
+      "breakpoints": true
     }
   ]
 }
