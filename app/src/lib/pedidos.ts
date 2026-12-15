@@ -7,7 +7,7 @@ import { estornarCancelados } from "./mercadopago";
 import { ehExtra, situacaoDaLoja } from "./planos-app";
 export { textoAceite } from "./agenda";
 import { podeVender } from "./catalogo";
-import { descricaoEmbalagem, temEmbalagem } from "./embalagem";
+import { cascosDoItem, dadosEmbalagem, descricaoEmbalagem, diferencaPorCasco, nomeSemRetornavel } from "./embalagem";
 import { distanciaKm } from "./geo";
 import { agoraLocal, deMinutos, somarDias } from "./tempo";
 
@@ -116,7 +116,7 @@ export async function criarPedido(n: NovoPedido): Promise<{ id: string; numero: 
     const produtos = await tx.select().from(schema.produtos).where(eq(schema.produtos.lojaId, loja.id));
     const galao = produtos.find((p) => p.categoria === "agua_galao" && !p.excluidoEm);
     const casco = produtos.find((p) => p.categoria === "casco");
-    const linhas: { produto: (typeof produtos)[number]; qtd: number; preco: number; nome?: string; trocaCasco?: boolean; /** Unidades de estoque por item (fardo/caixa > 1). */ unidades?: number }[] = [];
+    const linhas: { produto: (typeof produtos)[number]; qtd: number; preco: number; nome?: string; trocaCasco?: boolean; /** Preço normal, cobrado por casco que faltar. */ precoCheio?: number; /** Unidades de estoque por item (fardo/caixa > 1). */ unidades?: number }[] = [];
 
     let precoGalao = galao?.precoCentavos ?? 0;
     let doSaldo = 0;
@@ -143,14 +143,20 @@ export async function criarPedido(n: NovoPedido): Promise<{ id: string; numero: 
       if (p.alcoolico && !loja.vendeAlcool) throw new ErroPedido("Esta loja não vende bebida alcoólica.");
       const base = p.marca ? `${p.nome} · ${p.marca}` : p.nome;
       if (it.embalagem) {
-        // Fardo/caixa: preço da embalagem inteira; o retornável vale só na unidade.
-        if (!temEmbalagem(p)) throw new ErroPedido(`${p.nome} não é mais vendido em fardo ou caixa.`);
+        // Fardo/caixa: preço da embalagem inteira. Retornável (se a loja configurou): o cliente
+        // entrega um casco vazio por unidade e paga o preço do fardo retornável.
+        const e = dadosEmbalagem(p);
+        if (!e) throw new ErroPedido(`${p.nome} não é mais vendido em fardo ou caixa.`);
+        const retEmb = !!it.trocaCasco && e.precoLiquidoCentavos !== null;
+        const desc = descricaoEmbalagem(e.tipo, e.unidades);
         linhas.push({
           produto: p,
           qtd: it.qtd,
-          preco: p.embalagemPrecoCentavos,
-          nome: `${base} (${descricaoEmbalagem(p.embalagemTipo, p.embalagemUnidades)})`,
-          unidades: p.embalagemUnidades,
+          preco: retEmb ? e.precoLiquidoCentavos! : e.precoCentavos,
+          nome: `${base} (${desc}${retEmb ? ", retornável" : ""})`,
+          unidades: e.unidades,
+          trocaCasco: retEmb,
+          precoCheio: retEmb ? e.precoCentavos : undefined,
         });
         continue;
       }
@@ -229,7 +235,7 @@ export async function criarPedido(n: NovoPedido): Promise<{ id: string; numero: 
         alcoolico: l.produto.alcoolico,
         retornavel: l.produto.retornavel,
         trocaCasco: !!l.trocaCasco,
-        precoCheioCentavos: l.trocaCasco ? l.produto.precoCentavos : null,
+        precoCheioCentavos: l.trocaCasco ? (l.precoCheio ?? l.produto.precoCentavos) : null,
         unidadesPorItem: l.unidades ?? 1,
       })),
     );
@@ -570,11 +576,12 @@ export async function cobrarCascosDeBebida(tx: Tx, pedidoId: string, recebidos?:
   for (const it of itens) {
     const veio = recebidos[it.id];
     if (veio === undefined || it.precoCheioCentavos === null) continue;
-    const faltaram = Math.max(0, it.qtd - Math.max(0, Math.floor(veio)));
+    // No fardo/caixa retornável, um casco por unidade; cada um que faltar paga a diferença por casco.
+    const faltaram = Math.max(0, cascosDoItem(it) - Math.max(0, Math.floor(veio)));
     await tx.update(schema.itensPedido).set({ cascosFaltaram: faltaram }).where(eq(schema.itensPedido.id, it.id));
     if (faltaram > 0) {
-      valor += faltaram * (it.precoCheioCentavos - it.precoUnitCentavos);
-      partes.push(`${faltaram} casco(s) de ${it.nome.replace(/ \(retornável\)$/, "")} não entregue(s)`);
+      valor += faltaram * diferencaPorCasco(it);
+      partes.push(`${faltaram} casco(s) de ${nomeSemRetornavel(it.nome)} não entregue(s)`);
     }
   }
   return { valor, nota: partes.length ? partes.join("; ") : null };

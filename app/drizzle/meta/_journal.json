@@ -225,6 +225,13 @@
       "when": 1797346336381,
       "tag": "0031_prazo_imediato_20",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797353082101,
+      "tag": "0032_fardo_retornavel",
+      "breakpoints": true
     }
   ]
 }

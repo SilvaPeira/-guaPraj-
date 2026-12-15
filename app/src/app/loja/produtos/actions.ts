@@ -32,17 +32,24 @@ function lerFoto(form: FormData): { ok: true; valor: string | null | undefined }
   return { ok: true, valor: v };
 }
 
-type Embalagem = { embalagemTipo: TipoEmbalagem; embalagemUnidades: number; embalagemPrecoCentavos: number };
+type Embalagem = { embalagemTipo: TipoEmbalagem; embalagemUnidades: number; embalagemPrecoCentavos: number; embalagemPrecoLiquidoCentavos: number | null };
 
 /** "Também vendo em fardo ou caixa": null = só unidade (galão e casco nunca). */
-function lerEmbalagem(form: FormData, categoria: string): { ok: true; valor: Embalagem | null } | { ok: false; erro: string } {
+function lerEmbalagem(form: FormData, categoria: string, retornavel: boolean): { ok: true; valor: Embalagem | null } | { ok: false; erro: string } {
   if (form.get("vendeEmbalagem") !== "on" || categoria === "agua_galao" || categoria === "casco") return { ok: true, valor: null };
   const tipo: TipoEmbalagem = form.get("embalagemTipo") === "caixa" ? "caixa" : "fardo";
   const unidades = Number(form.get("embalagemUnidades"));
   if (!Number.isInteger(unidades) || unidades < 2 || unidades > 200) return { ok: false, erro: `Informe quantas unidades vêm no ${tipo} (de 2 a 200).` };
   const preco = reaisParaCentavos(form.get("embalagemPreco"));
   if (!preco) return { ok: false, erro: `Informe o preço do ${tipo}.` };
-  return { ok: true, valor: { embalagemTipo: tipo, embalagemUnidades: unidades, embalagemPrecoCentavos: preco } };
+  // Fardo/caixa retornável (opcional): só em produto retornável, mais barato que o normal.
+  let liquido: number | null = null;
+  if (retornavel && String(form.get("embalagemPrecoLiquido") ?? "").trim()) {
+    liquido = reaisParaCentavos(form.get("embalagemPrecoLiquido"));
+    if (!liquido) return { ok: false, erro: `Preço do ${tipo} retornável inválido.` };
+    if (liquido >= preco) return { ok: false, erro: `O preço do ${tipo} retornável deve ser menor que o do ${tipo} normal.` };
+  }
+  return { ok: true, valor: { embalagemTipo: tipo, embalagemUnidades: unidades, embalagemPrecoCentavos: preco, embalagemPrecoLiquidoCentavos: liquido } };
 }
 
 /**
@@ -83,7 +90,7 @@ export async function criarProduto(_: EstadoForm, form: FormData): Promise<Estad
   const tipo = cat.tipo;
   const preco = reaisParaCentavos(form.get("preco"));
   if (!preco) return { erro: "Informe o preço." };
-  const emb = lerEmbalagem(form, tipo);
+  const emb = lerEmbalagem(form, tipo, form.get("retornavelBebida") === "on" && podeSerRetornavel(tipo));
   if (!emb.ok) return { erro: emb.erro };
   const estoque = lerEstoque(form, emb.valor);
   if (!estoque.ok) return { erro: "Quantidade em estoque inválida (use um número inteiro, ou deixe vazio)." };
@@ -108,6 +115,7 @@ export async function criarProduto(_: EstadoForm, form: FormData): Promise<Estad
     embalagemTipo: emb.valor?.embalagemTipo ?? null,
     embalagemUnidades: emb.valor?.embalagemUnidades ?? null,
     embalagemPrecoCentavos: emb.valor?.embalagemPrecoCentavos ?? null,
+    embalagemPrecoLiquidoCentavos: emb.valor?.embalagemPrecoLiquidoCentavos ?? null,
     foto: foto.valor ?? null,
     estoque: estoque.valor,
     ordem: tipo === "casco" ? 99 : 10,
@@ -157,7 +165,7 @@ export async function atualizarProduto(form: FormData): Promise<EstadoForm> {
     const foto = lerFoto(form);
     if (!foto.ok) return { erro: foto.erro };
     const preco = reaisParaCentavos(form.get("preco"));
-    const emb = lerEmbalagem(form, tipoFinal);
+    const emb = lerEmbalagem(form, tipoFinal, form.get("retornavelBebida") === "on" && podeSerRetornavel(tipoFinal));
     if (!emb.ok) return { erro: emb.erro };
     const estoque = lerEstoque(form, emb.valor);
     if (!estoque.ok) return { erro: "Quantidade em estoque inválida (use um número inteiro, ou deixe vazio)." };
@@ -174,6 +182,7 @@ export async function atualizarProduto(form: FormData): Promise<EstadoForm> {
         embalagemTipo: emb.valor?.embalagemTipo ?? null,
         embalagemUnidades: emb.valor?.embalagemUnidades ?? null,
         embalagemPrecoCentavos: emb.valor?.embalagemPrecoCentavos ?? null,
+        embalagemPrecoLiquidoCentavos: emb.valor?.embalagemPrecoLiquidoCentavos ?? null,
         ...(foto.valor !== undefined ? { foto: foto.valor } : {}),
         ...(preco ? { precoCentavos: preco } : {}),
         estoque: estoque.valor,

@@ -273,6 +273,8 @@ export const produtos = pgTable("produtos", {
   embalagemUnidades: integer("embalagem_unidades"),
   /** Preço da embalagem inteira. */
   embalagemPrecoCentavos: integer("embalagem_preco_centavos"),
+  /** Fardo/caixa retornável: preço da embalagem entregando os cascos vazios (só em produto retornável). */
+  embalagemPrecoLiquidoCentavos: integer("embalagem_preco_liquido_centavos"),
   disponivel: boolean("disponivel").notNull().default(true),
   ordem: integer("ordem").notNull().default(0),
   /** Foto do produto (data URL JPEG, já reduzida no celular). Servida em /f/produto/<id>. */

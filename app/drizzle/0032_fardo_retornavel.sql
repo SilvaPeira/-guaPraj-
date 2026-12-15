@@ -1,0 +1,1 @@
+ALTER TABLE "produtos" ADD COLUMN "embalagem_preco_liquido_centavos" integer;

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import FotoProduto from "@/components/FotoProduto";
 import { adicionarAoCarrinho, lerCarrinho, type LojaCarrinho } from "@/lib/carrinho";
-import { rotuloEmbalagem, type TipoEmbalagem } from "@/lib/embalagem";
+import { rotuloEmbalagem, type DadosEmbalagem } from "@/lib/embalagem";
 
 /** Produto como a janela "Adicionar" precisa: preços e opções de venda. */
 export type ProdutoFolha = {
@@ -15,7 +15,7 @@ export type ProdutoFolha = {
   precoCentavos: number;
   /** Retornável: preço só do líquido, entregando o casco vazio. */
   precoLiquidoCentavos: number | null;
-  embalagem: { tipo: TipoEmbalagem; unidades: number; precoCentavos: number } | null;
+  embalagem: DadosEmbalagem | null;
   /** Estoque em unidades (null = a loja não controla). */
   estoque: number | null;
   alcoolico: boolean;
@@ -41,22 +41,39 @@ export default function BotaoCarrinho({ loja, produto: p, largo = false }: { loj
     if (aberto && ref.current && !ref.current.open) ref.current.showModal();
   }, [aberto]);
 
+  // Unidades deste produto que já estão no carrinho (o estoque é um só para unidade e fardo).
+  const [noCarrinho, setNoCarrinho] = useState(0);
+
   const usaEmb = emb && !!p.embalagem;
-  const preco = usaEmb ? p.embalagem!.precoCentavos : ret && p.precoLiquidoCentavos !== null ? p.precoLiquidoCentavos : p.precoCentavos;
-  const max = p.estoque === null ? (usaEmb ? 20 : 50) : usaEmb ? Math.floor(p.estoque / p.embalagem!.unidades) : p.estoque;
+  /** Preços na opção atual (unidade ou fardo): normal e retornável (null = sem retornável). */
+  const normal = usaEmb ? p.embalagem!.precoCentavos : p.precoCentavos;
+  const retornavel = usaEmb ? p.embalagem!.precoLiquidoCentavos : p.precoLiquidoCentavos;
+  const usaRet = ret && retornavel !== null;
+  const preco = usaRet ? retornavel! : normal;
+  const unidades = usaEmb ? p.embalagem!.unidades : 1;
+  const livre = p.estoque === null ? null : Math.max(0, p.estoque - noCarrinho);
+  const max = livre === null ? (usaEmb ? 20 : 50) : Math.floor(livre / unidades);
 
   function abrir() {
     setEmb(false);
     setRet(false);
     setQtd(1);
     setOutraLoja(null);
+    const c = lerCarrinho();
+    setNoCarrinho(
+      c?.lojaId === loja.lojaId
+        ? Object.values(c.itens)
+            .filter((i) => i.id === p.id)
+            .reduce((t, i) => t + i.qtd * (i.emb && p.embalagem ? p.embalagem.unidades : 1), 0)
+        : 0,
+    );
     setAberto(true);
   }
   function fechar() {
     ref.current?.close();
   }
   function adicionar(trocar = false) {
-    const r = adicionarAoCarrinho(loja, { id: p.id, nome: p.nome, galao: p.galao, qtd, emb: usaEmb, ret: !usaEmb && ret, precoCentavos: preco }, trocar);
+    const r = adicionarAoCarrinho(loja, { id: p.id, nome: p.nome, galao: p.galao, qtd, emb: usaEmb, ret: usaRet, precoCentavos: preco }, trocar);
     if (r === "outra_loja") return setOutraLoja(lerCarrinho()?.lojaNome ?? "outra loja");
     fechar();
     setAdicionado(true);
@@ -112,7 +129,7 @@ export default function BotaoCarrinho({ loja, produto: p, largo = false }: { loj
                     checked={emb}
                     onChange={() => {
                       setEmb(true);
-                      setQtd((q) => Math.max(1, Math.min(q, p.estoque === null ? 20 : Math.floor(p.estoque / p.embalagem!.unidades))));
+                      setQtd((q) => Math.max(1, Math.min(q, livre === null ? 20 : Math.floor(livre / p.embalagem!.unidades))));
                     }}
                     className="sr-only"
                   />
@@ -127,19 +144,19 @@ export default function BotaoCarrinho({ loja, produto: p, largo = false }: { loj
             </fieldset>
           )}
 
-          {p.precoLiquidoCentavos !== null && !usaEmb && (
+          {retornavel !== null && (
             <fieldset>
-              <legend className="mb-2 text-sm font-semibold">Tem o casco vazio para trocar?</legend>
+              <legend className="mb-2 text-sm font-semibold">Tem {usaEmb ? `os ${unidades} cascos vazios` : "o casco vazio"} para trocar?</legend>
               <div className="grid grid-cols-2 gap-2">
                 <label className="escolha flex-col items-start p-2.5 text-sm">
                   <input type="radio" name={`ret-${p.id}`} checked={!ret} onChange={() => setRet(false)} className="sr-only" />
-                  <b>Normal · {brl(p.precoCentavos)}</b>
-                  <span className="text-xs text-tinta-suave">com o casco</span>
+                  <b>Normal · {brl(normal)}</b>
+                  <span className="text-xs text-tinta-suave">{usaEmb ? "com os cascos" : "com o casco"}</span>
                 </label>
                 <label className="escolha flex-col items-start p-2.5 text-sm">
                   <input type="radio" name={`ret-${p.id}`} checked={ret} onChange={() => setRet(true)} className="sr-only" />
-                  <b>Retornável · {brl(p.precoLiquidoCentavos)}</b>
-                  <span className="text-xs text-tinta-suave">entrego o casco vazio</span>
+                  <b>Retornável · {brl(retornavel)}</b>
+                  <span className="text-xs text-tinta-suave">{usaEmb ? `entrego ${unidades} cascos vazios` : "entrego o casco vazio"}</span>
                 </label>
               </div>
             </fieldset>
@@ -159,7 +176,7 @@ export default function BotaoCarrinho({ loja, produto: p, largo = false }: { loj
               </button>
             </div>
           </div>
-          {max <= 0 && <p className="aviso-info text-sm">Sem estoque nesta opção agora.</p>}
+          {max <= 0 && <p className="aviso-info text-sm">{noCarrinho > 0 ? "O que tem em estoque já está no seu carrinho." : "Sem estoque nesta opção agora."}</p>}
 
           {outraLoja ? (
             <div className="pilha rounded-xl bg-terra-claro p-3 text-sm" role="alert">

@@ -5,14 +5,25 @@ import { TIPOS_EMBALAGEM, type TipoEmbalagem } from "@/lib/embalagem";
 
 const reais = (c: number) => (c / 100).toFixed(2).replace(".", ",");
 
-type Emb = { tipo: TipoEmbalagem; unidades: number; precoCentavos: number };
+type Emb = { tipo: TipoEmbalagem; unidades: number; precoCentavos: number; precoLiquidoCentavos?: number | null };
 
 /**
  * Estoque + "Também vendo em fardo/caixa".
  * O estoque é guardado em unidades; com fardo/caixa, a loja pode digitar em fardos/caixas
  * (o servidor multiplica pelas unidades de cada um).
  */
-export default function CamposVenda({ estoque = null, emb = null, comEmbalagem = true }: { estoque?: number | null; emb?: Emb | null; comEmbalagem?: boolean }) {
+export default function CamposVenda({
+  estoque = null,
+  emb = null,
+  comEmbalagem = true,
+  podeRetornavel = false,
+}: {
+  estoque?: number | null;
+  emb?: Emb | null;
+  comEmbalagem?: boolean;
+  /** Produto que pode ser retornável: o fardo/caixa também pode ter o preço entregando os cascos. */
+  podeRetornavel?: boolean;
+}) {
   const idQtd = useId();
   const [ligado, setLigado] = useState(!!emb);
   const [tipo, setTipo] = useState<TipoEmbalagem>(emb?.tipo ?? "fardo");
@@ -91,6 +102,21 @@ export default function CamposVenda({ estoque = null, emb = null, comEmbalagem =
                   <input className="entrada min-h-11" name="embalagemPreco" inputMode="decimal" required defaultValue={emb ? reais(emb.precoCentavos) : ""} placeholder="Ex.: 45,00" />
                 </label>
               </div>
+              {podeRetornavel && (
+                <label className="campo">
+                  Preço do {nome} retornável (R$)
+                  <input
+                    className="entrada min-h-11"
+                    name="embalagemPrecoLiquido"
+                    inputMode="decimal"
+                    defaultValue={emb?.precoLiquidoCentavos ? reais(emb.precoLiquidoCentavos) : ""}
+                    placeholder="Opcional. Ex.: 36,00"
+                  />
+                  <span className="text-xs font-normal text-tinta-suave">
+                    O cliente entrega {embOk ? `os ${nUn}` : "os"} cascos vazios e paga este preço. Vale só com o produto marcado como Retornável. Vazio = {nome} só no preço normal.
+                  </span>
+                </label>
+              )}
             </>
           )}
         </div>

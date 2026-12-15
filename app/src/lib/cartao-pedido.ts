@@ -4,6 +4,7 @@ import type { PedidoAgenda } from "./operacao";
 import { agoraLocal, paraMinutos } from "./tempo";
 import { STATUS_FINAIS } from "./status";
 import { textoMeio } from "./pedidos";
+import { cascosDoItem, diferencaPorCasco } from "./embalagem";
 
 /** Converte o pedido do banco no formato que a tela da agenda usa. */
 export function paraCartao(p: PedidoAgenda): CartaoPedido {
@@ -46,7 +47,9 @@ export function paraCartao(p: PedidoAgenda): CartaoPedido {
       nome: i.nome,
       qtd: i.qtd,
       trocaCasco: i.trocaCasco,
-      diferencaCentavos: i.trocaCasco && i.precoCheioCentavos !== null ? i.precoCheioCentavos - i.precoUnitCentavos : 0,
+      /** Cascos que o cliente entrega (fardo retornável: um por unidade) e quanto cobrar por casco que faltar. */
+      cascos: i.trocaCasco ? cascosDoItem(i) : 0,
+      diferencaCentavos: i.trocaCasco ? diferencaPorCasco(i) : 0,
       cascosFaltaram: i.cascosFaltaram,
     })),
     atrasado: passou && !STATUS_FINAIS.includes(p.status),

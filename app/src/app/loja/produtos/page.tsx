@@ -94,6 +94,11 @@ function ItemProduto({ p, mapa, vendeAlcool }: { p: Produto; mapa: MapaCategoria
                 {descricaoEmbalagem(p.embalagemTipo, p.embalagemUnidades)} · {(p.embalagemPrecoCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
               </span>
             )}
+            {temEmbalagem(p) && p.precoLiquidoCentavos !== null && p.embalagemPrecoLiquidoCentavos !== null && (
+              <span className="selo selo-rio">
+                {rotuloEmbalagem(p.embalagemTipo).toLowerCase()} retornável · {(p.embalagemPrecoLiquidoCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+              </span>
+            )}
             {!p.disponivel && <span className="selo selo-cinza">em falta</span>}
             {p.disponivel && p.estoque === 0 && <span className="selo selo-terra">esgotado</span>}
             {p.disponivel && p.estoque !== null && p.estoque > 0 && p.estoque <= ESTOQUE_BAIXO && <span className="selo selo-terra">estoque baixo</span>}
@@ -151,7 +156,7 @@ function ItemProduto({ p, mapa, vendeAlcool }: { p: Produto; mapa: MapaCategoria
         estoque={p.estoque}
         precoLiquidoCentavos={p.precoLiquidoCentavos}
         podeRetornavel={podeSerRetornavel(p.categoria)}
-        embalagem={temEmbalagem(p) ? { tipo: p.embalagemTipo, unidades: p.embalagemUnidades, precoCentavos: p.embalagemPrecoCentavos } : null}
+        embalagem={temEmbalagem(p) ? { tipo: p.embalagemTipo, unidades: p.embalagemUnidades, precoCentavos: p.embalagemPrecoCentavos, precoLiquidoCentavos: p.embalagemPrecoLiquidoCentavos } : null}
         podeEmbalagem={p.categoria !== "agua_galao" && p.categoria !== "casco"}
       />
       {p.estoque === null && <p className="text-xs text-tinta-suave">Estoque não controlado</p>}

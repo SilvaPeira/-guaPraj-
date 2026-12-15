@@ -25,10 +25,10 @@ export async function fazerPedido(_: EstadoPedido, form: FormData): Promise<Esta
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return { erro: "Escolha o dia." };
 
   const itens: { produtoId: string; qtd: number; trocaCasco: boolean; embalagem?: boolean }[] = [];
+  // Uma linha por produto e opção: "linha:<produto>:<u|e>:<n|r>" (unidade/fardo, normal/retornável).
   for (const [k, v] of form.entries()) {
-    if (k.startsWith("item:")) itens.push({ produtoId: k.slice(5), qtd: inteiro(v), trocaCasco: form.get(`ret:${k.slice(5)}`) === "1" });
-    // Fardo/caixa do mesmo produto: linha separada (qtd = número de embalagens).
-    if (k.startsWith("emb:")) itens.push({ produtoId: k.slice(4), qtd: inteiro(v), trocaCasco: false, embalagem: true });
+    const m = /^linha:([0-9a-f-]{36}):([ue]):([nr])$/.exec(k);
+    if (m) itens.push({ produtoId: m[1], qtd: inteiro(v), trocaCasco: m[3] === "r", embalagem: m[2] === "e" });
   }
   const galoes = inteiro(form.get("galoes"));
   const cascosComprados = form.get("casco") === "comprar" ? inteiro(form.get("cascosComprar")) : 0;

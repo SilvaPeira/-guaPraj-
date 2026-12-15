@@ -279,6 +279,19 @@ test.describe.serial("Admin e distribuidora", () => {
     const r = await page.request.get(src!);
     expect(r.status()).toBe(200);
     expect(r.headers()["content-type"]).toBe("image/jpeg");
+
+    // Também em fardo de 6, com preço do fardo retornável (entregando os 6 cascos), menor que o normal.
+    await item.getByRole("button", { name: "Editar" }).click();
+    await item.getByLabel("Também vendo em fardo ou caixa").check();
+    await item.getByLabel("Unidades no fardo").fill("6");
+    await item.getByLabel("Preço do fardo (R$)").fill("80");
+    await item.getByLabel(/Preço do fardo retornável/).fill("85");
+    await item.getByRole("button", { name: "Salvar", exact: true }).click();
+    await expect(item.locator(ALERTA)).toContainText("menor que o do fardo normal");
+    await item.getByLabel(/Preço do fardo retornável/).fill("50");
+    await item.getByRole("button", { name: "Salvar", exact: true }).click();
+    await expect(item.getByText("fardo com 6 un. · R$ 80,00")).toBeVisible();
+    await expect(item.getByText("fardo retornável · R$ 50,00")).toBeVisible();
   });
 
   test("distribuidora → Catálogo: outros itens (gelo, polpa, cerveja 18+, acessório)", async ({ page }) => {

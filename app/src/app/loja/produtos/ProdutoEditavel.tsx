@@ -18,7 +18,7 @@ type Props = {
   precoLiquidoCentavos: number | null;
   podeRetornavel: boolean;
   /** Fardo/caixa atual (null = só unidade) e se este item pode ter (galão e casco não). */
-  embalagem: { tipo: TipoEmbalagem; unidades: number; precoCentavos: number } | null;
+  embalagem: { tipo: TipoEmbalagem; unidades: number; precoCentavos: number; precoLiquidoCentavos: number | null } | null;
   podeEmbalagem: boolean;
   fotoUrl: string | null;
   /** Categoria atual e as que dá para escolher (vazio = não muda: galão e casco). */
@@ -98,7 +98,7 @@ export default function ProdutoEditavel({ id, nome, marca, precoCentavos, estoqu
           </div>
         )}
         <div className="pilha col-span-2">
-          <CamposVenda estoque={estoque} emb={embalagem} comEmbalagem={podeEmbalagem} />
+          <CamposVenda estoque={estoque} emb={embalagem} comEmbalagem={podeEmbalagem} podeRetornavel={podeRetornavel} />
         </div>
       </fieldset>
       {!ed.editando && <input type="hidden" name="nome" value={nome} />}

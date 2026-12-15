@@ -1,4 +1,4 @@
-import { descricaoEmbalagem } from "@/lib/embalagem";
+import { dadosEmbalagem, descricaoEmbalagem, type DadosEmbalagem } from "@/lib/embalagem";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -38,10 +38,8 @@ type Item = {
   grupo: string;
   precoCentavos: number;
   precoLiquidoCentavos: number | null;
-  /** Fardo/caixa (vazio = só unidade). */
-  embalagemTipo: "fardo" | "caixa" | null;
-  embalagemUnidades: number | null;
-  embalagemPrecoCentavos: number | null;
+  /** Fardo/caixa (null = só unidade). */
+  embalagem: DadosEmbalagem | null;
   estoque: number | null;
   fotoUrl: string | null;
   alcoolico: boolean;
@@ -95,9 +93,7 @@ export default async function Catalogo({ searchParams }: PageProps<"/catalogo">)
       grupo: categoriaDo(p, mapa).nome,
       precoCentavos: p.precoCentavos,
       precoLiquidoCentavos: p.precoLiquidoCentavos,
-      embalagemTipo: p.embalagemTipo,
-      embalagemUnidades: p.embalagemUnidades,
-      embalagemPrecoCentavos: p.embalagemPrecoCentavos,
+      embalagem: dadosEmbalagem(p),
       estoque: p.estoque,
       fotoUrl: urlFoto(p),
       alcoolico: p.alcoolico,
@@ -257,7 +253,7 @@ function CartaoProduto({ item: i, carrinho, loja }: { item: Item; carrinho: Loja
       <span className="mt-auto">
         <b className="block">{formatarReais(i.precoCentavos)}</b>
         {i.precoLiquidoCentavos !== null && <span className="block text-xs font-semibold text-rio-esc">retornável {formatarReais(i.precoLiquidoCentavos)}</span>}
-        {i.embalagemTipo && i.embalagemUnidades && i.embalagemPrecoCentavos ? <span className="block text-xs font-semibold text-verde">{descricaoEmbalagem(i.embalagemTipo, i.embalagemUnidades)} {formatarReais(i.embalagemPrecoCentavos)}</span> : null}
+        {i.embalagem && <span className="block text-xs font-semibold text-verde">{descricaoEmbalagem(i.embalagem.tipo, i.embalagem.unidades)} {formatarReais(i.embalagem.precoCentavos)}</span>}
         {i.alcoolico && <span className="selo selo-acai mt-0.5">18+</span>}
         {loja && <span className="block truncate text-xs text-tinta-suave">{loja}</span>}
       </span>
@@ -271,7 +267,7 @@ function CartaoProduto({ item: i, carrinho, loja }: { item: Item; carrinho: Loja
           fotoUrl: i.fotoUrl,
           precoCentavos: i.precoCentavos,
           precoLiquidoCentavos: i.precoLiquidoCentavos,
-          embalagem: i.embalagemTipo && i.embalagemUnidades && i.embalagemPrecoCentavos ? { tipo: i.embalagemTipo, unidades: i.embalagemUnidades, precoCentavos: i.embalagemPrecoCentavos } : null,
+          embalagem: i.embalagem,
           estoque: i.estoque,
           alcoolico: i.alcoolico,
           galao: i.categoria === "agua_galao",

@@ -7,6 +7,7 @@ import { descreverHorario } from "@/lib/agenda";
 import { agoraLocal, dataBonita } from "@/lib/tempo";
 import { COR_STATUS, ORIGEM, ROTULO_STATUS, STATUS_FINAIS } from "@/lib/status";
 import { previsao } from "@/lib/acompanhamento";
+import { cascosDoItem, diferencaPorCasco, nomeSemRetornavel } from "@/lib/embalagem";
 import AtualizarPedido from "@/components/AtualizarPedido";
 import { formatarReais } from "@/lib/validacao";
 import { textoMeio } from "@/lib/pedidos";
@@ -183,14 +184,14 @@ export default async function Pedido({ params, searchParams }: PageProps<"/pedid
               .filter((it) => it.cascosFaltaram > 0 && it.precoCheioCentavos !== null)
               .map((it) => (
                 <li key={`casco-${it.id}`} className="flex justify-between gap-2 py-2 text-sm">
-                  <span>{it.cascosFaltaram}× casco não entregue ({it.nome.replace(/ \(retornável\)$/, "")})</span>
-                  <b>{formatarReais(it.cascosFaltaram * (it.precoCheioCentavos! - it.precoUnitCentavos))}</b>
+                  <span>{it.cascosFaltaram}× casco não entregue ({nomeSemRetornavel(it.nome)})</span>
+                  <b>{formatarReais(it.cascosFaltaram * diferencaPorCasco(it))}</b>
                 </li>
               ))}
           </ul>
           {itens.some((it) => it.trocaCasco) && !["entregue", "retirado", "cancelado", "nao_entregue"].includes(p.status) && (
             <p className="aviso-info text-sm">
-              Retornável: {p.modo === "entrega" ? "entregue" : "leve"} {itens.filter((it) => it.trocaCasco).reduce((t, it) => t + it.qtd, 0)} casco(s) vazio(s) de bebida no
+              Retornável: {p.modo === "entrega" ? "entregue" : "leve"} {itens.filter((it) => it.trocaCasco).reduce((t, it) => t + cascosDoItem(it), 0)} casco(s) vazio(s) de bebida no
               momento {p.modo === "entrega" ? "da entrega" : "da retirada"}. Sem o casco, você paga o preço normal.
             </p>
           )}

@@ -60,7 +60,7 @@ export default function FormNovoProduto({ vendeAlcool, categorias: todas }: { ve
         <input className="entrada" name="preco" inputMode="decimal" required placeholder="9,90" />
       </label>
       {podeSerRetornavel(tipo) && <CampoRetornavel key={versao} />}
-      <CamposVenda key={`venda-${versao}`} comEmbalagem={tipo !== "agua_galao" && tipo !== "casco"} />
+      <CamposVenda key={`venda-${versao}`} comEmbalagem={tipo !== "agua_galao" && tipo !== "casco"} podeRetornavel={podeSerRetornavel(tipo)} />
       <p className="text-xs text-tinta-suave">Deixe a quantidade vazia se não quiser controlar o estoque deste item.</p>
       {estado.erro && (
         <p role="alert" className="aviso-erro">

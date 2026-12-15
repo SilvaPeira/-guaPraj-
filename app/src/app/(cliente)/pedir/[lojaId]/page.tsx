@@ -1,4 +1,4 @@
-import { temEmbalagem } from "@/lib/embalagem";
+import { dadosEmbalagem } from "@/lib/embalagem";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { and, asc, eq, inArray } from "drizzle-orm";
@@ -59,7 +59,7 @@ export default async function Pedir({ params, searchParams }: PageProps<"/pedir/
       ordemGrupo: categoriaDo(p, mapa).ordem,
       precoCentavos: p.precoCentavos,
       precoLiquidoCentavos: p.precoLiquidoCentavos,
-      embalagem: temEmbalagem(p) ? { tipo: p.embalagemTipo, unidades: p.embalagemUnidades, precoCentavos: p.embalagemPrecoCentavos } : null,
+      embalagem: dadosEmbalagem(p),
       alcoolico: p.alcoolico,
       estoque: p.estoque,
       categoria: p.categoria,

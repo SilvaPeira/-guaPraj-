@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { atribuirEntregadorAcao, mudarStatusAcao, reagendarAcao, type EstadoOperacao } from "@/app/loja/operacao-actions";
 import { COR_STATUS, ORIGEM, ROTULO_STATUS, proximosStatus, type StatusPedido } from "@/lib/status";
 import { enviarSemLimpar } from "@/lib/formulario";
+import { nomeSemRetornavel } from "@/lib/embalagem";
 
 export type CartaoPedido = {
   id: string;
@@ -27,7 +28,7 @@ export type CartaoPedido = {
   clienteNome: string;
   clienteTelefone: string;
   endereco: { linha: string; bairro: string; referencia: string | null; lat: number; lng: number } | null;
-  itens: { id: string; nome: string; qtd: number; trocaCasco: boolean; diferencaCentavos: number; cascosFaltaram: number }[];
+  itens: { id: string; nome: string; qtd: number; trocaCasco: boolean; cascos: number; diferencaCentavos: number; cascosFaltaram: number }[];
   atrasado: boolean;
   /** Usuário do entregador responsável (null = ainda sem entregador). */
   entregadorId: string | null;
@@ -213,7 +214,7 @@ function Cartao({
       <div className="flex flex-wrap gap-1.5 text-xs">
         {p.cascosTroca > 0 && <span className="selo selo-rio">Recolher {p.cascosTroca} casco(s)</span>}
         {p.itens.some((i) => i.trocaCasco) && (
-          <span className="selo selo-rio">Bebida retornável: receber {p.itens.filter((i) => i.trocaCasco).reduce((t, i) => t + i.qtd, 0)} casco(s)</span>
+          <span className="selo selo-rio">Bebida retornável: receber {p.itens.reduce((t, i) => t + i.cascos, 0)} casco(s)</span>
         )}
         {p.cascosComprados > 0 && <span className="selo selo-cinza">{p.cascosComprados} casco(s) vendido(s)</span>}
         {p.temAlcool && <span className="selo selo-acai">18+: conferir documento</span>}
@@ -327,8 +328,8 @@ function Cartao({
             .filter((i) => i.trocaCasco)
             .map((i) => (
               <label key={i.id} className="campo">
-                Cascos de {i.nome.replace(/ \(retornável\)$/, "")} recebidos (de {i.qtd})
-                <input className="entrada" type="number" name={`cascoBebida:${i.id}`} min={0} max={i.qtd} defaultValue={i.qtd} />
+                Cascos de {nomeSemRetornavel(i.nome)} recebidos (de {i.cascos})
+                <input className="entrada" type="number" name={`cascoBebida:${i.id}`} min={0} max={i.cascos} defaultValue={i.cascos} />
                 <span className="text-xs font-normal text-tinta-suave">Cada casco que faltar: cobre {brl(i.diferencaCentavos)} a mais na hora (preço normal).</span>
               </label>
             ))}

@@ -18,7 +18,7 @@ import { textoEntregaAvulso, textoEntregaPlano } from "@/lib/texto-entrega";
 import { Topo } from "@/components/ui";
 import { planoAtivoDoCliente } from "@/lib/assinaturas";
 import BotaoCarrinho, { type ProdutoFolha } from "@/components/BotaoCarrinho";
-import { temEmbalagem } from "@/lib/embalagem";
+import { dadosEmbalagem } from "@/lib/embalagem";
 import FotoProduto, { urlFoto } from "@/components/FotoProduto";
 
 export const metadata: Metadata = { title: "Distribuidora" };
@@ -76,7 +76,7 @@ export default async function Loja({ params }: PageProps<"/lojas/[id]">) {
     fotoUrl: urlFoto(x),
     precoCentavos: x.precoCentavos,
     precoLiquidoCentavos: x.precoLiquidoCentavos,
-    embalagem: temEmbalagem(x) ? { tipo: x.embalagemTipo, unidades: x.embalagemUnidades, precoCentavos: x.embalagemPrecoCentavos } : null,
+    embalagem: dadosEmbalagem(x),
     estoque: x.estoque,
     alcoolico: x.alcoolico,
   });

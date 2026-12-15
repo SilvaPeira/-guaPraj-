@@ -4,12 +4,18 @@
  * (com a assinatura, quando é compra adicional na loja do plano).
  */
 
+/**
+ * Uma linha do carrinho: produto + opção. O mesmo produto pode ter várias linhas
+ * (ex.: 1 fardo e 18 unidades, ou unidade normal e unidade retornável), cada uma com seu preço.
+ */
 export type ItemCarrinho = {
+  /** Produto. */
+  id: string;
   nome: string;
   qtd: number;
   /** Comprando o fardo/caixa (qtd = número de embalagens). */
   emb: boolean;
-  /** Bebida retornável: o cliente entrega o casco vazio e paga só o líquido (só na unidade). */
+  /** Retornável: o cliente entrega o(s) casco(s) vazio(s) e paga o preço retornável. */
   ret?: boolean;
   /** Preço de cada (unidade ou embalagem), só para mostrar o total na barra. */
   precoCentavos: number;
@@ -22,8 +28,28 @@ export type Carrinho = {
   link: string;
   galoes: number;
   precoGalaoCentavos: number;
+  /** Chave: chaveItem(produto, emb, ret). */
   itens: Record<string, ItemCarrinho>;
 };
+
+/** "produto|e|r": uma linha por produto e opção (unidade/fardo, normal/retornável). */
+export const chaveItem = (id: string, emb: boolean, ret: boolean) => `${id}|${emb ? "e" : "u"}|${ret ? "r" : "n"}`;
+
+export function lerChave(chave: string): { id: string; emb: boolean; ret: boolean } {
+  const [id, e, r] = chave.split("|");
+  return { id, emb: e === "e", ret: r === "r" };
+}
+
+/** Carrinho guardado antes das linhas por opção (chave = só o produto): converte. */
+function normalizar(c: Carrinho): Carrinho {
+  if (!c.itens || Object.keys(c.itens).every((k) => k.includes("|"))) return c;
+  const itens: Carrinho["itens"] = {};
+  for (const [k, it] of Object.entries(c.itens)) {
+    const id = k.includes("|") ? lerChave(k).id : k;
+    itens[chaveItem(id, !!it.emb, !!it.ret)] = { ...it, id };
+  }
+  return { ...c, itens };
+}
 
 const CHAVE = "aguapraja:carrinho";
 const EVENTO = "aguapraja:carrinho";
@@ -42,7 +68,7 @@ export function lerCarrinho(): Carrinho | null {
   if (bruto === cache.bruto) return cache.valor;
   let valor: Carrinho | null = null;
   try {
-    valor = bruto ? (JSON.parse(bruto) as Carrinho) : null;
+    valor = bruto ? normalizar(JSON.parse(bruto) as Carrinho) : null;
   } catch {
     valor = null;
   }
@@ -93,8 +119,8 @@ export type EscolhaCarrinho = {
 };
 
 /**
- * Coloca o produto no carrinho. Mesma opção (unidade/fardo, retornável): soma a quantidade;
- * opção diferente: troca pela nova. Se o carrinho é de outra loja, não mexe e devolve
+ * Coloca o produto no carrinho. Mesma opção (unidade/fardo, retornável): soma na mesma linha;
+ * opção diferente: linha nova (preços diferentes ficam separados). Se o carrinho é de outra loja, não mexe e devolve
  * "outra_loja" (a tela pergunta antes de começar um carrinho novo).
  */
 export function adicionarAoCarrinho(loja: LojaCarrinho, e: EscolhaCarrinho, trocarLoja = false): "ok" | "outra_loja" {
@@ -108,9 +134,8 @@ export function adicionarAoCarrinho(loja: LojaCarrinho, e: EscolhaCarrinho, troc
     c.galoes += e.qtd;
     c.precoGalaoCentavos = e.precoCentavos;
   } else {
-    const it = c.itens[e.id];
-    const mesma = it && !!it.emb === !!e.emb && !!it.ret === !!e.ret;
-    c.itens[e.id] = { nome: e.nome, qtd: (mesma ? it.qtd : 0) + e.qtd, emb: !!e.emb, ret: !!e.ret, precoCentavos: e.precoCentavos };
+    const k = chaveItem(e.id, !!e.emb, !!e.ret);
+    c.itens[k] = { id: e.id, nome: e.nome, qtd: (c.itens[k]?.qtd ?? 0) + e.qtd, emb: !!e.emb, ret: !!e.ret, precoCentavos: e.precoCentavos };
   }
   gravar(c);
   return "ok";
