@@ -23,7 +23,16 @@ async function lerSituacao(): Promise<Situacao> {
   if (Notification.permission === "denied") return "bloqueado";
   const reg = await navigator.serviceWorker.getRegistration();
   const inscricao = await reg?.pushManager.getSubscription();
+  if (inscricao) await passarParaEstaConta(inscricao);
   return inscricao ? "ligado" : "desligado";
+}
+
+/**
+ * O aparelho tem uma inscrição só: ela passa a ser da conta que está usando o app agora
+ * (quem trocou de conta no mesmo navegador não fica recebendo os avisos da conta anterior).
+ */
+export async function passarParaEstaConta(inscricao: PushSubscription) {
+  await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(inscricao.toJSON()) }).catch(() => {});
 }
 
 /**
@@ -45,6 +54,20 @@ export default function AtivarAvisos({
   const [situacao, setSituacao] = useState<Situacao>("carregando");
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState("");
+  const [teste, setTeste] = useState("");
+
+  async function enviarTeste() {
+    setTeste("Enviando…");
+    try {
+      const r = await fetch("/api/push/teste", { method: "POST" });
+      const d = (await r.json().catch(() => ({}))) as { enviados?: number; erro?: string };
+      if (!r.ok) setTeste(d.erro ?? "Não deu para enviar agora.");
+      else if (!d.enviados) setTeste("Nenhum aparelho desta conta recebeu. Desligue e ligue os avisos de novo.");
+      else setTeste("Enviado! A notificação deve aparecer em alguns segundos. Se não aparecer, confira se as notificações do navegador estão permitidas no celular.");
+    } catch {
+      setTeste("Sem conexão. Tente de novo.");
+    }
+  }
 
   useEffect(() => {
     let vivo = true;
@@ -101,9 +124,19 @@ export default function AtivarAvisos({
         <p>
           <b className="text-sucesso">✓ Avisos ligados neste aparelho.</b> Você recebe a notificação mesmo com o app fechado.
         </p>
-        <button type="button" className="self-start text-sm font-semibold text-tinta-suave underline" onClick={desligar} disabled={ocupado}>
-          Desligar avisos neste aparelho
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <button type="button" className="botao-peq-sec" onClick={enviarTeste}>
+            Enviar aviso de teste
+          </button>
+          <button type="button" className="text-sm font-semibold text-tinta-suave underline" onClick={desligar} disabled={ocupado}>
+            Desligar avisos neste aparelho
+          </button>
+        </div>
+        {teste && (
+          <p className="text-sm text-tinta-suave" role="status">
+            {teste}
+          </p>
+        )}
       </div>
     );
   }
@@ -131,7 +164,7 @@ export default function AtivarAvisos({
             ? "Pedido novo, pagamento recebido e pedidos de amanhã para confirmar. Grátis, sem precisar de WhatsApp."
             : para === "entregador"
               ? "Entrega nova atribuída a você pela loja. Grátis, sem precisar de WhatsApp."
-              : "Pedido confirmado, saiu para entrega, lembrete da véspera. Grátis, sem precisar de WhatsApp."}
+              : "Cada etapa do pedido no celular: confirmado, saiu para entrega, na sua porta e entregue. Grátis, sem precisar de WhatsApp."}
         </span>
       </div>
       {erro && (

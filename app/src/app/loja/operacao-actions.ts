@@ -17,9 +17,9 @@ import { definirSenha, validarSenhaNova } from "@/lib/senha";
 
 export type EstadoOperacao = { erro?: string; ok?: string };
 
-const STATUS: StatusPedido[] = ["confirmado", "separacao", "saiu", "entregue", "pronto_retirada", "retirado", "nao_entregue", "cancelado"];
+const STATUS: StatusPedido[] = ["confirmado", "separacao", "saiu", "chegou", "entregue", "pronto_retirada", "retirado", "nao_entregue", "cancelado"];
 // O entregador só mexe no que acontece na rua.
-const DO_ENTREGADOR: StatusPedido[] = ["saiu", "entregue", "nao_entregue"];
+const DO_ENTREGADOR: StatusPedido[] = ["saiu", "chegou", "entregue", "nao_entregue"];
 
 function atualizarTelas() {
   revalidatePath("/loja");

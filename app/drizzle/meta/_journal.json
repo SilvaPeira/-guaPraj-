@@ -232,6 +232,13 @@
       "when": 1797353082101,
       "tag": "0032_fardo_retornavel",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797359163259,
+      "tag": "0033_status_na_porta",
+      "breakpoints": true
     }
   ]
 }

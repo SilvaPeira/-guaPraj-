@@ -12,7 +12,7 @@ import { ROTULO_STATUS, type StatusPedido } from "./status";
  */
 
 export const ETAPAS = {
-  entrega: ["recebido", "confirmado", "saiu", "entregue"],
+  entrega: ["recebido", "confirmado", "saiu", "chegou", "entregue"],
   retirada: ["recebido", "confirmado", "pronto_retirada", "retirado"],
 } as const satisfies Record<"entrega" | "retirada", StatusPedido[]>;
 
@@ -20,12 +20,13 @@ export const ROTULO_ETAPA: Record<string, string> = {
   recebido: "Recebido",
   confirmado: "Confirmado",
   saiu: "A caminho",
+  chegou: "Na porta",
   entregue: "Entregue",
   pronto_retirada: "Pronto",
   retirado: "Retirado",
 };
 
-/** Etapa atual (1 a 4). "Em separação" conta como confirmado; não entregue/cancelado = 0. */
+/** Etapa atual (1 a 5 na entrega, 1 a 4 na retirada). "Em separação" conta como confirmado; não entregue/cancelado = 0. */
 export function etapaDo(status: StatusPedido, modo: "entrega" | "retirada"): number {
   const s = status === "separacao" ? "confirmado" : status;
   return (ETAPAS[modo] as readonly string[]).indexOf(s) + 1;
@@ -54,6 +55,7 @@ export function previsao(p: PedidoHorario, hoje = agoraLocal().data): string {
         ? `às ${horaBonita(p.horaInicio)}`
         : `até ${horaBonita(p.horaFim)}`
       : `${dataBonita(p.data, hoje).split(" · ")[0].toLowerCase()}, ${descreverHorario(p.tipoHorario, p.horaInicio, p.horaFim)}`;
+  if (p.status === "chegou") return "o entregador chegou no seu endereço";
   if (p.status === "saiu") return `chega ${quando}`;
   return p.modo === "entrega" ? `entrega ${quando}` : `retirada ${quando}`;
 }
@@ -70,7 +72,7 @@ export type Acompanhamento = {
   previsao: string;
 };
 
-const EM_ANDAMENTO: StatusPedido[] = ["recebido", "confirmado", "separacao", "saiu", "pronto_retirada"];
+const EM_ANDAMENTO: StatusPedido[] = ["recebido", "confirmado", "separacao", "saiu", "chegou", "pronto_retirada"];
 
 /**
  * Pedidos do cliente em andamento agora: os de hoje (ou atrasados) e os que já saíram ou estão
@@ -87,7 +89,7 @@ export async function pedidosEmAndamento(clienteId: string): Promise<Acompanhame
     .orderBy(asc(schema.pedidos.data), asc(schema.pedidos.horaInicio))
     .limit(20);
   return linhas
-    .filter(({ p }) => p.data <= hoje || p.status === "saiu" || p.status === "pronto_retirada" || (p.origem !== "plano" && p.data <= somarDias(hoje, 1)))
+    .filter(({ p }) => p.data <= hoje || p.status === "saiu" || p.status === "chegou" || p.status === "pronto_retirada" || (p.origem !== "plano" && p.data <= somarDias(hoje, 1)))
     .map(({ p, lojaNome }) => ({
       id: p.id,
       numero: p.numero,

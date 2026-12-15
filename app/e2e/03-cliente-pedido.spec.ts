@@ -217,7 +217,7 @@ test.describe.serial("Cliente: pedido avulso e entrega", () => {
     await page.goto("/catalogo");
     const status = page.getByRole("link", { name: /Pedido #\d+: Pedido recebido, aguardando a loja confirmar/ });
     await expect(status).toBeVisible();
-    await expect(status.getByRole("img", { name: "Etapa 1 de 4: Recebido" })).toBeVisible();
+    await expect(status.getByRole("img", { name: "Etapa 1 de 5: Recebido" })).toBeVisible();
     await status.click();
     await expect(page).toHaveURL(new RegExp("/pedidos/" + ler("pedidoId") + "$"));
   });
@@ -261,6 +261,9 @@ test.describe.serial("Cliente: pedido avulso e entrega", () => {
     await cartao.getByRole("button", { name: "Confirmar", exact: true }).click();
     await expect(cartao.getByText("Confirmado")).toBeVisible();
     await cartao.getByRole("button", { name: "Saiu para entrega" }).click();
+    // Chegando no endereço: "Cheguei" avisa o cliente (etapa "Na sua porta").
+    await cartao.getByRole("button", { name: "Cheguei" }).click();
+    await expect(cartao.getByText("Na sua porta")).toBeVisible();
     await expect(cartao.getByRole("button", { name: "Entregue", exact: true })).toBeVisible();
     await cartao.getByRole("button", { name: "Entregue", exact: true }).click();
 
@@ -275,6 +278,9 @@ test.describe.serial("Cliente: pedido avulso e entrega", () => {
 
   test("cliente: vê a cobrança do casco que faltou e avalia a entrega", async ({ page }) => {
     await entrar(page, TEL.cliente);
+    // Cada etapa virou aviso, inclusive "Na sua porta".
+    await page.goto("/avisos");
+    await expect(page.getByText(/seu pedido #\d+ chegou! O entregador está no seu endereço/)).toBeVisible();
     await page.goto(`/pedidos/${ler("pedidoId")}`);
     await expect(page.getByText("1× casco não entregue (Refrigerante 2 L vidro · Coca-Cola)")).toBeVisible();
     await expect(page.getByText("R$ 38,00").first()).toBeVisible();

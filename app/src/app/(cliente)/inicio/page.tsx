@@ -46,7 +46,7 @@ export default async function Inicio() {
     .select({ p: schema.pedidos, lojaNome: schema.lojas.nome })
     .from(schema.pedidos)
     .innerJoin(schema.lojas, eq(schema.lojas.id, schema.pedidos.lojaId))
-    .where(and(eq(schema.pedidos.clienteId, u.id), gte(schema.pedidos.data, hoje), inArray(schema.pedidos.status, ["recebido", "confirmado", "separacao", "saiu", "pronto_retirada"])))
+    .where(and(eq(schema.pedidos.clienteId, u.id), gte(schema.pedidos.data, hoje), inArray(schema.pedidos.status, ["recebido", "confirmado", "separacao", "saiu", "chegou", "pronto_retirada"])))
     .orderBy(asc(schema.pedidos.data), asc(schema.pedidos.horaInicio))
     .limit(4);
   const prox = proximos[0]?.p;

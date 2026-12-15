@@ -1,0 +1,1 @@
+ALTER TYPE "public"."status_pedido" ADD VALUE 'chegou' BEFORE 'entregue';

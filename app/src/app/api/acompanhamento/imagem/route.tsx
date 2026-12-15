@@ -3,7 +3,7 @@ import { ImageResponse } from "next/og";
 // Imagem da barra de progresso que vai na notificação do pedido (o Android mostra ao expandir).
 // Só depende da etapa e do tipo (entrega/retirada): nenhum dado do cliente.
 const ETAPAS = {
-  entrega: ["Recebido", "Confirmado", "A caminho", "Entregue"],
+  entrega: ["Recebido", "Confirmado", "A caminho", "Na porta", "Entregue"],
   retirada: ["Recebido", "Confirmado", "Pronto", "Retirado"],
 };
 const AZUL = "#1a4fc4";
@@ -12,8 +12,8 @@ const CINZA = "#d6dde8";
 export async function GET(req: Request) {
   const u = new URL(req.url);
   const modo = u.searchParams.get("modo") === "retirada" ? "retirada" : "entrega";
-  const etapa = Math.min(4, Math.max(1, Number(u.searchParams.get("etapa")) || 1));
   const nomes = ETAPAS[modo];
+  const etapa = Math.min(nomes.length, Math.max(1, Number(u.searchParams.get("etapa")) || 1));
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", gap: 28, padding: "0 56px", background: "#ffffff" }}>

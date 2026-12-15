@@ -5,7 +5,7 @@ import { conferirHash } from "./senha";
 
 export class ErroConta extends Error {}
 
-const EM_ANDAMENTO = ["recebido", "confirmado", "separacao", "saiu", "pronto_retirada"] as const;
+const EM_ANDAMENTO = ["recebido", "confirmado", "separacao", "saiu", "chegou", "pronto_retirada"] as const;
 
 /**
  * O cliente exclui a própria conta (LGPD, art. 18): apaga nome, celular, senha, endereços,

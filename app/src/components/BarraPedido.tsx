@@ -40,7 +40,7 @@ export function Progresso({ etapa, etapas, grande = false }: { etapa: number; et
   );
 }
 
-const ICONE: Record<string, string> = { recebido: "🧾", confirmado: "✅", separacao: "📦", saiu: "🚚", pronto_retirada: "📦" };
+const ICONE: Record<string, string> = { recebido: "🧾", confirmado: "✅", separacao: "📦", saiu: "🚚", chegou: "🏠", pronto_retirada: "📦" };
 
 /**
  * Barra de status do pedido em andamento, no topo de todas as telas do cliente (como nos apps

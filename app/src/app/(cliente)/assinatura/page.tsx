@@ -21,6 +21,7 @@ const ROTULO_STATUS: Record<string, string> = {
   confirmado: "Confirmada",
   separacao: "Em separação",
   saiu: "Saiu para entrega",
+  chegou: "Na sua porta",
   pronto_retirada: "Pronta para retirada",
   entregue: "Entregue",
   retirado: "Retirada",
@@ -65,7 +66,7 @@ export default async function Assinatura({ searchParams }: PageProps<"/assinatur
     db
       .select()
       .from(schema.pedidos)
-      .where(and(eq(schema.pedidos.assinaturaId, a.id), eq(schema.pedidos.origem, "plano"), gte(schema.pedidos.data, hoje), inArray(schema.pedidos.status, ["recebido", "confirmado", "separacao", "saiu", "pronto_retirada"])))
+      .where(and(eq(schema.pedidos.assinaturaId, a.id), eq(schema.pedidos.origem, "plano"), gte(schema.pedidos.data, hoje), inArray(schema.pedidos.status, ["recebido", "confirmado", "separacao", "saiu", "chegou", "pronto_retirada"])))
       .orderBy(asc(schema.pedidos.data))
       .limit(6),
   ]);

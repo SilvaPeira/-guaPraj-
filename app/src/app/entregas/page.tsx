@@ -14,7 +14,7 @@ import RotaEntregas from "./RotaEntregas";
 
 export const metadata: Metadata = { title: "Entregas" };
 
-const A_FAZER = ["confirmado", "separacao", "saiu"];
+const A_FAZER = ["confirmado", "separacao", "saiu", "chegou"];
 
 // Tela do entregador: as entregas de hoje já confirmadas pela loja que são dele,
 // a rota para fazê-las, e as que ainda estão sem entregador (ele pode pegar).
@@ -24,7 +24,7 @@ export default async function Entregas() {
   const hoje = agora.data;
   await garantirEntregasDaLoja(db, loja.id, hoje);
   const pedidos = (await agendaDoDia(db, loja.id, hoje))
-    .filter((p) => p.modo === "entrega" && ["confirmado", "separacao", "saiu", "entregue", "nao_entregue"].includes(p.status))
+    .filter((p) => p.modo === "entrega" && ["confirmado", "separacao", "saiu", "chegou", "entregue", "nao_entregue"].includes(p.status))
     .filter((p) => p.entregadorId === usuario.id || p.entregadorId === null)
     .map(paraCartao);
   const livres = pedidos.filter((p) => p.entregadorId === null);

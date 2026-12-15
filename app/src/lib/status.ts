@@ -3,6 +3,7 @@ export const ROTULO_STATUS = {
   confirmado: "Confirmado",
   separacao: "Em separação",
   saiu: "Saiu para entrega",
+  chegou: "Na sua porta",
   entregue: "Entregue",
   pronto_retirada: "Pronto para retirada",
   retirado: "Retirado",
@@ -17,6 +18,7 @@ export const COR_STATUS: Record<StatusPedido, string> = {
   confirmado: "selo-rio",
   separacao: "selo-rio",
   saiu: "selo-acai",
+  chegou: "selo-acai",
   entregue: "selo-verde",
   pronto_retirada: "selo-acai",
   retirado: "selo-verde",
@@ -33,7 +35,9 @@ const PERMITIDO: Record<StatusPedido, StatusPedido[]> = {
   recebido: ["confirmado", "cancelado"],
   confirmado: ["separacao", "saiu", "pronto_retirada", "nao_entregue", "cancelado"],
   separacao: ["saiu", "pronto_retirada", "nao_entregue", "cancelado"],
-  saiu: ["entregue", "nao_entregue"],
+  // "Cheguei" é opcional: dá para marcar entregue direto.
+  saiu: ["chegou", "entregue", "nao_entregue"],
+  chegou: ["entregue", "nao_entregue"],
   pronto_retirada: ["retirado", "nao_entregue"],
   entregue: [],
   retirado: [],
@@ -42,5 +46,5 @@ const PERMITIDO: Record<StatusPedido, StatusPedido[]> = {
 };
 
 export function proximosStatus(s: StatusPedido, modo: "entrega" | "retirada"): StatusPedido[] {
-  return PERMITIDO[s].filter((n) => (modo === "entrega" ? n !== "pronto_retirada" && n !== "retirado" : n !== "saiu" && n !== "entregue"));
+  return PERMITIDO[s].filter((n) => (modo === "entrega" ? n !== "pronto_retirada" && n !== "retirado" : n !== "saiu" && n !== "chegou" && n !== "entregue"));
 }

@@ -29,7 +29,9 @@ async function contexto(browser: Browser, t: Tamanho) {
 /** Abre a tela, confere a largura e o menu, e tira a foto. */
 async function conferir(page: Page, t: Tamanho, nome: string, rota: string, menu?: string) {
   await page.goto(rota);
-  await page.waitForLoadState("networkidle").catch(() => {});
+  // Espera a rede parar, mas sem ficar preso: o app consulta o status do pedido de tempos em tempos
+  // e o pré-carregamento de links às vezes demora no banco embutido dos testes.
+  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
   const larguras = await page.evaluate(() => ({ pagina: document.documentElement.scrollWidth, tela: window.innerWidth }));
   expect(larguras.pagina, `${nome} (${t}): conteúdo passa da largura da tela`).toBeLessThanOrEqual(larguras.tela + 1);
   if (menu) {

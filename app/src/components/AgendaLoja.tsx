@@ -43,6 +43,7 @@ const ROTULO_ACAO: Partial<Record<StatusPedido, string>> = {
   confirmado: "Confirmar",
   separacao: "Separando",
   saiu: "Saiu para entrega",
+  chegou: "Cheguei",
   pronto_retirada: "Pronto p/ retirada",
 };
 const FILTROS = [
@@ -174,7 +175,7 @@ function Cartao({
   const [estadoR, enviarR, enviandoR] = useActionState<EstadoOperacao, FormData>(reagendarAcao, {});
   const [estadoA, enviarA, enviandoA] = useActionState<EstadoOperacao, FormData>(atribuirEntregadorAcao, {});
   const nomeEntregador = p.entregadorId ? (p.entregadorId === meuId ? "Sua entrega" : (equipe.find((e) => e.id === p.entregadorId)?.nome ?? "Entregador")) : null;
-  const proximos = proximosStatus(p.status, p.modo).filter((s) => ehDono || ["saiu", "entregue", "nao_entregue"].includes(s));
+  const proximos = proximosStatus(p.status, p.modo).filter((s) => ehDono || ["saiu", "chegou", "entregue", "nao_entregue"].includes(s));
   // "Não entregue" volta para a agenda só pelo "Reagendar" (com nova data).
   const simples = proximos.filter((s) => s in ROTULO_ACAO && p.status !== "nao_entregue");
   const final = FINAIS.includes(p.status);

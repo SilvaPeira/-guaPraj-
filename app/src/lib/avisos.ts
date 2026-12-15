@@ -3,7 +3,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { descreverHorario } from "./agenda";
 import { notificar, type Aviso } from "./notificar";
-import { bolinhas, etapaDo, previsao } from "./acompanhamento";
+import { bolinhas, ETAPAS, etapaDo, previsao } from "./acompanhamento";
 import { ROTULO_STATUS } from "./status";
 import { linkWhatsApp } from "./telefone";
 import { textoMeio } from "./pedidos";
@@ -13,7 +13,7 @@ import type { StatusPedido } from "./status";
 // Avisos para o cliente e para a loja (seção 3 do plano): ficam no app (/avisos), vão como
 // notificação para os aparelhos que aceitaram e, com provedor configurado, também por WhatsApp.
 
-export type Evento = Extract<StatusPedido, "confirmado" | "saiu" | "entregue" | "retirado" | "pronto_retirada" | "nao_entregue" | "cancelado"> | "reagendado";
+export type Evento = Extract<StatusPedido, "confirmado" | "saiu" | "chegou" | "entregue" | "retirado" | "pronto_retirada" | "nao_entregue" | "cancelado"> | "reagendado";
 
 async function dadosDoPedido(pedidoId: string) {
   const db = await getDb();
@@ -39,6 +39,8 @@ export function textoAviso(evento: Evento, d: NonNullable<Awaited<ReturnType<typ
       return `✅ ${loja.nome}: seu pedido #${p.numero} está confirmado para ${quando}.`;
     case "saiu":
       return `🚚 ${loja.nome}: seu pedido #${p.numero} saiu para entrega!${p.cascosTroca ? ` Deixe ${p.cascosTroca} casco(s) vazio(s) separado(s).` : ""}${p.temAlcool ? " Tenha um documento com foto em mãos." : ""}`;
+    case "chegou":
+      return `🏠 ${loja.nome}: seu pedido #${p.numero} chegou! O entregador está no seu endereço.${p.cascosTroca ? " Tenha o casco vazio em mãos." : ""}${p.temAlcool ? " Tenha um documento com foto." : ""}`;
     case "pronto_retirada":
       return `📦 ${loja.nome}: seu pedido #${p.numero} está pronto para retirada. Código: ${p.codigoRetirada ?? "-"}.`;
     case "entregue":
@@ -69,7 +71,7 @@ function notificacaoDoPedido(d: NonNullable<Awaited<ReturnType<typeof dadosDoPed
   if (loja.telefone) acoes.push({ acao: "loja", titulo: "Falar com a loja", link: linkWhatsApp(loja.telefone) });
   return {
     titulo: `Pedido #${p.numero} · ${ROTULO_STATUS[p.status]}`,
-    texto: `${etapa ? `${bolinhas(etapa)}  ` : ""}${loja.nome} · ${previsao(p)}`,
+    texto: `${etapa ? `${bolinhas(etapa, ETAPAS[p.modo].length)}  ` : ""}${loja.nome} · ${previsao(p)}`,
     tag: `pedido-${p.id}`,
     imagem: etapa && base ? `${base}/api/acompanhamento/imagem?modo=${p.modo}&etapa=${etapa}` : undefined,
     acoes,

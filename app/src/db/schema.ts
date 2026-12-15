@@ -41,6 +41,8 @@ export const statusPedido = pgEnum("status_pedido", [
   "confirmado",
   "separacao",
   "saiu",
+  /** Entregador chegou no endereço ("Na sua porta"). */
+  "chegou",
   "entregue",
   "pronto_retirada",
   "retirado",

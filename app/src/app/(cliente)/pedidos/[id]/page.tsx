@@ -9,6 +9,8 @@ import { COR_STATUS, ORIGEM, ROTULO_STATUS, STATUS_FINAIS } from "@/lib/status";
 import { previsao } from "@/lib/acompanhamento";
 import { cascosDoItem, diferencaPorCasco, nomeSemRetornavel } from "@/lib/embalagem";
 import AtualizarPedido from "@/components/AtualizarPedido";
+import AtivarAvisos from "@/components/AtivarAvisos";
+import { chavePublicaPush } from "@/lib/notificar";
 import { formatarReais } from "@/lib/validacao";
 import { textoMeio } from "@/lib/pedidos";
 import PagarComPix from "@/components/PagarComPix";
@@ -22,7 +24,7 @@ import { urlFotoEntregador } from "@/lib/foto";
 
 export const metadata: Metadata = { title: "Pedido" };
 
-const PASSOS_ENTREGA = ["recebido", "confirmado", "saiu", "entregue"] as const;
+const PASSOS_ENTREGA = ["recebido", "confirmado", "saiu", "chegou", "entregue"] as const;
 const PASSOS_RETIRADA = ["recebido", "confirmado", "pronto_retirada", "retirado"] as const;
 
 export default async function Pedido({ params, searchParams }: PageProps<"/pedidos/[id]">) {
@@ -61,7 +63,7 @@ export default async function Pedido({ params, searchParams }: PageProps<"/pedid
   const meio = textoMeio(p);
   // Quem vai entregar (só foto e nome; nunca CPF nem celular), enquanto a entrega está em andamento.
   const [entregador] =
-    p.entregadorId && p.modo === "entrega" && ["confirmado", "separacao", "saiu"].includes(p.status)
+    p.entregadorId && p.modo === "entrega" && ["confirmado", "separacao", "saiu", "chegou"].includes(p.status)
       ? await db
           .select({ id: schema.entregadores.id, foto: schema.entregadores.foto, nome: schema.usuarios.nome })
           .from(schema.entregadores)
@@ -111,6 +113,8 @@ export default async function Pedido({ params, searchParams }: PageProps<"/pedid
           )}
 
         {emAndamento && <AtualizarPedido />}
+        {/* Avisos desligados neste aparelho: convite para receber cada etapa no celular. */}
+        {emAndamento && <AtivarAvisos chavePublica={chavePublicaPush()} soConvite />}
         <section className="cartao-elevado pilha">
           <div className="flex items-start justify-between gap-2">
             <div>

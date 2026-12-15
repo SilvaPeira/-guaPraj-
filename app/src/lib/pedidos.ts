@@ -18,7 +18,7 @@ export type Assinatura = typeof schema.assinaturas.$inferSelect;
 
 export class ErroPedido extends Error {}
 
-const ATIVOS = ["recebido", "confirmado", "separacao", "saiu", "pronto_retirada"] as const;
+const ATIVOS = ["recebido", "confirmado", "separacao", "saiu", "chegou", "pronto_retirada"] as const;
 
 // ───────────────────────── Capacidade ─────────────────────────
 

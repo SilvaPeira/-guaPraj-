@@ -4,6 +4,7 @@ import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { enviarWhatsApp } from "./mensagens";
 import { urlLegivel } from "./dominio";
+import { registrarErro } from "./erros";
 
 /**
  * Avisos para cliente e loja, por três caminhos (nenhum derruba a operação se falhar):
@@ -49,8 +50,8 @@ function pushLigado(): boolean {
   return true;
 }
 
-/** Envia a notificação para todos os aparelhos do usuário; remove os que não existem mais. */
-async function enviarPush(usuarioId: string, a: Aviso): Promise<number> {
+/** Envia a notificação para todos os aparelhos do usuário; remove os que não existem mais. Devolve quantos receberam. */
+export async function enviarPush(usuarioId: string, a: Aviso): Promise<number> {
   if (!pushLigado()) return 0;
   const db = await getDb();
   const inscricoes = await db.select().from(schema.inscricoesPush).where(eq(schema.inscricoesPush.usuarioId, usuarioId));
@@ -72,7 +73,11 @@ async function enviarPush(usuarioId: string, a: Aviso): Promise<number> {
         const status = (e as { statusCode?: number }).statusCode;
         // 404/410: o aparelho cancelou ou a inscrição venceu.
         if (status === 404 || status === 410) await db.delete(schema.inscricoesPush).where(eq(schema.inscricoesPush.id, i.id));
-        else console.error("[push] falhou", status ?? (e as Error).message);
+        else {
+          console.error("[push] falhou", status ?? (e as Error).message);
+          // Fica no painel do admin (os registros da Vercel duram pouco).
+          await registrarErro({ mensagem: `Notificação não enviada (${status ?? (e as Error).message})`, rota: "push", tipo: "push" });
+        }
       }
     }),
   );
