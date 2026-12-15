@@ -9,6 +9,7 @@ import { formatarReais } from "@/lib/validacao";
 import { mudarStatusLoja } from "./actions";
 import { sair } from "../entrar/actions";
 import { errosRecentes } from "@/lib/erros";
+import { documentoDaLoja } from "@/lib/documento";
 
 export const metadata: Metadata = { title: "Admin" };
 
@@ -107,8 +108,9 @@ export default async function Admin() {
                 <article key={l.id} className="cartao flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <b>{l.nome}</b>
+                    {l.tipoDocumento === "cpf" && <span className="selo selo-terra ml-1.5">Sem CNPJ (CPF)</span>}
                     <p className="text-sm text-tinta-suave">
-                      {l.bairro}, {l.cidade} · doc. {l.documento}
+                      {l.bairro}, {l.cidade} · {documentoDaLoja(l)}
                     </p>
                   </div>
                   <form action={mudarStatusLoja} className="flex gap-2">

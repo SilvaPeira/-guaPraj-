@@ -5,6 +5,8 @@ import { BotoesEdicao, useEdicao } from "@/components/Edicao";
 import { atualizarProduto } from "./actions";
 import CampoRetornavel from "./CampoRetornavel";
 import CampoFoto from "./CampoFoto";
+import CamposVenda from "./CamposVenda";
+import type { TipoEmbalagem } from "@/lib/embalagem";
 import { enviarSemLimpar } from "@/lib/formulario";
 
 type Props = {
@@ -15,13 +17,16 @@ type Props = {
   estoque: number | null;
   precoLiquidoCentavos: number | null;
   podeRetornavel: boolean;
+  /** Fardo/caixa atual (null = só unidade) e se este item pode ter (galão e casco não). */
+  embalagem: { tipo: TipoEmbalagem; unidades: number; precoCentavos: number } | null;
+  podeEmbalagem: boolean;
   fotoUrl: string | null;
   /** Categoria atual e as que dá para escolher (vazio = não muda: galão e casco). */
   categoriaId: string;
   categorias: { id: string; nome: string; tipo: string }[];
 };
 
-export default function ProdutoEditavel({ id, nome, marca, precoCentavos, estoque, precoLiquidoCentavos, podeRetornavel, fotoUrl, categoriaId, categorias }: Props) {
+export default function ProdutoEditavel({ id, nome, marca, precoCentavos, estoque, precoLiquidoCentavos, podeRetornavel, embalagem, podeEmbalagem, fotoUrl, categoriaId, categorias }: Props) {
   const ed = useEdicao();
   const [salvando, iniciar] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
@@ -83,19 +88,18 @@ export default function ProdutoEditavel({ id, nome, marca, precoCentavos, estoqu
           Marca
           <input className="entrada min-h-11" name="marca" maxLength={60} defaultValue={marca ?? ""} placeholder="—" />
         </label>
-        <label className="campo">
-          Preço normal (R$)
+        <label className="campo col-span-2">
+          Preço da unidade (R$)
           <input className="entrada min-h-11" name="preco" inputMode="decimal" defaultValue={(precoCentavos / 100).toFixed(2).replace(".", ",")} />
-        </label>
-        <label className="campo">
-          Estoque
-          <input className="entrada min-h-11" name="estoque" inputMode="numeric" defaultValue={estoque ?? ""} placeholder="não controla" />
         </label>
         {podeRetornavel && (
           <div className="col-span-2">
             <CampoRetornavel inicialCentavos={precoLiquidoCentavos} />
           </div>
         )}
+        <div className="pilha col-span-2">
+          <CamposVenda estoque={estoque} emb={embalagem} comEmbalagem={podeEmbalagem} />
+        </div>
       </fieldset>
       {!ed.editando && <input type="hidden" name="nome" value={nome} />}
       {erro && (

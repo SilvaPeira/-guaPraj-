@@ -5,6 +5,7 @@ import { podeSerRetornavel } from "@/lib/catalogo";
 import { criarProduto, type EstadoForm } from "./actions";
 import CampoRetornavel from "./CampoRetornavel";
 import CampoFoto from "./CampoFoto";
+import CamposVenda from "./CamposVenda";
 import { enviarSemLimpar } from "@/lib/formulario";
 
 export type OpcaoCategoria = { id: string; nome: string; tipo: string };
@@ -54,17 +55,12 @@ export default function FormNovoProduto({ vendeAlcool, categorias: todas }: { ve
           </select>
         </label>
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <label className="campo">
-          Preço normal (R$)
-          <input className="entrada" name="preco" inputMode="decimal" required placeholder="9,90" />
-        </label>
-        <label className="campo">
-          Quantidade em estoque
-          <input className="entrada" name="estoque" inputMode="numeric" placeholder="Ex.: 24" />
-        </label>
-      </div>
+      <label className="campo">
+        Preço da unidade (R$)
+        <input className="entrada" name="preco" inputMode="decimal" required placeholder="9,90" />
+      </label>
       {podeSerRetornavel(tipo) && <CampoRetornavel key={versao} />}
+      <CamposVenda key={`venda-${versao}`} comEmbalagem={tipo !== "agua_galao" && tipo !== "casco"} />
       <p className="text-xs text-tinta-suave">Deixe a quantidade vazia se não quiser controlar o estoque deste item.</p>
       {estado.erro && (
         <p role="alert" className="aviso-erro">

@@ -1,3 +1,4 @@
+import { descricaoEmbalagem } from "@/lib/embalagem";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -222,7 +223,8 @@ export default async function SiteDaLoja({ params, searchParams }: Props) {
                   </span>
                   <span className="flex-none text-right">
                     <b className="block">{formatarReais(p.precoCentavos)}</b>
-                    {p.precoLiquidoCentavos !== null && <span className="text-xs text-tinta-suave">retornável {formatarReais(p.precoLiquidoCentavos)}</span>}
+                    {p.precoLiquidoCentavos !== null && <span className="block text-xs text-tinta-suave">retornável {formatarReais(p.precoLiquidoCentavos)}</span>}
+                    {p.embalagemTipo && p.embalagemUnidades && p.embalagemPrecoCentavos ? <span className="block text-xs text-tinta-suave">{descricaoEmbalagem(p.embalagemTipo, p.embalagemUnidades)} {formatarReais(p.embalagemPrecoCentavos)}</span> : null}
                   </span>
                 </li>
               ))}

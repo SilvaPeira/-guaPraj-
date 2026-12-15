@@ -12,6 +12,7 @@ import { passosDaLoja } from "@/lib/primeiros-passos";
 import BeneficioLoja from "./BeneficioLoja";
 import BotaoMensalidade from "./BotaoMensalidade";
 import PlanoDaLoja from "./PlanoDaLoja";
+import { documentoDaLoja } from "@/lib/documento";
 
 export const metadata: Metadata = { title: "Distribuidoras" };
 
@@ -90,12 +91,26 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
                 <div>
                   <h3 className="text-[17px] font-bold">{loja.nome}</h3>
                   <p className="text-sm text-tinta-suave">
-                    {loja.bairro}, {loja.cidade} · doc. {loja.documento}
+                    {loja.bairro}, {loja.cidade} · {documentoDaLoja(loja, !!ver)}
                   </p>
+                  {/* Sem CNPJ: CPF completo, responsável e aceite da declaração só no detalhe da loja (LGPD). */}
+                  {loja.tipoDocumento === "cpf" && ver && (
+                    <p className="text-sm">
+                      Responsável: <b>{loja.responsavelNome}</b>
+                      {loja.declaracaoEm && (
+                        <span className="text-tinta-suave">
+                          {" "}
+                          · aceitou a declaração de responsabilidade em{" "}
+                          {loja.declaracaoEm.toLocaleString("pt-BR", { timeZone: "America/Belem", dateStyle: "short", timeStyle: "short" })}
+                        </span>
+                      )}
+                    </p>
+                  )}
                 </div>
                 <span className="flex flex-col items-end gap-1">
                   <span className={`selo ${COR[loja.status]}`}>{ROTULO[loja.status]}</span>
                   {loja.oculta && <span className="selo selo-cinza">Oculta (teste)</span>}
+                  {loja.tipoDocumento === "cpf" && <span className="selo selo-terra">Sem CNPJ (CPF)</span>}
                 </span>
               </div>
               <form action={ocultarLoja} className={`flex flex-wrap items-center gap-2 rounded-xl p-2.5 ${loja.oculta ? "bg-cinza-claro" : "bg-terra-claro"}`}>

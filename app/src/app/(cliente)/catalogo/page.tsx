@@ -1,3 +1,4 @@
+import { descricaoEmbalagem } from "@/lib/embalagem";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -35,6 +36,10 @@ type Item = {
   grupo: string;
   precoCentavos: number;
   precoLiquidoCentavos: number | null;
+  /** Fardo/caixa (vazio = só unidade). */
+  embalagemTipo: "fardo" | "caixa" | null;
+  embalagemUnidades: number | null;
+  embalagemPrecoCentavos: number | null;
   fotoUrl: string | null;
   alcoolico: boolean;
 };
@@ -87,6 +92,9 @@ export default async function Catalogo({ searchParams }: PageProps<"/catalogo">)
       grupo: categoriaDo(p, mapa).nome,
       precoCentavos: p.precoCentavos,
       precoLiquidoCentavos: p.precoLiquidoCentavos,
+      embalagemTipo: p.embalagemTipo,
+      embalagemUnidades: p.embalagemUnidades,
+      embalagemPrecoCentavos: p.embalagemPrecoCentavos,
       fotoUrl: urlFoto(p),
       alcoolico: p.alcoolico,
     }));
@@ -246,6 +254,7 @@ function CartaoProduto({ item: i, href, loja }: { item: Item; href: string; loja
       <span className="mt-auto">
         <b className="block">{formatarReais(i.precoCentavos)}</b>
         {i.precoLiquidoCentavos !== null && <span className="block text-xs font-semibold text-rio-esc">retornável {formatarReais(i.precoLiquidoCentavos)}</span>}
+        {i.embalagemTipo && i.embalagemUnidades && i.embalagemPrecoCentavos ? <span className="block text-xs font-semibold text-verde">{descricaoEmbalagem(i.embalagemTipo, i.embalagemUnidades)} {formatarReais(i.embalagemPrecoCentavos)}</span> : null}
         {i.alcoolico && <span className="selo selo-acai mt-0.5">18+</span>}
         {loja && <span className="block truncate text-xs text-tinta-suave">{loja}</span>}
       </span>

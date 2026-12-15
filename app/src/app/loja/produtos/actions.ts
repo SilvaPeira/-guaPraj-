@@ -7,6 +7,7 @@ import { schema } from "@/db";
 import { exigirLoja } from "@/lib/loja";
 import { podeSerRetornavel } from "@/lib/catalogo";
 import { primeiroErro, reaisParaCentavos } from "@/lib/validacao";
+import type { TipoEmbalagem } from "@/lib/embalagem";
 
 export type EstadoForm = { erro?: string; ok?: string };
 
@@ -31,12 +32,30 @@ function lerFoto(form: FormData): { ok: true; valor: string | null | undefined }
   return { ok: true, valor: v };
 }
 
-/** Estoque digitado: vazio = não controla; senão inteiro de 0 a 99999. */
-function lerEstoque(v: FormDataEntryValue | null): { ok: true; valor: number | null } | { ok: false } {
-  const s = String(v ?? "").trim();
+type Embalagem = { embalagemTipo: TipoEmbalagem; embalagemUnidades: number; embalagemPrecoCentavos: number };
+
+/** "Também vendo em fardo ou caixa": null = só unidade (galão e casco nunca). */
+function lerEmbalagem(form: FormData, categoria: string): { ok: true; valor: Embalagem | null } | { ok: false; erro: string } {
+  if (form.get("vendeEmbalagem") !== "on" || categoria === "agua_galao" || categoria === "casco") return { ok: true, valor: null };
+  const tipo: TipoEmbalagem = form.get("embalagemTipo") === "caixa" ? "caixa" : "fardo";
+  const unidades = Number(form.get("embalagemUnidades"));
+  if (!Number.isInteger(unidades) || unidades < 2 || unidades > 200) return { ok: false, erro: `Informe quantas unidades vêm no ${tipo} (de 2 a 200).` };
+  const preco = reaisParaCentavos(form.get("embalagemPreco"));
+  if (!preco) return { ok: false, erro: `Informe o preço do ${tipo}.` };
+  return { ok: true, valor: { embalagemTipo: tipo, embalagemUnidades: unidades, embalagemPrecoCentavos: preco } };
+}
+
+/**
+ * Estoque digitado: vazio = não controla; senão inteiro. Guardado sempre em unidades:
+ * se a loja contou em fardos/caixas, multiplica pelas unidades de cada um.
+ */
+function lerEstoque(form: FormData, emb: Embalagem | null): { ok: true; valor: number | null } | { ok: false } {
+  const s = String(form.get("estoque") ?? "").trim();
   if (s === "") return { ok: true, valor: null };
   const n = Number(s);
-  return Number.isInteger(n) && n >= 0 && n <= 99999 ? { ok: true, valor: n } : { ok: false };
+  if (!Number.isInteger(n) || n < 0) return { ok: false };
+  const total = emb && form.get("estoqueEm") === "embalagem" ? n * emb.embalagemUnidades : n;
+  return total <= 99999 ? { ok: true, valor: total } : { ok: false };
 }
 
 const esquemaNovo = z.object({
@@ -64,7 +83,9 @@ export async function criarProduto(_: EstadoForm, form: FormData): Promise<Estad
   const tipo = cat.tipo;
   const preco = reaisParaCentavos(form.get("preco"));
   if (!preco) return { erro: "Informe o preço." };
-  const estoque = lerEstoque(form.get("estoque"));
+  const emb = lerEmbalagem(form, tipo);
+  if (!emb.ok) return { erro: emb.erro };
+  const estoque = lerEstoque(form, emb.valor);
   if (!estoque.ok) return { erro: "Quantidade em estoque inválida (use um número inteiro, ou deixe vazio)." };
   const liquido = lerLiquido(form, tipo, preco);
   if (!liquido.ok) return { erro: liquido.erro };
@@ -84,6 +105,9 @@ export async function criarProduto(_: EstadoForm, form: FormData): Promise<Estad
     alcoolico,
     precoCentavos: preco,
     precoLiquidoCentavos: liquido.valor,
+    embalagemTipo: emb.valor?.embalagemTipo ?? null,
+    embalagemUnidades: emb.valor?.embalagemUnidades ?? null,
+    embalagemPrecoCentavos: emb.valor?.embalagemPrecoCentavos ?? null,
     foto: foto.valor ?? null,
     estoque: estoque.valor,
     ordem: tipo === "casco" ? 99 : 10,
@@ -133,7 +157,10 @@ export async function atualizarProduto(form: FormData): Promise<EstadoForm> {
     const foto = lerFoto(form);
     if (!foto.ok) return { erro: foto.erro };
     const preco = reaisParaCentavos(form.get("preco"));
-    const estoque = lerEstoque(form.get("estoque"));
+    const emb = lerEmbalagem(form, tipoFinal);
+    if (!emb.ok) return { erro: emb.erro };
+    const estoque = lerEstoque(form, emb.valor);
+    if (!estoque.ok) return { erro: "Quantidade em estoque inválida (use um número inteiro, ou deixe vazio)." };
     const marca = String(form.get("marca") ?? "").trim().slice(0, 60) || null;
     const liquido = lerLiquido(form, tipoFinal, preco ?? p.precoCentavos);
     if (!liquido.ok) return { erro: liquido.erro };
@@ -144,15 +171,19 @@ export async function atualizarProduto(form: FormData): Promise<EstadoForm> {
         marca,
         ...(novaCat ? { categoriaId: novaCat.id, categoria: novaCat.tipo, alcoolico: novaCat.tipo === "alcoolica" } : {}),
         precoLiquidoCentavos: liquido.valor,
+        embalagemTipo: emb.valor?.embalagemTipo ?? null,
+        embalagemUnidades: emb.valor?.embalagemUnidades ?? null,
+        embalagemPrecoCentavos: emb.valor?.embalagemPrecoCentavos ?? null,
         ...(foto.valor !== undefined ? { foto: foto.valor } : {}),
         ...(preco ? { precoCentavos: preco } : {}),
-        ...(estoque.ok ? { estoque: estoque.valor } : {}),
+        estoque: estoque.valor,
       })
       .where(onde);
-  } else if (acao === "somar" || acao === "tirar") {
-    // Ajuste rápido de estoque (+1 / −1). Só para itens que controlam estoque.
+  } else if (acao === "somar" || acao === "tirar" || acao === "somarEmb" || acao === "tirarEmb") {
+    // Ajuste rápido de estoque (±1 unidade ou ±1 fardo/caixa). Só para itens que controlam estoque.
     if (p.estoque !== null) {
-      const novo = Math.max(0, p.estoque + (acao === "somar" ? 1 : -1));
+      const passo = acao.endsWith("Emb") ? (p.embalagemUnidades ?? 1) : 1;
+      const novo = Math.max(0, p.estoque + (acao.startsWith("somar") ? passo : -passo));
       await db.update(schema.produtos).set({ estoque: novo }).where(onde);
     }
   }

@@ -11,6 +11,7 @@ import Link from "next/link";
 import { recursosDaLoja } from "@/lib/planos-app";
 import { acaoRapidaProduto } from "./actions";
 import ProdutoEditavel from "./ProdutoEditavel";
+import { descricaoEmbalagem, rotuloEmbalagem, temEmbalagem } from "@/lib/embalagem";
 import FotoProduto, { urlFoto } from "@/components/FotoProduto";
 
 export const metadata: Metadata = { title: "Catálogo" };
@@ -88,6 +89,11 @@ function ItemProduto({ p, mapa, vendeAlcool }: { p: Produto; mapa: MapaCategoria
             {p.precoLiquidoCentavos !== null && (
               <span className="selo selo-rio">retornável · líquido {(p.precoLiquidoCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
             )}
+            {temEmbalagem(p) && (
+              <span className="selo selo-verde">
+                {descricaoEmbalagem(p.embalagemTipo, p.embalagemUnidades)} · {(p.embalagemPrecoCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+              </span>
+            )}
             {!p.disponivel && <span className="selo selo-cinza">em falta</span>}
             {p.disponivel && p.estoque === 0 && <span className="selo selo-terra">esgotado</span>}
             {p.disponivel && p.estoque !== null && p.estoque > 0 && p.estoque <= ESTOQUE_BAIXO && <span className="selo selo-terra">estoque baixo</span>}
@@ -114,6 +120,23 @@ function ItemProduto({ p, mapa, vendeAlcool }: { p: Produto; mapa: MapaCategoria
           <button name="acao" value="somar" className="botao-peq-sec w-11 px-0" aria-label={`Somar 1 em ${p.nome}`}>
             +
           </button>
+          <span className="text-sm text-tinta-suave">un.</span>
+        </form>
+      )}
+      {/* Fardo/caixa: o estoque é o mesmo (em unidades); aqui a loja soma ou tira uma embalagem inteira. */}
+      {p.estoque !== null && temEmbalagem(p) && (
+        <form action={acaoRapidaProduto} className="flex flex-wrap items-center gap-2">
+          <input type="hidden" name="id" value={p.id} />
+          <span className="text-sm text-tinta-suave">
+            = {Math.floor(p.estoque / p.embalagemUnidades)} {rotuloEmbalagem(p.embalagemTipo).toLowerCase()}(s)
+            {p.estoque % p.embalagemUnidades ? ` e ${p.estoque % p.embalagemUnidades} un.` : ""}
+          </span>
+          <button name="acao" value="tirarEmb" className="botao-peq-sec" disabled={p.estoque < p.embalagemUnidades}>
+            − 1 {rotuloEmbalagem(p.embalagemTipo).toLowerCase()}
+          </button>
+          <button name="acao" value="somarEmb" className="botao-peq-sec">
+            + 1 {rotuloEmbalagem(p.embalagemTipo).toLowerCase()}
+          </button>
         </form>
       )}
 
@@ -128,6 +151,8 @@ function ItemProduto({ p, mapa, vendeAlcool }: { p: Produto; mapa: MapaCategoria
         estoque={p.estoque}
         precoLiquidoCentavos={p.precoLiquidoCentavos}
         podeRetornavel={podeSerRetornavel(p.categoria)}
+        embalagem={temEmbalagem(p) ? { tipo: p.embalagemTipo, unidades: p.embalagemUnidades, precoCentavos: p.embalagemPrecoCentavos } : null}
+        podeEmbalagem={p.categoria !== "agua_galao" && p.categoria !== "casco"}
       />
       {p.estoque === null && <p className="text-xs text-tinta-suave">Estoque não controlado</p>}
     </li>

@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import CamposEndereco, { type CidadeEndereco } from "@/components/CamposEndereco";
 import { cadastrarLoja, type EstadoForm } from "./actions";
 import { enviarSemLimpar } from "@/lib/formulario";
+import { DECLARACAO_SEM_CNPJ } from "@/lib/documento";
 
 const DIAS = [
   [1, "Seg"],
@@ -18,6 +19,7 @@ const DIAS = [
 
 export default function FormLoja({ cidades }: { cidades: CidadeEndereco[] }) {
   const [estado, enviar, enviando] = useActionState<EstadoForm, FormData>(cadastrarLoja, {});
+  const [semCnpj, setSemCnpj] = useState(false);
   return (
     <form onSubmit={enviarSemLimpar(enviar)} className="pilha">
       <section className="cartao pilha">
@@ -26,10 +28,38 @@ export default function FormLoja({ cidades }: { cidades: CidadeEndereco[] }) {
           Nome da loja
           <input className="entrada" name="nome" required maxLength={80} placeholder="Ex.: Distribuidora Serra Sul" />
         </label>
-        <label className="campo">
-          CNPJ ou MEI
-          <input className="entrada" name="documento" required inputMode="numeric" maxLength={20} />
+        {!semCnpj && (
+          <label className="campo">
+            CNPJ (o MEI também tem CNPJ)
+            <input className="entrada" name="documento" required inputMode="numeric" maxLength={20} placeholder="00.000.000/0000-00" />
+          </label>
+        )}
+        <label className="escolha items-center">
+          <input type="checkbox" name="semCnpj" checked={semCnpj} onChange={(e) => setSemCnpj(e.target.checked)} className="h-5 w-5 shrink-0 accent-verde" />
+          Meu negócio ainda não tem CNPJ
         </label>
+        {semCnpj && (
+          <div className="pilha rounded-xl bg-cinza-claro p-3">
+            <p className="text-sm text-tinta-suave">
+              Sem problema: muitos negócios começam assim. Informe os dados de quem é o responsável pela loja. Só a equipe do ÁguaPrajá vê o CPF.
+            </p>
+            <label className="campo">
+              Nome completo do responsável
+              <input className="entrada" name="responsavelNome" required maxLength={100} autoComplete="name" />
+            </label>
+            <label className="campo">
+              CPF do responsável
+              <input className="entrada" name="cpf" required inputMode="numeric" maxLength={14} placeholder="000.000.000-00" />
+            </label>
+            <label className="escolha items-start">
+              <input type="checkbox" name="declaracao" required className="mt-1 h-5 w-5 shrink-0 accent-verde" />
+              <span className="text-sm">{DECLARACAO_SEM_CNPJ}</span>
+            </label>
+            <p className="text-xs text-tinta-suave">
+              Dica: abrir um MEI é grátis e leva poucos minutos no gov.br. Quando tiver o CNPJ, é só informar em Ajustes.
+            </p>
+          </div>
+        )}
         <label className="campo">
           WhatsApp da loja
           <input className="entrada" name="telefone" required inputMode="tel" placeholder="(94) 9 9999-9999" />
@@ -115,9 +145,10 @@ export default function FormLoja({ cidades }: { cidades: CidadeEndereco[] }) {
           </span>
         </label>
         <label className="escolha items-start">
-          <input type="checkbox" name="vendeAlcool" className="mt-1 h-5 w-5 shrink-0 accent-verde" />
+          <input type="checkbox" name="vendeAlcool" disabled={semCnpj} className="mt-1 h-5 w-5 shrink-0 accent-verde" />
           <span className="text-sm">
             Vendo <b>bebidas alcoólicas</b>, tenho alvará para isso e o entregador vai conferir documento com foto. Proibida a venda a menores de 18 anos.
+            {semCnpj && <span className="block text-tinta-suave">Precisa de CNPJ: o alvará para bebida alcoólica exige CNPJ.</span>}
           </span>
         </label>
         <label className="escolha items-start">

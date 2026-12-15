@@ -8,6 +8,7 @@ import type { RegrasHorario } from "@/db/schema";
 import { exigirLoja } from "@/lib/loja";
 import { primeiroErro, reaisParaCentavos } from "@/lib/validacao";
 import { marcarGuia } from "@/lib/primeiros-passos";
+import { cnpjValido, soDigitos } from "@/lib/documento";
 
 export type EstadoForm = { erro?: string; ok?: string };
 
@@ -40,6 +41,7 @@ export async function salvarAjustes(_: EstadoForm, form: FormData): Promise<Esta
   if (!r.success) return { erro: primeiroErro(r.error) };
   const d = r.data;
   if (!d.fazEntrega && !d.fazRetirada) return { erro: "Marque entrega, retirada ou os dois." };
+  if (d.vendeAlcool && loja.tipoDocumento === "cpf") return { erro: "Para vender bebida alcoólica é preciso alvará, e o alvará exige CNPJ. Informe o CNPJ da loja acima." };
   if (d.abre >= d.fecha) return { erro: "O horário de fechar precisa ser depois do de abrir." };
   const taxaEntrega = reaisParaCentavos(d.taxaEntrega);
   const taxaExtra = reaisParaCentavos(d.taxaExtra);
@@ -79,4 +81,17 @@ export async function salvarAjustes(_: EstadoForm, form: FormData): Promise<Esta
   }
   revalidatePath("/loja", "layout");
   return { ok: "Ajustes salvos." };
+}
+
+/** Negócio que se formalizou: troca o CPF do responsável pelo CNPJ (inclui MEI). */
+export async function informarCnpj(_: EstadoForm, form: FormData): Promise<EstadoForm> {
+  const { loja, db } = await exigirLoja();
+  const cnpj = String(form.get("cnpj") ?? "");
+  if (!cnpjValido(cnpj)) return { erro: "CNPJ inválido. Confira os números." };
+  await db
+    .update(schema.lojas)
+    .set({ documento: soDigitos(cnpj), tipoDocumento: "cnpj" })
+    .where(eq(schema.lojas.id, loja.id));
+  revalidatePath("/loja", "layout");
+  return { ok: "CNPJ salvo. Agora sua loja está formalizada no ÁguaPrajá." };
 }

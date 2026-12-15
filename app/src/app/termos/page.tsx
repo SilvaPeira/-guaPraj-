@@ -13,7 +13,7 @@ const RESPONSAVEL = {
   encarregado: "José da Silva Pereira",
   cidade: "Canaã dos Carajás - PA",
 };
-const ATUALIZADO_EM = "30/11/2026";
+const ATUALIZADO_EM = "15/12/2026";
 
 function Secao({ n, titulo, children }: { n: number; titulo: string; children: ReactNode }) {
   return (
@@ -127,6 +127,7 @@ export default function Termos() {
               <li>Só entram lojas aprovadas pelo ÁguaPrajá que vendem água com o Selo Fiscal de Controle e Qualidade do Pará (Lei Estadual 9.084/2020).</li>
               <li>A loja é responsável pela qualidade e validade dos produtos e vasilhames, pela nota fiscal, pelos preços que cadastra e pelos horários que combina.</li>
               <li>A loja usa os dados dos clientes só para atender os pedidos feitos pelo app, sem repassar a terceiros nem usar para outros fins.</li>
+              <li>A loja se cadastra com o CNPJ (o MEI também tem CNPJ). O negócio que ainda não tem CNPJ pode se cadastrar com o nome completo e o CPF do responsável, que aceita uma declaração de que as informações são verdadeiras e de que responde pessoalmente pelos produtos e pelas entregas. Sem CNPJ, a loja não pode vender bebida alcoólica, porque o alvará exige CNPJ.</li>
               <li>A loja nova tem 30 dias de teste grátis. Depois, paga ao ÁguaPrajá a mensalidade do plano escolhido. Sem pagamento em dia, a loja sai do ar para clientes novos até pagar; os planos e entregas que já existem continuam.</li>
               <li>Nas vendas avulsas pagas pelo app (Mercado Pago), o ÁguaPrajá fica com uma taxa por venda, informada na página Pagamentos da loja e descontada automaticamente pelo Mercado Pago. Nos planos, a loja recebe o valor inteiro.</li>
             </ul>
@@ -137,6 +138,7 @@ export default function Termos() {
             <ul className="list-disc pl-5">
               <li><b>Nome, celular e senha</b> (a senha fica embaralhada, ninguém consegue lê-la): para criar e proteger a sua conta.</li>
               <li><b>Endereço e ponto no mapa</b>: para mostrar as lojas que atendem você e para a entrega.</li>
+              <li><b>CNPJ da distribuidora ou, se ela não tiver, nome completo e CPF do responsável</b>, com a data do aceite da declaração: para identificar quem responde pela loja. O CPF só é visto pela equipe do ÁguaPrajá e não aparece para os clientes.</li>
               <li><b>Número de moradores</b> (sem nomes): para sugerir o tamanho do plano.</li>
               <li><b>Pedidos, planos e pagamentos</b>: para cumprir o que você contratou e por obrigações fiscais.</li>
               <li><b>Avisos e aparelhos inscritos</b>: para enviar notificações de pedidos, só se você ligar os avisos.</li>

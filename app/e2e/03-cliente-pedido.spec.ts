@@ -139,6 +139,14 @@ test.describe.serial("Cliente: pedido avulso e entrega", () => {
     await page.locator("label", { hasText: /18 anos/ }).locator("input").check();
     await expect(total).toBeEnabled();
     await cerveja.getByRole("button", { name: "Menos Cerveja lata 350 ml" }).click();
+    // Fardo: o mesmo produto, com preço da embalagem inteira.
+    await cerveja.getByText("Fardo", { exact: true }).click();
+    await expect(cerveja.getByText("Fardo com 12 un. · R$ 50,00")).toBeVisible();
+    await cerveja.getByRole("button", { name: "Mais Fardo de Cerveja lata 350 ml" }).click();
+    await expect(total).toContainText("R$ 83,00");
+    await cerveja.getByRole("button", { name: "Menos Fardo de Cerveja lata 350 ml" }).click();
+    await expect(total).toContainText("R$ 33,00");
+    await cerveja.getByText("Unidade", { exact: true }).click();
 
     // Entrega, pagando na entrega.
     await page.locator("label", { hasText: "Entregar em casa" }).click();

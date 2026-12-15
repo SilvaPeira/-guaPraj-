@@ -11,6 +11,7 @@ import { normalizarTelefone } from "@/lib/telefone";
 import { esquemaEndereco, primeiroErro, reaisParaCentavos } from "@/lib/validacao";
 import { erroCidade } from "@/lib/cidades";
 import { avisarAdmins } from "@/lib/avisos-admin";
+import { cnpjValido, cpfValido, soDigitos } from "@/lib/documento";
 
 export type EstadoForm = { erro?: string };
 
@@ -28,7 +29,11 @@ const dinheiro = (msg: string) =>
 
 const esquema = esquemaEndereco.omit({ referencia: true }).extend({
   nome: z.string().trim().min(2, "Informe o nome da loja.").max(80),
-  documento: z.string().trim().regex(/^[\d./-]{11,20}$/, "Informe o CNPJ ou MEI (só números)."),
+  semCnpj: marcado,
+  documento: z.string().trim().max(20).optional(),
+  cpf: z.string().trim().max(20).optional(),
+  responsavelNome: z.string().trim().max(100).optional(),
+  declaracao: marcado,
   telefone: z.string().transform((v, ctx) => {
     const t = normalizarTelefone(v);
     if (!t) {
@@ -64,6 +69,19 @@ export async function cadastrarLoja(_: EstadoForm, form: FormData): Promise<Esta
   if (d.abre >= d.fecha) return { erro: "O horário de fechar precisa ser depois do de abrir." };
   if (d.precoGalao <= 0) return { erro: "Informe o preço do galão avulso." };
 
+  // Documento: CNPJ (inclui MEI) ou, para negócio informal, CPF do responsável com declaração.
+  let documento: string;
+  if (d.semCnpj) {
+    if (!d.responsavelNome || d.responsavelNome.split(/\s+/).length < 2) return { erro: "Informe o nome completo do responsável." };
+    if (!d.cpf || !cpfValido(d.cpf)) return { erro: "CPF do responsável inválido. Confira os números." };
+    if (!d.declaracao) return { erro: "Sem CNPJ, é preciso aceitar a declaração de responsabilidade." };
+    if (d.vendeAlcool) return { erro: "Para vender bebida alcoólica é preciso alvará, e o alvará exige CNPJ. Desmarque essa opção ou informe o CNPJ." };
+    documento = soDigitos(d.cpf);
+  } else {
+    if (!d.documento || !cnpjValido(d.documento)) return { erro: "CNPJ inválido. Confira os números (o MEI também tem CNPJ). Se ainda não tem, marque \"Meu negócio ainda não tem CNPJ\"." };
+    documento = soDigitos(d.documento);
+  }
+
   const db = await getDb();
   const [jaTem] = await db.select({ id: schema.lojas.id }).from(schema.lojas).where(eq(schema.lojas.donoId, u.id)).limit(1);
   if (jaTem) redirect("/loja");
@@ -87,7 +105,10 @@ export async function cadastrarLoja(_: EstadoForm, form: FormData): Promise<Esta
       .values({
         donoId: u.id,
         nome: d.nome,
-        documento: d.documento.replace(/\D/g, ""),
+        documento,
+        tipoDocumento: d.semCnpj ? "cpf" : "cnpj",
+        responsavelNome: d.semCnpj ? d.responsavelNome! : null,
+        declaracaoEm: d.semCnpj ? new Date() : null,
         telefone: d.telefone,
         endereco: [d.logradouro, d.numero, d.complemento].filter(Boolean).join(", "),
         bairro: d.bairro,
@@ -124,7 +145,7 @@ export async function cadastrarLoja(_: EstadoForm, form: FormData): Promise<Esta
 
   await avisarAdmins({
     titulo: "Loja nova para aprovar",
-    texto: `🆕 Loja nova para aprovar: ${d.nome} (${d.bairro}, ${d.cidade}). Toque para ver e aprovar:`,
+    texto: `🆕 Loja nova para aprovar: ${d.nome} (${d.bairro}, ${d.cidade})${d.semCnpj ? ", sem CNPJ (CPF do responsável)" : ""}. Toque para ver e aprovar:`,
     link: "/admin",
   }).catch((e) => console.error("[cadastro] aviso ao admin", e));
 

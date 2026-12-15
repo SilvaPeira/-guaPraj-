@@ -7,6 +7,7 @@ import { estornarCancelados } from "./mercadopago";
 import { ehExtra, situacaoDaLoja } from "./planos-app";
 export { textoAceite } from "./agenda";
 import { podeVender } from "./catalogo";
+import { descricaoEmbalagem, temEmbalagem } from "./embalagem";
 import { distanciaKm } from "./geo";
 import { agoraLocal, deMinutos, somarDias } from "./tempo";
 
@@ -45,7 +46,14 @@ export type NovoPedido = {
   fim: string;
   galoes: number;
   cascosComprados: number;
-  itens: { produtoId: string; qtd: number; /** Bebida retornável: cliente entrega o casco vazio. */ trocaCasco?: boolean }[];
+  itens: {
+    produtoId: string;
+    qtd: number;
+    /** Bebida retornável: cliente entrega o casco vazio. */
+    trocaCasco?: boolean;
+    /** Comprou o fardo/caixa (qtd = número de embalagens). */
+    embalagem?: boolean;
+  }[];
   formaPagamento: "online" | "na_entrega";
   /** Como vai pagar: no app (pix/cartao) ou na entrega (dinheiro/pix/cartao). */
   meio?: MeioPagamento | null;
@@ -108,7 +116,7 @@ export async function criarPedido(n: NovoPedido): Promise<{ id: string; numero: 
     const produtos = await tx.select().from(schema.produtos).where(eq(schema.produtos.lojaId, loja.id));
     const galao = produtos.find((p) => p.categoria === "agua_galao" && !p.excluidoEm);
     const casco = produtos.find((p) => p.categoria === "casco");
-    const linhas: { produto: (typeof produtos)[number]; qtd: number; preco: number; nome?: string; trocaCasco?: boolean }[] = [];
+    const linhas: { produto: (typeof produtos)[number]; qtd: number; preco: number; nome?: string; trocaCasco?: boolean; /** Unidades de estoque por item (fardo/caixa > 1). */ unidades?: number }[] = [];
 
     let precoGalao = galao?.precoCentavos ?? 0;
     let doSaldo = 0;
@@ -133,13 +141,26 @@ export async function criarPedido(n: NovoPedido): Promise<{ id: string; numero: 
       const p = produtos.find((x) => x.id === it.produtoId);
       if (!p || !podeVender(p) || p.categoria === "agua_galao" || p.categoria === "casco" || (!produtosExtras && ehExtra(p.categoria))) throw new ErroPedido("Um dos produtos não está mais disponível.");
       if (p.alcoolico && !loja.vendeAlcool) throw new ErroPedido("Esta loja não vende bebida alcoólica.");
+      const base = p.marca ? `${p.nome} · ${p.marca}` : p.nome;
+      if (it.embalagem) {
+        // Fardo/caixa: preço da embalagem inteira; o retornável vale só na unidade.
+        if (!temEmbalagem(p)) throw new ErroPedido(`${p.nome} não é mais vendido em fardo ou caixa.`);
+        linhas.push({
+          produto: p,
+          qtd: it.qtd,
+          preco: p.embalagemPrecoCentavos,
+          nome: `${base} (${descricaoEmbalagem(p.embalagemTipo, p.embalagemUnidades)})`,
+          unidades: p.embalagemUnidades,
+        });
+        continue;
+      }
       const ret = !!it.trocaCasco && p.precoLiquidoCentavos !== null;
       linhas.push({
         produto: p,
         qtd: it.qtd,
         preco: ret ? p.precoLiquidoCentavos! : p.precoCentavos,
         trocaCasco: ret,
-        nome: ret ? `${p.marca ? `${p.nome} · ${p.marca}` : p.nome} (retornável)` : undefined,
+        nome: ret ? `${base} (retornável)` : undefined,
       });
     }
     const cascosComprados = Math.max(0, Math.min(n.cascosComprados, n.galoes));
@@ -154,12 +175,14 @@ export async function criarPedido(n: NovoPedido): Promise<{ id: string; numero: 
     // Estoque (só itens que a loja controla): baixa atômica.
     for (const l of linhas) {
       if (l.produto.estoque === null) continue;
+      const baixa = l.qtd * (l.unidades ?? 1);
       const r = await tx
         .update(schema.produtos)
-        .set({ estoque: sql`${schema.produtos.estoque} - ${l.qtd}` })
-        .where(and(eq(schema.produtos.id, l.produto.id), gte(schema.produtos.estoque, l.qtd)))
-        .returning({ id: schema.produtos.id });
-      if (!r.length) throw new ErroPedido(`Só restam ${l.produto.estoque} de ${l.produto.nome}.`);
+        .set({ estoque: sql`${schema.produtos.estoque} - ${baixa}` })
+        .where(and(eq(schema.produtos.id, l.produto.id), gte(schema.produtos.estoque, baixa)))
+        .returning({ id: schema.produtos.id, estoque: schema.produtos.estoque });
+      if (!r.length) throw new ErroPedido(`Não há estoque suficiente de ${l.produto.nome} (restam ${l.produto.estoque} unidade(s)).`);
+      l.produto = { ...l.produto, estoque: r[0].estoque };
     }
 
     const subtotal = linhas.reduce((s, l) => s + l.preco * l.qtd, 0);
@@ -207,6 +230,7 @@ export async function criarPedido(n: NovoPedido): Promise<{ id: string; numero: 
         retornavel: l.produto.retornavel,
         trocaCasco: !!l.trocaCasco,
         precoCheioCentavos: l.trocaCasco ? l.produto.precoCentavos : null,
+        unidadesPorItem: l.unidades ?? 1,
       })),
     );
     await tx.insert(schema.eventosPedido).values({ pedidoId: pedido.id, status: "recebido", porUsuarioId: n.clienteId });
@@ -256,7 +280,7 @@ export async function devolverEstoque(tx: Tx, pedidoId: string) {
     if (!it.produtoId) continue;
     await tx
       .update(schema.produtos)
-      .set({ estoque: sql`${schema.produtos.estoque} + ${it.qtd}` })
+      .set({ estoque: sql`${schema.produtos.estoque} + ${it.qtd * it.unidadesPorItem}` })
       .where(and(eq(schema.produtos.id, it.produtoId), sql`${schema.produtos.estoque} is not null`));
   }
 }

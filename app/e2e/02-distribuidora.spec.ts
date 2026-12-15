@@ -125,7 +125,7 @@ test.describe.serial("Admin e distribuidora", () => {
     await entrar(page, TEL.loja, { para: "loja" });
     await expect(page).toHaveURL(/\/loja\/cadastro/);
     await page.getByLabel("Nome da loja").fill(LOJA.nome);
-    await page.getByLabel("CNPJ ou MEI").fill("12345678000199");
+    await page.getByLabel("CNPJ (o MEI também tem CNPJ)").fill("12345678000199");
     await page.getByLabel("WhatsApp da loja").fill(TEL.loja);
     await page.getByLabel("Marcas de água que vende").fill("Cristal");
     // As cidades da lista são as ativas do painel.
@@ -151,6 +151,16 @@ test.describe.serial("Admin e distribuidora", () => {
     await expect(page.locator(ALERTA)).toContainText("Marque o ponto no mapa");
 
     await marcarNoMapa(page);
+    // CNPJ com dígito errado é recusado.
+    await page.getByRole("button", { name: "Enviar cadastro para análise" }).click();
+    await expect(page.locator(ALERTA)).toContainText("CNPJ inválido");
+    // Sem CNPJ: pede nome e CPF do responsável e bloqueia bebida alcoólica.
+    await page.getByLabel("Meu negócio ainda não tem CNPJ").check();
+    await expect(page.getByLabel("CPF do responsável")).toBeVisible();
+    await expect(page.getByLabel("Nome completo do responsável")).toBeVisible();
+    await expect(page.locator("label", { hasText: "Vendo bebidas alcoólicas" }).locator("input")).toBeDisabled();
+    await page.getByLabel("Meu negócio ainda não tem CNPJ").uncheck();
+    await page.getByLabel("CNPJ (o MEI também tem CNPJ)").fill("11.222.333/0001-81");
     await page.getByRole("button", { name: "Enviar cadastro para análise" }).click();
     await expect(page).toHaveURL(/\/loja$/);
     await expect(page.getByText("Em análise", { exact: true })).toBeVisible();
@@ -247,7 +257,7 @@ test.describe.serial("Admin e distribuidora", () => {
     await form.getByLabel("Nome").fill("Refrigerante 2 L vidro");
     await form.getByLabel("Marca").fill("Coca-Cola");
     await form.getByLabel("Categoria").selectOption({ label: "Refrigerantes" });
-    await form.getByLabel("Preço normal (R$)").fill("14");
+    await form.getByLabel("Preço da unidade (R$)").fill("14");
     await form.getByLabel("Quantidade em estoque").fill("20");
 
     // Retornável: preço do líquido tem que ser menor que o normal.
@@ -285,7 +295,7 @@ test.describe.serial("Admin e distribuidora", () => {
     ] as const) {
       await form.getByLabel("Nome").fill(nome);
       await form.getByLabel("Categoria").selectOption({ label: cat });
-      await form.getByLabel("Preço normal (R$)").fill(preco);
+      await form.getByLabel("Preço da unidade (R$)").fill(preco);
       await form.getByRole("button", { name: "Adicionar", exact: true }).click();
       await expect(form.getByRole("status")).toContainText(`${nome} adicionado`);
     }
@@ -295,6 +305,21 @@ test.describe.serial("Admin e distribuidora", () => {
     await expect(page.getByRole("heading", { name: "Gelo", exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Polpas e açaí" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Cervejas" })).toBeVisible();
+
+    // Cerveja também vendida em fardo; o estoque pode ser digitado em fardos (vira unidades).
+    const cerveja = page.locator("li", { hasText: "Cerveja lata 350 ml" });
+    await cerveja.getByRole("button", { name: "Editar" }).click();
+    await cerveja.getByLabel("Também vendo em fardo ou caixa").check();
+    await cerveja.getByLabel("Unidades no fardo").fill("12");
+    await cerveja.getByLabel("Preço do fardo (R$)").fill("50");
+    await cerveja.getByLabel("Quantidade em estoque").fill("2");
+    await cerveja.getByLabel("Contar o estoque em").selectOption("embalagem");
+    await expect(cerveja.getByText("= 24 unidades")).toBeVisible();
+    await cerveja.getByRole("button", { name: "Salvar", exact: true }).click();
+    await expect(cerveja.getByText("fardo com 12 un. · R$ 50,00")).toBeVisible();
+    await expect(cerveja.getByText("= 2 fardo(s)")).toBeVisible();
+    await cerveja.getByRole("button", { name: "+ 1 fardo" }).click();
+    await expect(cerveja.getByText("= 3 fardo(s)")).toBeVisible();
   });
 
   test("distribuidora → Catálogo: editar nome/foto e excluir produto", async ({ page }) => {

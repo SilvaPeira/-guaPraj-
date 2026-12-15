@@ -159,7 +159,13 @@ export const lojas = pgTable("lojas", {
   id: id(),
   donoId: uuid("dono_id").notNull().references(() => usuarios.id),
   nome: text("nome").notNull(),
-  documento: text("documento").notNull(), // CNPJ ou MEI
+  documento: text("documento").notNull(), // CNPJ (inclui MEI) ou, sem CNPJ, CPF do responsável (só números)
+  /** "cnpj" ou "cpf" (negócio informal: o documento é o CPF do responsável). */
+  tipoDocumento: text("tipo_documento").$type<"cnpj" | "cpf">().notNull().default("cnpj"),
+  /** Nome completo do responsável (obrigatório quando é CPF). */
+  responsavelNome: text("responsavel_nome"),
+  /** Quando o responsável sem CNPJ aceitou a declaração de responsabilidade. */
+  declaracaoEm: timestamp("declaracao_em", { withTimezone: true }),
   telefone: text("telefone").notNull(),
   endereco: text("endereco").notNull(),
   bairro: text("bairro").notNull(),
@@ -261,6 +267,12 @@ export const produtos = pgTable("produtos", {
    * null = não vende como retornável.
    */
   precoLiquidoCentavos: integer("preco_liquido_centavos"),
+  /** Também vende em embalagem fechada: "fardo" ou "caixa". null = só unidade. */
+  embalagemTipo: text("embalagem_tipo").$type<"fardo" | "caixa">(),
+  /** Quantas unidades vêm na embalagem (2 a 200). */
+  embalagemUnidades: integer("embalagem_unidades"),
+  /** Preço da embalagem inteira. */
+  embalagemPrecoCentavos: integer("embalagem_preco_centavos"),
   disponivel: boolean("disponivel").notNull().default(true),
   ordem: integer("ordem").notNull().default(0),
   /** Foto do produto (data URL JPEG, já reduzida no celular). Servida em /f/produto/<id>. */
@@ -386,6 +398,8 @@ export const itensPedido = pgTable("itens_pedido", {
   precoCheioCentavos: integer("preco_cheio_centavos"),
   /** Quantos cascos o cliente não entregou (cobrados pelo preço normal). */
   cascosFaltaram: integer("cascos_faltaram").notNull().default(0),
+  /** Unidades de estoque por item: 1 na unidade; no fardo/caixa, quantas vêm nele. */
+  unidadesPorItem: integer("unidades_por_item").notNull().default(1),
 });
 
 /** Linha do tempo do pedido (seção 3 — status). */

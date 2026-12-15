@@ -8,6 +8,8 @@ import Link from "next/link";
 import { situacaoDaLoja } from "@/lib/planos-app";
 import BotaoInstalar from "@/components/BotaoInstalar";
 import { mostrarGuia } from "../guia-actions";
+import FormCnpj from "./FormCnpj";
+import { documentoDaLoja } from "@/lib/documento";
 
 export const metadata: Metadata = { title: "Ajustes da loja" };
 
@@ -83,12 +85,18 @@ export default async function Ajustes() {
           </p>
           <BotaoInstalar nome="ÁguaPrajá" />
         </section>
+        {loja.tipoDocumento === "cpf" ? (
+          <FormCnpj cpfMascarado={documentoDaLoja(loja)} />
+        ) : (
+          <p className="text-sm text-tinta-suave">Documento da loja: {documentoDaLoja(loja)}</p>
+        )}
         <FormAjustes
           fazEntrega={loja.fazEntrega}
           fazRetirada={loja.fazRetirada}
           raioKm={loja.raioKm}
           taxaEntregaCentavos={loja.taxaEntregaCentavos}
           vendeAlcool={loja.vendeAlcool}
+          semCnpj={loja.tipoDocumento === "cpf"}
           confirmaAutomatico={loja.confirmaAutomatico}
           regras={loja.regrasHorario}
         />

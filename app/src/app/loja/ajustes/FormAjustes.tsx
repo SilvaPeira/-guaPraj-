@@ -22,16 +22,18 @@ type Props = {
   raioKm: number;
   taxaEntregaCentavos: number;
   vendeAlcool: boolean;
+  /** Loja sem CNPJ (CPF do responsável): não pode vender álcool. */
+  semCnpj: boolean;
   confirmaAutomatico: boolean;
   regras: RegrasHorario;
 };
 
 const reais = (c: number) => (c / 100).toFixed(2).replace(".", ",");
 
-function Marcar({ nome, rotulo, ligado, children }: { nome: string; rotulo: string; ligado: boolean; children?: React.ReactNode }) {
+function Marcar({ nome, rotulo, ligado, bloqueado = false, children }: { nome: string; rotulo: string; ligado: boolean; bloqueado?: boolean; children?: React.ReactNode }) {
   return (
     <label className="escolha items-start">
-      <input type="checkbox" name={nome} defaultChecked={ligado} className="mt-1 h-5 w-5 shrink-0 accent-verde" />
+      <input type="checkbox" name={nome} defaultChecked={ligado} disabled={bloqueado} className="mt-1 h-5 w-5 shrink-0 accent-verde" />
       <span className="flex flex-col gap-0.5">
         <span className="font-semibold">{rotulo}</span>
         {children && <span className="text-sm text-tinta-suave">{children}</span>}
@@ -135,8 +137,10 @@ export default function FormAjustes(p: Props) {
 
       <section className="cartao pilha">
         <h2 className="titulo-secao">Bebida alcoólica</h2>
-        <Marcar nome="vendeAlcool" rotulo="Vendo bebidas alcoólicas (18+)" ligado={p.vendeAlcool}>
-          Tenho alvará, e o entregador confere documento com foto. Ao desligar, os itens alcoólicos saem do catálogo.
+        <Marcar nome="vendeAlcool" rotulo="Vendo bebidas alcoólicas (18+)" ligado={p.vendeAlcool && !p.semCnpj} bloqueado={p.semCnpj}>
+          {p.semCnpj
+            ? "Precisa de CNPJ: o alvará para bebida alcoólica exige CNPJ. Informe o CNPJ da loja acima para liberar."
+            : "Tenho alvará, e o entregador confere documento com foto. Ao desligar, os itens alcoólicos saem do catálogo."}
         </Marcar>
       </section>
 
