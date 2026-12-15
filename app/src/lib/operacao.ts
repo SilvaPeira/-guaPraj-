@@ -1,12 +1,14 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { and, asc, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, notInArray, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { cobrarCascosDeBebida, devolverEstoque, ErroPedido, gerarEntregas } from "./pedidos";
 import { exigirUsuario } from "./sessao";
 import { agoraLocal, somarDias } from "./tempo";
 import { proximosStatus, type StatusPedido } from "./status";
 import { estornarCancelados } from "./mercadopago";
+import { cascosNaEntrega, trocaNoLocal } from "./cascos-loja";
+import type { EstadoCasco } from "./cascos";
 export { proximosStatus };
 
 type Db = Awaited<ReturnType<typeof getDb>>;
@@ -58,8 +60,14 @@ export async function agendaDoDia(db: Db, lojaId: string, data: string) {
     .orderBy(asc(schema.pedidos.horaInicio), asc(schema.enderecos.bairro));
   const ids = linhas.map((l) => l.p.id);
   const itens = ids.length ? await db.select().from(schema.itensPedido).where(inArray(schema.itensPedido.pedidoId, ids)) : [];
+  // Entregas de plano em empresa com cascos no local.
+  const assin = [...new Set(linhas.map((l) => l.p.assinaturaId).filter((x): x is string => !!x))];
+  const locais = assin.length
+    ? await db.select().from(schema.locaisCasco).where(and(inArray(schema.locaisCasco.assinaturaId, assin), isNull(schema.locaisCasco.encerradoEm)))
+    : [];
   return linhas.map((l) => ({
     ...l.p,
+    local: (l.p.origem === "plano" && locais.find((x) => x.assinaturaId === l.p.assinaturaId)) || null,
     cliente: l.cliente,
     endereco: l.end,
     itens: itens.filter((i) => i.pedidoId === l.p.id),
@@ -104,6 +112,8 @@ export type Conclusao = {
   pagamentoRecebido?: boolean;
   motivo?: string;
   codigoRetirada?: string;
+  /** Entrega do plano num local com cascos: estado dos cascos visto pelo entregador. */
+  estadoLocal?: EstadoCasco;
 };
 
 /** Muda o status de um ou mais pedidos da loja (atualização em lote). Devolve os ids que mudaram. */
@@ -141,10 +151,11 @@ export async function mudarStatus(lojaId: string, porUsuarioId: string, pedidoId
         // Cascos: o que não voltou fica "em mãos" do cliente (comodato).
         const recolhidos = Math.max(0, Math.min(c.cascosRecolhidos ?? p.cascosTroca, p.cascosTroca));
         const faltam = p.cascosTroca - recolhidos;
-        if (faltam > 0) {
-          await tx.insert(schema.movimentosCasco).values({ lojaId, clienteId: p.clienteId, pedidoId: p.id, delta: faltam, nota: "Não devolveu na entrega" });
-          nota = `${faltam} casco(s) não recolhido(s)`;
-        }
+        if (faltam > 0) nota = `${faltam} casco(s) não recolhido(s)`;
+        // Comodato/aluguel do pedido vira empréstimo; o que não voltou na troca fica "com o cliente".
+        await cascosNaEntrega(tx, p, faltam, porUsuarioId);
+        // Entrega do plano num local da empresa: anota a troca (e o estado dos cascos).
+        if (p.assinaturaId && p.origem === "plano") await trocaNoLocal(tx, p.assinaturaId, porUsuarioId, c.estadoLocal);
       }
       if (novo === "nao_entregue") {
         mudanca.motivo = c.motivo || "Cliente não estava em casa";
@@ -190,23 +201,3 @@ export async function reagendar(lojaId: string, porUsuarioId: string, pedidoId: 
   });
 }
 
-/** Cascos da loja que estão com clientes (comodato). */
-export async function cascosEmMaos(db: Db, lojaId: string) {
-  return db
-    .select({
-      clienteId: schema.movimentosCasco.clienteId,
-      nome: schema.usuarios.nome,
-      telefone: schema.usuarios.telefone,
-      total: sql<number>`sum(${schema.movimentosCasco.delta})::int`,
-    })
-    .from(schema.movimentosCasco)
-    .innerJoin(schema.usuarios, eq(schema.usuarios.id, schema.movimentosCasco.clienteId))
-    .where(eq(schema.movimentosCasco.lojaId, lojaId))
-    .groupBy(schema.movimentosCasco.clienteId, schema.usuarios.nome, schema.usuarios.telefone)
-    .having(sql`sum(${schema.movimentosCasco.delta}) <> 0`);
-}
-
-export async function registrarCasco(lojaId: string, clienteId: string, delta: number, nota: string) {
-  const db = await getDb();
-  await db.insert(schema.movimentosCasco).values({ lojaId, clienteId, delta, nota });
-}

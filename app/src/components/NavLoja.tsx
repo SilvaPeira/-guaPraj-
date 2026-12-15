@@ -12,6 +12,14 @@ const ITENS = [
   { href: "/loja/ajustes", rotulo: "Ajustes", d: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12h2M3 12h2M12 3v2M12 19v2M17 7l1.5-1.5M5.5 18.5L7 17M17 17l1.5 1.5M5.5 5.5L7 7" },
 ];
 
+/** Gestão: no computador ficam na barra lateral; no celular seguem como cartões no fim da Agenda. */
+const GESTAO = [
+  { href: "/loja/cascos", rotulo: "Cascos", d: "M9 2h6v3l2 2v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V7l2-2zM7 11h10" },
+  { href: "/loja/financeiro", rotulo: "Financeiro", d: "M3 3v18h18M7 15l4-4 3 3 5-6" },
+  { href: "/loja/equipe", rotulo: "Entregadores", d: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6" },
+  { href: "/loja/divulgar", rotulo: "Divulgar", d: "M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14" },
+];
+
 export default function NavLoja({ aConfirmar = 0 }: { aConfirmar?: number }) {
   const atual = usePathname();
   return (
@@ -43,6 +51,22 @@ export default function NavLoja({ aConfirmar = 0 }: { aConfirmar?: number }) {
                     </span>
                   )}
                 </span>
+              </Link>
+            </li>
+          );
+        })}
+        <li className="hidden lg:mt-4 lg:block lg:px-3 lg:pb-1 lg:text-xs lg:font-bold lg:uppercase lg:tracking-wide lg:text-white/60" aria-hidden="true">
+          Gestão
+        </li>
+        {GESTAO.map((i) => {
+          const ativo = atual.startsWith(i.href);
+          return (
+            <li key={i.href} className="hidden lg:block">
+              <Link href={i.href} aria-current={ativo ? "page" : undefined} className={`menu-app-item ${ativo ? "lg:text-white" : "lg:text-white/80"}`}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d={i.d} />
+                </svg>
+                {i.rotulo}
               </Link>
             </li>
           );

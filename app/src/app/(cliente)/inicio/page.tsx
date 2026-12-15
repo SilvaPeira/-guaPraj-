@@ -16,6 +16,8 @@ import Sininho from "@/components/Sininho";
 import AtivarAvisos from "@/components/AtivarAvisos";
 import BotaoInstalar from "@/components/BotaoInstalar";
 import { chavePublicaPush, naoLidos } from "@/lib/notificar";
+import { cascosDoCliente } from "@/lib/cascos-loja";
+import { mesesDeAluguelEmAberto, NOME_MODALIDADE } from "@/lib/cascos";
 
 export const metadata: Metadata = { title: "Início" };
 
@@ -40,6 +42,8 @@ export default async function Inicio() {
     .where(and(eq(schema.assinaturas.clienteId, u.id), inArray(schema.assinaturas.status, ["ativa", "pausada", "cancelada"])))
     .orderBy(desc(schema.assinaturas.criadoEm))
     .limit(1);
+  const cascos = await cascosDoCliente(db, u.id);
+  const hojeCasco = agoraLocal().data;
   const ciclo = assinatura ? await galoesNoCiclo(db, assinatura.a) : null;
 
   const proximos = await db
@@ -193,6 +197,33 @@ export default async function Inicio() {
             ) : null}
           </p>
         </div>
+        {cascos.length > 0 && (
+          <section className="cartao pilha" aria-labelledby="t-cascos">
+            <h2 id="t-cascos" className="font-bold">
+              Cascos da loja com você
+            </h2>
+            <ul className="divide-y divide-borda text-sm">
+              {cascos.map(({ e, loja }) => {
+                const venceu = !!e.prazo && e.prazo < hojeCasco;
+                const emAberto = e.modalidade === "aluguel" ? mesesDeAluguelEmAberto(e.pagoAte, hojeCasco) : 0;
+                return (
+                  <li key={e.id} className="py-2">
+                    <b>
+                      {e.qtd} casco(s) · {loja}
+                    </b>
+                    <span className="block text-tinta-suave">
+                      {NOME_MODALIDADE[e.modalidade]}
+                      {e.prazo ? ` · devolver até ${dataBonita(e.prazo)}` : ""}
+                      {e.modalidade === "aluguel" && e.valorMensalCentavos ? ` · ${formatarReais(e.valorMensalCentavos * e.qtd)}/mês` : ""}
+                    </span>
+                    {venceu && <span className="block font-semibold text-terra-esc">O prazo para devolver venceu. Combine a devolução com a loja.</span>}
+                    {emAberto > 0 && <span className="block font-semibold text-terra-esc">{emAberto} mês(es) de aluguel em aberto.</span>}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
       </main>
     </>
   );

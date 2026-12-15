@@ -45,6 +45,13 @@ export default async function Ajustes() {
           </span>
           <span aria-hidden="true">›</span>
         </Link>
+        <Link href="/loja/cascos/regras" className="cartao flex items-center justify-between gap-2">
+          <span>
+            <b className="block">Cascos: comodato, aluguel e validade</b>
+            <span className="text-sm text-tinta-suave">Empréstimo e aluguel de cascos, prazos, caução e validade dos galões</span>
+          </span>
+          <span aria-hidden="true">›</span>
+        </Link>
         <Link href="/loja/ajuda" className="cartao flex items-center justify-between gap-2">
           <span>
             <b className="block">Aprenda a usar</b>

@@ -21,6 +21,10 @@ export type CartaoPedido = {
   pagoPeloApp: boolean;
   cascosTroca: number;
   cascosComprados: number;
+  /** Cascos que a loja empresta (comodato) ou aluga neste pedido: vão cheios e não voltam vazios. */
+  emprestimoCasco: { modalidade: "comodato" | "aluguel"; qtd: number } | null;
+  /** Entrega do plano numa empresa com cascos da loja no local. */
+  local: { onde: string; qtd: number; noBebedouro: boolean } | null;
   temAlcool: boolean;
   motivo: string | null;
   codigoRetirada: string | null;
@@ -218,6 +222,17 @@ function Cartao({
           <span className="selo selo-rio">Bebida retornável: receber {p.itens.reduce((t, i) => t + i.cascos, 0)} casco(s)</span>
         )}
         {p.cascosComprados > 0 && <span className="selo selo-cinza">{p.cascosComprados} casco(s) vendido(s)</span>}
+        {p.emprestimoCasco && (
+          <span className="selo selo-cinza">
+            {p.emprestimoCasco.qtd} casco(s) {p.emprestimoCasco.modalidade === "comodato" ? "emprestado(s)" : "alugado(s)"} da loja
+          </span>
+        )}
+        {p.local && (
+          <span className="selo selo-rio">
+            Local: {p.local.onde}
+            {p.local.noBebedouro ? " · colocar no bebedouro" : ""}
+          </span>
+        )}
         {p.temAlcool && <span className="selo selo-acai">18+: conferir documento</span>}
         {p.totalCentavos > 0 && p.status !== "cancelado" && (
           <span className={`selo ${p.statusPagamento === "pago" ? "selo-verde" : "selo-terra"}`}>
@@ -338,6 +353,18 @@ function Cartao({
             <label className="campo">
               Cascos vazios recolhidos (de {p.cascosTroca})
               <input className="entrada" type="number" name="cascosRecolhidos" min={0} max={p.cascosTroca} defaultValue={p.cascosTroca} />
+            </label>
+          )}
+          {p.local && (
+            <label className="campo">
+              Estado dos cascos no local
+              <select className="entrada" name="estadoLocal" defaultValue="">
+                <option value="">Não verifiquei</option>
+                <option value="bom">Bom</option>
+                <option value="amassado">Amassado</option>
+                <option value="sujo">Sujo</option>
+                <option value="vencido">Vencido</option>
+              </select>
             </label>
           )}
           {p.modo === "retirada" && p.codigoRetirada && (

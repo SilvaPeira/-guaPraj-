@@ -6,6 +6,7 @@ import { proximasEntregas, validarHorario } from "./agenda";
 import { distanciaKm, RAIO_RETIRADA_KM } from "./geo";
 import { ErroPedido, fimDoCiclo, gerarEntregas, reativarCiclo, removerEntregasFuturas, temVaga, textoAceite } from "./pedidos";
 import { agoraLocal, somarDias } from "./tempo";
+import { recolherLocaisDoPlano } from "./cascos-loja";
 import { aceitaNovoAssinante, lojaNoAr } from "./planos-app";
 
 export type DadosAgenda = Omit<AgendaPlano, "primeiraData">;
@@ -158,6 +159,8 @@ export async function cancelarAssinatura(clienteId: string, id: string) {
   await db.transaction(async (tx) => {
     await removerEntregasFuturas(tx, a.id, somarDias(validaAte, 1));
     await tx.update(schema.assinaturas).set({ status: "cancelada", canceladaEm: new Date(), validaAte }).where(eq(schema.assinaturas.id, a.id));
+    // Cascos deixados no local da empresa: recolher até 7 dias depois da última entrega.
+    await recolherLocaisDoPlano(tx, a.id, validaAte);
   });
   return validaAte;
 }

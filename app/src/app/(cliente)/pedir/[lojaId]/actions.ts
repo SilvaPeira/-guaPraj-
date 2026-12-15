@@ -32,6 +32,11 @@ export async function fazerPedido(_: EstadoPedido, form: FormData): Promise<Esta
   }
   const galoes = inteiro(form.get("galoes"));
   const cascosComprados = form.get("casco") === "comprar" ? inteiro(form.get("cascosComprar")) : 0;
+  const modCasco = form.get("casco");
+  const emprestimo =
+    modCasco === "comodato" || modCasco === "aluguel"
+      ? { modalidade: modCasco as "comodato" | "aluguel", qtd: inteiro(form.get("cascosComprar")), aceitouTermo: form.get("aceitoTermo") === "on" }
+      : null;
 
   let id: string;
   try {
@@ -47,6 +52,7 @@ export async function fazerPedido(_: EstadoPedido, form: FormData): Promise<Esta
       fim: String(form.get("fim") ?? ""),
       galoes,
       cascosComprados,
+      emprestimo,
       itens,
       formaPagamento: form.get("pagamento") === "online" ? "online" : "na_entrega",
       meio: (["dinheiro", "pix", "cartao"] as const).find((m) => m === form.get("meio")) ?? null,

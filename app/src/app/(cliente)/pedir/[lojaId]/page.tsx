@@ -12,6 +12,8 @@ import { Topo, Vazio } from "@/components/ui";
 import { aceitaOnline } from "@/lib/mercadopago";
 import { ehExtra, recursosDaLoja, lojaNoAr } from "@/lib/planos-app";
 import FormPedido from "./FormPedido";
+import { aluguelLigado, comodatoLigado, type RegrasCasco } from "@/lib/cascos";
+import { emprestadosAoCliente } from "@/lib/cascos-loja";
 import { urlFoto } from "@/components/FotoProduto";
 
 export const metadata: Metadata = { title: "Fazer pedido" };
@@ -47,6 +49,13 @@ export default async function Pedir({ params, searchParams }: PageProps<"/pedir/
   const produtos = await db.select().from(schema.produtos).where(eq(schema.produtos.lojaId, loja.id)).orderBy(asc(schema.produtos.ordem), asc(schema.produtos.nome));
   const galao = produtos.find((p) => p.categoria === "agua_galao" && podeVender(p));
   const casco = produtos.find((p) => p.categoria === "casco" && podeVender(p));
+  // Comodato/aluguel do casco: só o que a loja ligou, e quantos o cliente já tem.
+  const rc = loja.regrasCasco ?? {};
+  const regrasCasco: RegrasCasco = { comodato: comodatoLigado(rc) ? rc.comodato : undefined, aluguel: aluguelLigado(rc) ? rc.aluguel : undefined };
+  const jaEmprestados = {
+    comodato: regrasCasco.comodato ? await emprestadosAoCliente(db, loja.id, usuario.id, "comodato") : 0,
+    aluguel: regrasCasco.aluguel ? await emprestadosAoCliente(db, loja.id, usuario.id, "aluguel") : 0,
+  };
   const { produtosExtras } = await recursosDaLoja(loja.id);
   const mapa = await mapaCategorias();
   const extras = produtos
@@ -91,6 +100,8 @@ export default async function Pedir({ params, searchParams }: PageProps<"/pedir/
             assinaturaId={assinaturaId}
             precoGalaoCentavos={precoGalaoPlano ?? galao?.precoCentavos ?? 0}
             precoCascoCentavos={casco?.precoCentavos ?? null}
+            regrasCasco={regrasCasco}
+            jaEmprestados={jaEmprestados}
             produtos={extras}
             podeEntregar={podeEntregar}
             podeRetirar={podeRetirar}

@@ -8,6 +8,7 @@ import FotoProduto from "@/components/FotoProduto";
 import Link from "next/link";
 import { enviarSemLimpar } from "@/lib/formulario";
 import { descricaoEmbalagem, type DadosEmbalagem } from "@/lib/embalagem";
+import { aluguelLigado, comodatoLigado, termoCasco, type RegrasCasco } from "@/lib/cascos";
 import { chaveItem, lerCarrinho, lerChave, limparCarrinho, salvarCarrinho, type Carrinho } from "@/lib/carrinho";
 
 export type ProdutoVenda = {
@@ -55,6 +56,9 @@ type Props = {
   pagaOnline: boolean;
   /** A loja cadastrou chave Pix (o cliente vê a chave e o copia e cola ao confirmar). */
   temPix?: boolean;
+  /** Regras de comodato/aluguel do casco (só o que a loja ligou) e quantos o cliente já tem. */
+  regrasCasco?: RegrasCasco;
+  jaEmprestados?: { comodato: number; aluguel: number };
 };
 
 const brl = (c: number) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -123,8 +127,21 @@ function FormPedidoCarrinho(p: Props & { carrinhoInicial: Carrinho | null }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [qtd, galoes, estado]);
   const [modo, setModo] = useState<"entrega" | "retirada">(p.podeEntregar ? "entrega" : "retirada");
-  const [casco, setCasco] = useState<"tenho" | "comprar">("tenho");
+  const [casco, setCasco] = useState<"tenho" | "comprar" | "comodato" | "aluguel">("tenho");
   const [cascosComprar, setCascosComprar] = useState(1);
+  const [aceitoTermo, setAceitoTermo] = useState(false);
+  const rc = p.regrasCasco ?? {};
+  const temComodato = comodatoLigado(rc);
+  const temAluguel = aluguelLigado(rc);
+  // Quantos cascos o cliente ainda pode pegar (limite da loja menos os que já estão com ele).
+  const restante = (m: "comodato" | "aluguel") => {
+    const lim = m === "comodato" ? rc.comodato?.limitePorCliente : rc.aluguel?.limitePorCliente;
+    return lim === null || lim === undefined ? galoes : Math.max(0, Math.min(galoes, lim - (p.jaEmprestados?.[m] ?? 0)));
+  };
+  const emprestimo = casco === "comodato" || casco === "aluguel" ? casco : null;
+  const maxCascos = emprestimo ? restante(emprestimo) : galoes;
+  const nEmp = emprestimo ? Math.min(cascosComprar, maxCascos) : 0;
+  const porCascoEmp = casco === "comodato" ? (rc.comodato?.caucaoCentavos ?? 0) : casco === "aluguel" ? (rc.aluguel?.valorMensalCentavos ?? 0) : 0;
   // O horário escolhido vale para o modo em que foi escolhido; trocar entrega/retirada volta ao padrão daquele modo.
   const [escolha, setEscolha] = useState<{ modo: "entrega" | "retirada"; v: ValorHorario } | null>(null);
   const horario = escolha?.modo === modo ? escolha.v : valorInicialPedido(p.regras, p.datas, modo === "entrega");
@@ -137,14 +154,15 @@ function FormPedidoCarrinho(p: Props & { carrinhoInicial: Carrinho | null }) {
   const temAlcool = linhas.some((l) => l.x.alcoolico);
   const nCascos = casco === "comprar" ? Math.min(cascosComprar, galoes) : 0;
   const gratis = Math.min(galoes, p.saldoGaloes ?? 0);
-  const subtotal = (galoes - gratis) * p.precoGalaoCentavos + linhas.reduce((s, l) => s + l.qtd * precoDe(l), 0) + nCascos * (p.precoCascoCentavos ?? 0);
+  const subtotal = (galoes - gratis) * p.precoGalaoCentavos + linhas.reduce((s, l) => s + l.qtd * precoDe(l), 0) + nCascos * (p.precoCascoCentavos ?? 0) + nEmp * porCascoEmp;
   const taxaEntrega = modo === "entrega" ? p.taxaEntregaCentavos : 0;
   const taxaHorario = modo === "entrega" && (horario?.tipo === "imediato" || horario?.tipo === "exato") ? p.regras.taxaExtraCentavos : 0;
   const total = subtotal + taxaEntrega + taxaHorario;
   const vazio = galoes === 0 && linhas.length === 0;
   const enviarForm = enviarSemLimpar(enviar);
   // Com algo a pagar, precisa escolher quando e como.
-  const falta = total > 0 && (!pagamento || !meio);
+  const faltaTermo = !!emprestimo && (nEmp === 0 || !aceitoTermo);
+  const falta = (total > 0 && (!pagamento || !meio)) || faltaTermo;
 
   return (
     <form
@@ -212,11 +230,38 @@ function FormPedidoCarrinho(p: Props & { carrinhoInicial: Carrinho | null }) {
                   Preciso comprar ({brl(p.precoCascoCentavos)})
                 </label>
               )}
+              {temComodato && (
+                <label className="escolha items-center p-2.5 text-sm">
+                  <input type="radio" name="casco" value="comodato" checked={casco === "comodato"} onChange={() => setCasco("comodato")} className="sr-only" />
+                  Pegar emprestado{rc.comodato?.caucaoCentavos ? ` (caução ${brl(rc.comodato.caucaoCentavos)})` : " (grátis)"}
+                </label>
+              )}
+              {temAluguel && (
+                <label className="escolha items-center p-2.5 text-sm">
+                  <input type="radio" name="casco" value="aluguel" checked={casco === "aluguel"} onChange={() => setCasco("aluguel")} className="sr-only" />
+                  Alugar ({brl(rc.aluguel!.valorMensalCentavos!)}/mês)
+                </label>
+              )}
             </div>
-            {casco === "comprar" && (
+            {casco !== "tenho" && maxCascos > 0 && (
               <div className="flex items-center justify-between">
                 <span className="text-sm">Quantos cascos?</span>
-                <Passo valor={Math.min(cascosComprar, galoes)} onChange={setCascosComprar} nome="cascosComprar" rotulo="cascos" max={galoes} min={1} />
+                <Passo valor={Math.min(cascosComprar, maxCascos)} onChange={setCascosComprar} nome="cascosComprar" rotulo="cascos" max={maxCascos} min={1} />
+              </div>
+            )}
+            {emprestimo && maxCascos === 0 && (
+              <p role="alert" className="aviso-erro text-sm">
+                Você já está com o limite de cascos da loja. Devolva algum ou escolha outra opção.
+              </p>
+            )}
+            {emprestimo && nEmp > 0 && (
+              <div className="pilha rounded-xl bg-fundo p-3 text-sm">
+                <b>Termo {emprestimo === "comodato" ? "de comodato" : "de aluguel"} do casco</b>
+                <p>{termoCasco(rc, emprestimo, p.lojaNome, nEmp)}</p>
+                <label className="flex items-start gap-2 font-semibold">
+                  <input type="checkbox" name="aceitoTermo" checked={aceitoTermo} onChange={(e) => setAceitoTermo(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-verde" />
+                  Li e aceito o termo
+                </label>
               </div>
             )}
           </div>
@@ -403,6 +448,20 @@ function FormPedidoCarrinho(p: Props & { carrinhoInicial: Carrinho | null }) {
                 <span>{brl(l.qtd * precoDe(l))}</span>
               </li>
             ))}
+            {nCascos > 0 && (
+              <li className="flex justify-between gap-2">
+                <span>{nCascos}× Casco (compra)</span>
+                <span>{brl(nCascos * (p.precoCascoCentavos ?? 0))}</span>
+              </li>
+            )}
+            {nEmp > 0 && (
+              <li className="flex justify-between gap-2">
+                <span>
+                  {nEmp}× Casco {emprestimo === "comodato" ? `emprestado${porCascoEmp ? " (caução)" : ""}` : "alugado (1º mês)"}
+                </span>
+                <span>{brl(nEmp * porCascoEmp)}</span>
+              </li>
+            )}
           </ul>
         )}
         <div className="flex justify-between text-sm">
@@ -432,7 +491,9 @@ function FormPedidoCarrinho(p: Props & { carrinhoInicial: Carrinho | null }) {
         {enviando
           ? "Enviando…"
           : falta
-            ? !pagamento
+            ? faltaTermo && pagamento && meio
+              ? "Aceite o termo do casco"
+              : !pagamento
               ? "Escolha quando pagar"
               : "Escolha como pagar"
             : pagamento === "online"

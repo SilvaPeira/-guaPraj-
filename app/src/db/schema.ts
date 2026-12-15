@@ -1,6 +1,7 @@
 // Modelo de dados do ÁguaPrajá (MVP completo — seção 6 do plano).
 // Valores em dinheiro sempre em centavos (inteiro).
 import { sql } from "drizzle-orm";
+import type { RegrasCasco } from "../lib/cascos";
 import {
   boolean,
   date,
@@ -209,6 +210,10 @@ export const lojas = pgTable("lojas", {
   descontoMensalidade: smallint("desconto_mensalidade"),
   /** Último dia do desconto. Vazio = sem prazo. */
   descontoAte: date("desconto_ate"),
+  /** Cascos (vasilhames de galão): quantos a loja tem ao todo (vazio = não informou). */
+  cascosTotal: integer("cascos_total"),
+  /** Regras de comodato, aluguel e validade dos cascos (cada loja liga e define as suas). */
+  regrasCasco: jsonb("regras_casco").$type<RegrasCasco>().notNull().default({}),
   /** Plano escolhido sem cobrar até este dia (cortesia/teste). */
   gratisAte: date("gratis_ate"),
   /** Pix da loja (pagamento na entrega por Pix): chave, tipo e nome de quem recebe. */
@@ -363,6 +368,16 @@ export const pedidos = pgTable(
     statusPagamento: statusPagamento("status_pagamento").notNull().default("pendente"),
     cascosTroca: integer("cascos_troca").notNull().default(0),
     cascosComprados: integer("cascos_comprados").notNull().default(0),
+    /** Cascos que o cliente pegou emprestados (comodato) ou alugados neste pedido, com o termo aceito. */
+    emprestimoCasco: jsonb("emprestimo_casco").$type<{
+      modalidade: "comodato" | "aluguel";
+      qtd: number;
+      caucaoCentavos: number;
+      valorMensalCentavos: number | null;
+      prazoDias: number | null;
+      termo: string;
+      termoEm: string;
+    }>(),
     temAlcool: boolean("tem_alcool").notNull().default(false),
     documentoConferido: boolean("documento_conferido").notNull().default(false),
     codigoRetirada: text("codigo_retirada"),
@@ -417,13 +432,80 @@ export const eventosPedido = pgTable("eventos_pedido", {
 });
 
 /** Movimento de vasilhames: + cliente ficou com casco da loja, − devolveu. */
+/** Histórico de cascos: cada entrada, saída, devolução e baixa (delta > 0 = saiu da loja). */
 export const movimentosCasco = pgTable("movimentos_casco", {
   id: id(),
   lojaId: uuid("loja_id").notNull().references(() => lojas.id),
-  clienteId: uuid("cliente_id").notNull().references(() => usuarios.id),
+  /** Vazio nos lançamentos da própria loja (comprou cascos, deu baixa). */
+  clienteId: uuid("cliente_id").references(() => usuarios.id),
   pedidoId: uuid("pedido_id").references(() => pedidos.id),
   delta: integer("delta").notNull(),
   nota: text("nota"),
+  /** emprestimo | devolucao | compra | baixa | local | ajuste */
+  tipo: text("tipo").notNull().default("ajuste"),
+  porUsuarioId: uuid("por_usuario_id").references(() => usuarios.id),
+  criadoEm: criadoEm(),
+});
+
+/** Cascos da loja com um cliente: o que não voltou na troca, comodato ou aluguel. */
+export const emprestimosCasco = pgTable(
+  "emprestimos_casco",
+  {
+    id: id(),
+    lojaId: uuid("loja_id").notNull().references(() => lojas.id),
+    clienteId: uuid("cliente_id").notNull().references(() => usuarios.id),
+    pedidoId: uuid("pedido_id").references(() => pedidos.id),
+    modalidade: text("modalidade").$type<"pendente" | "comodato" | "aluguel">().notNull(),
+    /** Cascos ainda com o cliente. */
+    qtd: integer("qtd").notNull(),
+    /** Caução paga por casco (comodato). */
+    caucaoCentavos: integer("caucao_centavos").notNull().default(0),
+    valorMensalCentavos: integer("valor_mensal_centavos"),
+    inicio: date("inicio").notNull(),
+    /** Devolver até (vazio = sem prazo). */
+    prazo: date("prazo"),
+    /** Aluguel: último dia já pago. */
+    pagoAte: date("pago_ate"),
+    termo: text("termo"),
+    termoEm: timestamp("termo_em", { withTimezone: true }),
+    fechadoEm: timestamp("fechado_em", { withTimezone: true }),
+    criadoEm: criadoEm(),
+  },
+  (t) => [index("emprestimos_casco_loja_idx").on(t.lojaId, t.fechadoEm)],
+);
+
+/** Local onde a loja deixa cascos (empresa do plano mensal), sem aluguel enquanto o plano estiver ativo. */
+export const locaisCasco = pgTable("locais_casco", {
+  id: id(),
+  lojaId: uuid("loja_id").notNull().references(() => lojas.id),
+  clienteId: uuid("cliente_id").notNull().references(() => usuarios.id),
+  assinaturaId: uuid("assinatura_id").references(() => assinaturas.id),
+  /** Onde fica: "Recepção, bebedouro do 2º andar". */
+  onde: text("onde").notNull(),
+  qtd: integer("qtd").notNull(),
+  /** O entregador coloca o galão no bebedouro. */
+  noBebedouro: boolean("no_bebedouro").notNull().default(false),
+  /** Validade e estado do lote (quando a loja não controla casco a casco). */
+  validadeLote: date("validade_lote"),
+  estadoLote: text("estado_lote").notNull().default("bom"),
+  ultimaTrocaEm: timestamp("ultima_troca_em", { withTimezone: true }),
+  ultimaTrocaPorId: uuid("ultima_troca_por_id").references(() => usuarios.id),
+  /** Plano cancelado: recolher os cascos até esta data. */
+  recolherAte: date("recolher_ate"),
+  encerradoEm: timestamp("encerrado_em", { withTimezone: true }),
+  criadoEm: criadoEm(),
+});
+
+/** Cascos de um local, um a um (quando a loja controla a validade por casco). */
+export const cascosLocal = pgTable("cascos_local", {
+  id: id(),
+  localId: uuid("local_id")
+    .notNull()
+    .references(() => locaisCasco.id, { onDelete: "cascade" }),
+  /** Número ou etiqueta do casco (opcional). */
+  codigo: text("codigo"),
+  validade: date("validade"),
+  estado: text("estado").notNull().default("bom"),
   criadoEm: criadoEm(),
 });
 

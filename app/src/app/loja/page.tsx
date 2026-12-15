@@ -147,10 +147,11 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
             <span aria-hidden="true">›</span>
           </Link>
         )}
-        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        {/* No computador esses atalhos ficam na barra lateral (Gestão). */}
+        <div className="grid grid-cols-2 gap-2 lg:hidden">
           <Atalho href="/loja/divulgar" titulo="Divulgar" texto="Traga clientes para o app" icone="megafone" tom="acai" />
           <Atalho href="/loja/financeiro" titulo="Financeiro" texto="Recebido, pendências, avaliações" icone="grafico" tom="sucesso" />
-          <Atalho href="/loja/cascos" titulo="Cascos" texto="Vasilhames com clientes" icone="casco" tom="rio" />
+          <Atalho href="/loja/cascos" titulo="Cascos" texto="Estoque, empréstimos e locais" icone="casco" tom="rio" />
           <Atalho href="/loja/equipe" titulo="Entregadores" texto="Quem faz as entregas" icone="pessoas" tom="azul" />
         </div>
       </main>

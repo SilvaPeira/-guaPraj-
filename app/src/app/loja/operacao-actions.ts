@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { and, eq, inArray, isNull, notInArray } from "drizzle-orm";
 import { schema } from "@/db";
 import { ErroPedido } from "@/lib/pedidos";
-import { exigirOperador, mudarStatus, reagendar, registrarCasco } from "@/lib/operacao";
+import { exigirOperador, mudarStatus, reagendar } from "@/lib/operacao";
 import { normalizarTelefone } from "@/lib/telefone";
 import { avisarCliente, avisarVarios, type Evento } from "@/lib/avisos";
 import { atribuirAoUnico, avisarEntregador } from "@/lib/entregadores";
@@ -54,6 +54,7 @@ export async function mudarStatusAcao(_: EstadoOperacao, form: FormData): Promis
       pagamentoRecebido: form.get("pagamentoRecebido") !== "nao",
       motivo: String(form.get("motivo") ?? "").trim().slice(0, 120) || undefined,
       codigoRetirada: form.get("codigoRetirada") === null ? undefined : String(form.get("codigoRetirada")).trim(),
+      estadoLocal: (["bom", "amassado", "sujo", "vencido"] as const).find((e) => e === form.get("estadoLocal")),
     });
     if (!ehDono && mudaram.length) {
       // Quem saiu com a entrega sem dono fica sendo o entregador dela.
@@ -84,15 +85,6 @@ export async function reagendarAcao(_: EstadoOperacao, form: FormData): Promise<
     if (e instanceof ErroPedido) return { erro: e.message };
     throw e;
   }
-}
-
-export async function cascoAcao(form: FormData) {
-  const { loja, ehDono } = await exigirOperador();
-  if (!ehDono) return;
-  const delta = Number(form.get("delta"));
-  if (!Number.isInteger(delta) || delta === 0 || Math.abs(delta) > 50) return;
-  await registrarCasco(loja.id, String(form.get("clienteId")), delta, delta < 0 ? "Devolvido na loja" : "Ajuste da loja");
-  revalidatePath("/loja/cascos");
 }
 
 // ───────── Quem faz cada entrega ─────────

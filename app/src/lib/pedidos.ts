@@ -9,6 +9,8 @@ export { textoAceite } from "./agenda";
 import { podeVender } from "./catalogo";
 import { cascosDoItem, dadosEmbalagem, descricaoEmbalagem, diferencaPorCasco, nomeSemRetornavel } from "./embalagem";
 import { distanciaKm } from "./geo";
+import { aluguelLigado, comodatoLigado, termoCasco } from "./cascos";
+import { emprestadosAoCliente } from "./cascos-loja";
 import { agoraLocal, deMinutos, somarDias } from "./tempo";
 
 type Db = Awaited<ReturnType<typeof getDb>>;
@@ -46,6 +48,8 @@ export type NovoPedido = {
   fim: string;
   galoes: number;
   cascosComprados: number;
+  /** Cascos emprestados pela loja (comodato) ou alugados, no lugar da troca; termo aceito pelo cliente. */
+  emprestimo?: { modalidade: "comodato" | "aluguel"; qtd: number; aceitouTermo: boolean } | null;
   itens: {
     produtoId: string;
     qtd: number;
@@ -174,6 +178,36 @@ export async function criarPedido(n: NovoPedido): Promise<{ id: string; numero: 
       if (!casco) throw new ErroPedido("A loja não vende casco pelo app.");
       linhas.push({ produto: casco, qtd: cascosComprados, preco: casco.precoCentavos });
     }
+    // Comodato ou aluguel do casco: confere as regras da loja e o termo; caução ou 1º mês entram no pedido.
+    const extras: { nome: string; qtd: number; preco: number }[] = [];
+    let emprestimoCasco: (typeof schema.pedidos.$inferInsert)["emprestimoCasco"] = null;
+    const qtdEmp = n.emprestimo ? Math.max(0, Math.min(n.emprestimo.qtd, n.galoes - cascosComprados)) : 0;
+    if (n.emprestimo && qtdEmp > 0) {
+      const r = loja.regrasCasco;
+      const mod = n.emprestimo.modalidade;
+      if (mod === "comodato" ? !comodatoLigado(r) : !aluguelLigado(r)) throw new ErroPedido("A loja não oferece essa opção de casco.");
+      if (!n.emprestimo.aceitouTermo) throw new ErroPedido("Para pegar o casco da loja, leia e aceite o termo.");
+      const limite = mod === "comodato" ? r.comodato!.limitePorCliente : r.aluguel!.limitePorCliente;
+      if (limite !== null && limite !== undefined) {
+        const ja = await emprestadosAoCliente(tx, loja.id, n.clienteId, mod);
+        if (ja + qtdEmp > limite) {
+          throw new ErroPedido(`A loja empresta até ${limite} casco(s) por cliente${ja ? ` e você já tem ${ja}` : ""}.`);
+        }
+      }
+      const caucao = mod === "comodato" ? (r.comodato!.caucaoCentavos ?? 0) : 0;
+      const mensal = mod === "aluguel" ? r.aluguel!.valorMensalCentavos! : null;
+      if (caucao > 0) extras.push({ nome: "Caução do casco (comodato, devolvida na devolução)", qtd: qtdEmp, preco: caucao });
+      if (mensal) extras.push({ nome: "Aluguel do casco (1º mês)", qtd: qtdEmp, preco: mensal });
+      emprestimoCasco = {
+        modalidade: mod,
+        qtd: qtdEmp,
+        caucaoCentavos: caucao,
+        valorMensalCentavos: mensal,
+        prazoDias: mod === "comodato" ? r.comodato!.prazoDias : null,
+        termo: termoCasco(r, mod, loja.nome, qtdEmp),
+        termoEm: new Date().toISOString(),
+      };
+    }
     if (!linhas.length) throw new ErroPedido("Seu pedido está vazio.");
     const temAlcool = linhas.some((l) => l.produto.alcoolico);
     if (temAlcool && !n.declarou18) throw new ErroPedido("Para bebida alcoólica, confirme que você tem 18 anos ou mais.");
@@ -191,7 +225,7 @@ export async function criarPedido(n: NovoPedido): Promise<{ id: string; numero: 
       l.produto = { ...l.produto, estoque: r[0].estoque };
     }
 
-    const subtotal = linhas.reduce((s, l) => s + l.preco * l.qtd, 0);
+    const subtotal = linhas.reduce((s, l) => s + l.preco * l.qtd, 0) + extras.reduce((s, x) => s + x.preco * x.qtd, 0);
     const taxaEntrega = n.modo === "entrega" ? loja.taxaEntregaCentavos : 0;
     const taxaHorario = n.modo === "entrega" && (n.tipoHorario === "imediato" || n.tipoHorario === "exato") ? loja.regrasHorario.taxaExtraCentavos : 0;
     const totalPedido = subtotal + taxaEntrega + taxaHorario;
@@ -219,8 +253,9 @@ export async function criarPedido(n: NovoPedido): Promise<{ id: string; numero: 
         formaPagamento: n.formaPagamento,
         meioEscolhido: totalPedido > 0 ? (n.meio ?? null) : null,
         trocoParaCentavos: totalPedido > 0 && n.meio === "dinheiro" ? (n.trocoParaCentavos ?? null) : null,
-        cascosTroca: n.galoes - cascosComprados,
+        cascosTroca: n.galoes - cascosComprados - qtdEmp,
         cascosComprados,
+        emprestimoCasco,
         temAlcool,
         codigoRetirada: n.modo === "retirada" ? String(randomInt(1000, 10000)) : null,
       })
@@ -239,6 +274,9 @@ export async function criarPedido(n: NovoPedido): Promise<{ id: string; numero: 
         unidadesPorItem: l.unidades ?? 1,
       })),
     );
+    if (extras.length) {
+      await tx.insert(schema.itensPedido).values(extras.map((x) => ({ pedidoId: pedido.id, produtoId: null, nome: x.nome, qtd: x.qtd, precoUnitCentavos: x.preco })));
+    }
     await tx.insert(schema.eventosPedido).values({ pedidoId: pedido.id, status: "recebido", porUsuarioId: n.clienteId });
     if (doSaldo > 0) {
       await tx

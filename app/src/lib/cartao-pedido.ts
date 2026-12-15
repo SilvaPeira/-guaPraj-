@@ -26,6 +26,8 @@ export function paraCartao(p: PedidoAgenda): CartaoPedido {
     pagoPeloApp: p.formaPagamento === "online",
     cascosTroca: p.cascosTroca,
     cascosComprados: p.cascosComprados,
+    emprestimoCasco: p.emprestimoCasco ? { modalidade: p.emprestimoCasco.modalidade, qtd: p.emprestimoCasco.qtd } : null,
+    local: p.local ? { onde: p.local.onde, qtd: p.local.qtd, noBebedouro: p.local.noBebedouro } : null,
     temAlcool: p.temAlcool,
     motivo: p.motivo,
     codigoRetirada: p.codigoRetirada,
