@@ -36,8 +36,8 @@ export default async function Produtos() {
 
   return (
     <>
-      <Topo titulo="Catálogo" subtitulo={loja.nome} acao={<BotaoAjuda slug="catalogo" titulo="Cadastrar produtos e preços" />} />
-      <main className="conteudo">
+      <Topo largo titulo="Catálogo" subtitulo={loja.nome} acao={<BotaoAjuda slug="catalogo" titulo="Cadastrar produtos e preços" />} />
+      <main className="conteudo largo">
         {!produtosExtras && (
           <p className="aviso-info text-sm">
             Seu plano atual vende só água. Bebidas, gelo e polpas ficam salvos aqui, mas os clientes não veem.{" "}

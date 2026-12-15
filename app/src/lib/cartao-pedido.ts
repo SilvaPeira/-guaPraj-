@@ -12,6 +12,7 @@ export function paraCartao(p: PedidoAgenda): CartaoPedido {
   const passou = p.data < agora.data || (p.data === agora.data && paraMinutos(p.horaFim) < agora.minutos);
   return {
     id: p.id,
+    data: p.data,
     numero: p.numero,
     status: p.status,
     origem: p.origem,

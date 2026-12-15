@@ -132,12 +132,13 @@ export async function novoLocal(_: EstadoForm, form: FormData): Promise<EstadoFo
   const { loja, usuario } = await exigirLoja();
   const onde = texto(form.get("onde"));
   const qtd = inteiroOpc(form.get("qtd"), 1, 999);
+  if (!form.get("clienteId")) return { erro: "Escolha o cliente." };
   if (!onde) return { erro: "Diga onde ficam os cascos (ex.: Recepção, bebedouro do 2º andar)." };
   if (!qtd) return { erro: "Informe quantos cascos ficam no local." };
   return executar(
     () =>
       criarLocal(loja.id, usuario.id, {
-        assinaturaId: String(form.get("assinaturaId") ?? ""),
+        clienteId: String(form.get("clienteId") ?? ""),
         onde,
         qtd,
         noBebedouro: form.get("noBebedouro") === "on",

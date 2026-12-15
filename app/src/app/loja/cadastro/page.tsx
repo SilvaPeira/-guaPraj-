@@ -17,8 +17,8 @@ export default async function CadastroLoja() {
 
   return (
     <>
-      <Topo titulo="Cadastrar distribuidora" subtitulo="Leva uns 3 minutos" voltar="/" />
-      <main className="conteudo">
+      <Topo largo titulo="Cadastrar distribuidora" subtitulo="Leva uns 3 minutos" voltar="/" />
+      <main className="conteudo largo">
         <FormLoja cidades={await cidadesParaEndereco()} />
       </main>
     </>

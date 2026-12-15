@@ -31,8 +31,8 @@ export default async function Planos() {
 
   return (
     <>
-      <Topo titulo="Planos mensais" subtitulo={loja.nome} acao={<BotaoAjuda slug="planos" titulo="Criar planos de assinatura" />} />
-      <main className="conteudo">
+      <Topo largo titulo="Planos mensais" subtitulo={loja.nome} acao={<BotaoAjuda slug="planos" titulo="Criar planos de assinatura" />} />
+      <main className="conteudo largo">
         <p className="aviso-info text-sm">
           Você define quantos galões por mês e o preço de cada plano. Dica: um desconto de 5% a 15% sobre o avulso é o que faz o cliente
           assinar. Galão avulso hoje: <b>{formatarReais(avulso)}</b>.

@@ -83,9 +83,8 @@ test.describe.serial("Plano mensal e app próprio", () => {
   test("loja deixa cascos no local do plano (empresa), sem aluguel", async ({ page }) => {
     await entrar(page, TEL.loja);
     await page.goto("/loja/cascos");
-    const caixa = page.locator("details", { hasText: "Deixar cascos num local" });
-    await caixa.getByText("Deixar cascos num local").click();
-    await escolherOpcao(caixa.getByLabel("Cliente do plano"), /Maria Teste/);
+    const caixa = page.getByRole("region", { name: "Deixar cascos num local" });
+    await escolherOpcao(caixa.getByLabel("Cliente (empresa)"), /Maria Teste.*plano/);
     await caixa.getByLabel("Onde ficam").fill("Recepção, bebedouro do 2º andar");
     await caixa.getByLabel("Cascos", { exact: true }).fill("2");
     await caixa.getByLabel("O entregador coloca o galão no bebedouro").check();
@@ -94,7 +93,7 @@ test.describe.serial("Plano mensal e app próprio", () => {
     const local = page.locator("li").filter({ hasText: "Recepção, bebedouro do 2º andar" }).filter({ has: page.getByRole("button", { name: "Recolhi os cascos" }) });
     await expect(local).toContainText("Maria Teste");
     await expect(local).toContainText("2 casco(s) · Recepção, bebedouro do 2º andar · coloca no bebedouro");
-    await expect(page.getByText("Em empresas (planos)", { exact: true }).locator("..")).toContainText("2");
+    await expect(page.getByText("Em locais (empresas)", { exact: true }).locator("..")).toContainText("2");
   });
 
   test("cliente cancela o plano (com confirmação)", async ({ page }) => {

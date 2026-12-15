@@ -290,20 +290,27 @@ async function localDaLoja(db: DbOuTx, lojaId: string, id: string) {
 export async function criarLocal(
   lojaId: string,
   porUsuarioId: string,
-  d: { assinaturaId: string; onde: string; qtd: number; noBebedouro: boolean; validadeLote: string | null },
+  d: { clienteId: string; onde: string; qtd: number; noBebedouro: boolean; validadeLote: string | null },
 ) {
   const db = await getDb();
-  const [a] = await db
-    .select()
-    .from(schema.assinaturas)
-    .where(and(eq(schema.assinaturas.id, d.assinaturaId), eq(schema.assinaturas.lojaId, lojaId), eq(schema.assinaturas.status, "ativa")))
+  // Cliente da loja (já pediu ou assina um plano).
+  const [cli] = await db
+    .select({ id: schema.pedidos.clienteId })
+    .from(schema.pedidos)
+    .where(and(eq(schema.pedidos.lojaId, lojaId), eq(schema.pedidos.clienteId, d.clienteId)))
     .limit(1);
-  if (!a) throw new ErroPedido("Escolha um plano ativo da loja.");
+  if (!cli) throw new ErroPedido("Escolha um cliente da loja.");
+  // Com plano mensal ativo, o local fica ligado ao plano (sem aluguel; trocas anotadas nas entregas do plano).
+  const [a] = await db
+    .select({ id: schema.assinaturas.id })
+    .from(schema.assinaturas)
+    .where(and(eq(schema.assinaturas.clienteId, d.clienteId), eq(schema.assinaturas.lojaId, lojaId), eq(schema.assinaturas.status, "ativa")))
+    .limit(1);
   const [l] = await db
     .insert(schema.locaisCasco)
-    .values({ lojaId, clienteId: a.clienteId, assinaturaId: a.id, onde: d.onde, qtd: d.qtd, noBebedouro: d.noBebedouro, validadeLote: d.validadeLote })
+    .values({ lojaId, clienteId: d.clienteId, assinaturaId: a?.id ?? null, onde: d.onde, qtd: d.qtd, noBebedouro: d.noBebedouro, validadeLote: d.validadeLote })
     .returning({ id: schema.locaisCasco.id });
-  await movimento(db, { lojaId, clienteId: a.clienteId, delta: d.qtd, tipo: "local", nota: `${d.qtd} casco(s) no local: ${d.onde}`, porUsuarioId });
+  await movimento(db, { lojaId, clienteId: d.clienteId, delta: d.qtd, tipo: "local", nota: `${d.qtd} casco(s) no local: ${d.onde}`, porUsuarioId });
   return l.id;
 }
 

@@ -40,8 +40,8 @@ export default async function Pagamentos({ searchParams }: PageProps<"/loja/paga
 
   return (
     <>
-      <Topo titulo="Pagamentos" subtitulo={loja.nome} voltar="/loja/ajustes" acao={<BotaoAjuda slug="pagamentos" titulo="Receber por Pix e pelo app" />} />
-      <main className="conteudo">
+      <Topo largo titulo="Pagamentos" subtitulo={loja.nome} voltar="/loja/ajustes" acao={<BotaoAjuda slug="pagamentos" titulo="Receber por Pix e pelo app" />} />
+      <main className="conteudo largo">
         <section className="cartao-elevado pilha">
           <div className="flex items-center justify-between gap-2">
             <h2 className="titulo-secao">Pix da loja</h2>

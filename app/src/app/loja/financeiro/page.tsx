@@ -36,8 +36,8 @@ export default async function Financeiro({ searchParams }: PageProps<"/loja/fina
 
   return (
     <>
-      <Topo titulo="Financeiro" subtitulo={loja.nome} voltar="/loja" acao={<BotaoAjuda slug="financeiro" titulo="Financeiro" />} />
-      <main className="conteudo">
+      <Topo largo titulo="Financeiro" subtitulo={loja.nome} voltar="/loja" acao={<BotaoAjuda slug="financeiro" titulo="Financeiro" />} />
+      <main className="conteudo largo">
         <nav className="flex items-center justify-between" aria-label="Mês">
           <Link className="botao-peq-sec" href={`/loja/financeiro?mes=${mesVizinho(mes, -1)}`} aria-label="Mês anterior">
             ‹

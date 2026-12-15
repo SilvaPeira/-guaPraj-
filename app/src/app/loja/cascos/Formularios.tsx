@@ -28,7 +28,7 @@ function Numero({ nome, rotulo, valor, dica, min = 1, max = 999 }: { nome: strin
   return (
     <label className="flex flex-col gap-1 text-sm">
       <span className="font-semibold">{rotulo}</span>
-      <input name={nome} type="number" inputMode="numeric" min={min} max={max} defaultValue={valor ?? ""} className="campo" />
+      <input name={nome} type="number" inputMode="numeric" min={min} max={max} defaultValue={valor ?? ""} className="entrada" />
       {dica && <span className="text-tinta-suave">{dica}</span>}
     </label>
   );
@@ -38,7 +38,7 @@ function Reais({ nome, rotulo, valor, dica }: { nome: string; rotulo: string; va
   return (
     <label className="flex flex-col gap-1 text-sm">
       <span className="font-semibold">{rotulo}</span>
-      <input name={nome} inputMode="decimal" placeholder="0,00" defaultValue={reais(valor)} className="campo" />
+      <input name={nome} inputMode="decimal" placeholder="0,00" defaultValue={reais(valor)} className="entrada" />
       {dica && <span className="text-tinta-suave">{dica}</span>}
     </label>
   );
@@ -52,7 +52,7 @@ export function FormTotal({ total }: { total: number | null }) {
       <div className="flex items-end gap-2">
         <label className="flex flex-1 flex-col gap-1 text-sm">
           <span className="font-semibold">Quantos cascos a loja tem ao todo?</span>
-          <input name="total" type="number" inputMode="numeric" min={0} defaultValue={total ?? ""} className="campo" placeholder="Ex.: 120" />
+          <input name="total" type="number" inputMode="numeric" min={0} defaultValue={total ?? ""} className="entrada" placeholder="Ex.: 120" />
         </label>
         <button className="botao-peq" disabled={enviando}>
           Salvar
@@ -85,7 +85,7 @@ export function FormLancar({ clientes }: { clientes: { id: string; nome: string 
         <div className="grid gap-2 sm:grid-cols-2">
           <label className="flex flex-col gap-1 text-sm">
             <span className="font-semibold">Cliente</span>
-            <select name="clienteId" className="campo" defaultValue="">
+            <select name="clienteId" className="entrada" defaultValue="">
               <option value="" disabled>
                 Escolha
               </option>
@@ -98,7 +98,7 @@ export function FormLancar({ clientes }: { clientes: { id: string; nome: string 
           </label>
           <label className="flex flex-col gap-1 text-sm">
             <span className="font-semibold">Como</span>
-            <select name="modalidade" className="campo" defaultValue="comodato">
+            <select name="modalidade" className="entrada" defaultValue="comodato">
               <option value="comodato">Comodato (empréstimo)</option>
               <option value="pendente">Ficou devendo na troca</option>
             </select>
@@ -109,7 +109,7 @@ export function FormLancar({ clientes }: { clientes: { id: string; nome: string 
         <Numero nome="qtd" rotulo="Quantos" max={9999} />
         <label className="flex flex-col gap-1 text-sm">
           <span className="font-semibold">Observação (opcional)</span>
-          <input name="nota" maxLength={120} className="campo" />
+          <input name="nota" maxLength={120} className="entrada" />
         </label>
       </div>
       <button className="botao-peq self-start" disabled={enviando}>
@@ -183,35 +183,37 @@ export function FormRegras({ r }: { r: RegrasCasco }) {
 }
 
 /** Novo local de cascos (empresa com plano). */
-export function FormNovoLocal({ planos, porLote }: { planos: { id: string; nome: string | null; galoesMes: number }[]; porLote: boolean }) {
+export function FormNovoLocal({ clientes, porLote }: { clientes: { id: string; nome: string | null; telefone: string; plano: string | null }[]; porLote: boolean }) {
   const [estado, enviar, enviando] = useActionState(novoLocal, {});
-  if (!planos.length) return <p className="text-sm text-tinta-suave">Nenhum plano ativo. Quando um cliente assinar um plano, você pode deixar cascos no local dele.</p>;
+  if (!clientes.length) return <p className="text-sm text-tinta-suave">Nenhum cliente ainda. Depois do primeiro pedido de um cliente, ele aparece aqui.</p>;
   return (
     <form onSubmit={enviarSemLimpar(enviar)} className="pilha">
       <label className="flex flex-col gap-1 text-sm">
-        <span className="font-semibold">Cliente do plano</span>
-        <select name="assinaturaId" className="campo" defaultValue="">
+        <span className="font-semibold">Cliente (empresa)</span>
+        <select name="clienteId" className="entrada" defaultValue="">
           <option value="" disabled>
-            Escolha
+            Escolha o cliente
           </option>
-          {planos.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.nome ?? "Cliente"} · {p.galoesMes} galões/mês
+          {clientes.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.nome ?? "Cliente"} · {c.telefone.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3")}
+              {c.plano ? ` · plano ${c.plano}` : ""}
             </option>
           ))}
         </select>
+        <span className="text-tinta-suave">Com plano mensal: sem aluguel, e cada entrega do plano anota a troca. O cliente precisa ter feito um pedido ou assinado um plano na loja.</span>
       </label>
       <div className="grid grid-cols-[1fr_110px] gap-2">
         <label className="flex flex-col gap-1 text-sm">
           <span className="font-semibold">Onde ficam</span>
-          <input name="onde" maxLength={120} placeholder="Ex.: Recepção, bebedouro do 2º andar" className="campo" />
+          <input name="onde" maxLength={120} placeholder="Ex.: Recepção, bebedouro do 2º andar" className="entrada" />
         </label>
         <Numero nome="qtd" rotulo="Cascos" />
       </div>
       {porLote && (
         <label className="flex flex-col gap-1 text-sm">
           <span className="font-semibold">Validade dos cascos (opcional)</span>
-          <input name="validadeLote" type="date" className="campo" />
+          <input name="validadeLote" type="date" className="entrada" />
         </label>
       )}
       <label className="flex items-center gap-2 text-sm">
@@ -240,7 +242,7 @@ export function FormLocal({
       <div className="grid grid-cols-[1fr_90px] gap-2">
         <label className="flex flex-col gap-1 text-sm">
           <span className="font-semibold">Onde ficam</span>
-          <input name="onde" maxLength={120} defaultValue={l.onde} className="campo" />
+          <input name="onde" maxLength={120} defaultValue={l.onde} className="entrada" />
         </label>
         <Numero nome="qtd" rotulo="Cascos" valor={l.qtd} />
       </div>
@@ -248,11 +250,11 @@ export function FormLocal({
         <div className="grid grid-cols-2 gap-2">
           <label className="flex flex-col gap-1 text-sm">
             <span className="font-semibold">Validade</span>
-            <input name="validadeLote" type="date" defaultValue={l.validadeLote ?? ""} className="campo" />
+            <input name="validadeLote" type="date" defaultValue={l.validadeLote ?? ""} className="entrada" />
           </label>
           <label className="flex flex-col gap-1 text-sm">
             <span className="font-semibold">Estado</span>
-            <select name="estadoLote" defaultValue={l.estadoLote} className="campo">
+            <select name="estadoLote" defaultValue={l.estadoLote} className="entrada">
               {ESTADOS_CASCO.map(([v, r]) => (
                 <option key={v} value={v}>
                   {r}

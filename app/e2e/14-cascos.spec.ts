@@ -21,8 +21,7 @@ test.describe.serial("Cascos da loja", () => {
     await expect(page.getByText("Total da loja", { exact: true }).locator("..")).toContainText("50");
 
     // Lançamento: comprou 10 cascos.
-    const lanc = page.locator("details", { hasText: "Lançar entrada, baixa ou empréstimo" });
-    await lanc.getByText("Lançar entrada, baixa ou empréstimo").click();
+    const lanc = page.getByRole("region", { name: "Lançar entrada, baixa ou empréstimo" });
     await lanc.getByText("Comprei cascos").click();
     await lanc.getByLabel("Quantos").fill("10");
     await lanc.getByRole("button", { name: "Lançar" }).click();
@@ -83,6 +82,22 @@ test.describe.serial("Cascos da loja", () => {
     await expect(item.getByText(/Devolver até \d{2}\/\d{2}\/\d{2}/)).toBeVisible();
     await expect(item).toContainText(/Caução paga: R\$\s20,00/);
     await expect(page.getByText("Comodato na entrega · Maria Teste")).toBeVisible();
+  });
+
+  test("agenda: filtro por período personalizado", async ({ page }) => {
+    await entrar(page, TEL.loja);
+    await page.goto("/loja");
+    await page.getByText("Ver um período (ex.: do dia 1 ao dia 30)").click();
+    const form = page.getByRole("form", { name: "Período da agenda" });
+    // Data inicial depois da final: o app avisa.
+    await form.getByLabel("De").fill("2030-02-10");
+    await form.getByLabel("Até").fill("2030-02-01");
+    await form.getByRole("button", { name: "Ver período" }).click();
+    await expect(page.getByText("A data inicial é depois da final.")).toBeVisible();
+    // Período com o dia do pedido: mostra os pedidos agrupados por dia.
+    await page.goto(`/loja?de=${ler("dataPedido")}&ate=${ler("dataPedido")}`);
+    await expect(page.getByRole("heading", { name: /^Período de .* pedido\(s\)$/ })).toBeVisible();
+    await expect(page.locator("article", { hasText: `#${numero} ·` })).toBeVisible();
   });
 
   test("cliente vê no Início o casco da loja com ele; loja registra a devolução", async ({ page }) => {

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { exigirLoja } from "@/lib/loja";
-import { agendaDoDia, garantirEntregasDaLoja, pendentesAtrasados } from "@/lib/operacao";
+import { agendaDoPeriodo, garantirEntregasDaLoja, pendentesAtrasados } from "@/lib/operacao";
 import { paraCartao } from "@/lib/cartao-pedido";
-import { agoraLocal, dataBonita, somarDias } from "@/lib/tempo";
+import { agoraLocal, dataBonita, diasEntre, somarDias } from "@/lib/tempo";
+import { somarMeses } from "@/lib/cascos";
 import { formatarReais } from "@/lib/validacao";
 import { Hero, IconeCirculo, Indicador, Logo } from "@/components/ui";
 import AgendaLoja from "@/components/AgendaLoja";
@@ -24,11 +25,30 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
   const sp = await searchParams;
   const situacao = calcularSituacao(loja, await listarPlanosApp());
   const hoje = agoraLocal().data;
-  const data = typeof sp.data === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.data) ? sp.data : hoje;
+  const ehData = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const data = ehData(sp.data) ? sp.data : hoje;
   const dias = Array.from({ length: 7 }, (_, i) => somarDias(hoje, i));
+  // Período personalizado (?de=…&ate=…): até 93 dias, mostrado por dia.
+  let periodo: { de: string; ate: string } | null = null;
+  let erroPeriodo: string | null = null;
+  if (ehData(sp.de) && ehData(sp.ate)) {
+    if (sp.de > sp.ate) erroPeriodo = "A data inicial é depois da final.";
+    else if (diasEntre(sp.de, sp.ate) > 92) erroPeriodo = "Escolha um período de até 3 meses.";
+    else periodo = { de: sp.de, ate: sp.ate };
+  }
+  const de = periodo?.de ?? data;
+  const ate = periodo?.ate ?? data;
+  const inicioMes = hoje.slice(0, 8) + "01";
+  const fimMes = somarDias(somarMeses(inicioMes, 1), -1);
+  const atalhos = [
+    { rotulo: "Próximos 7 dias", de: hoje, ate: somarDias(hoje, 6) },
+    { rotulo: "Este mês", de: inicioMes, ate: fimMes },
+    { rotulo: "Mês passado", de: somarMeses(inicioMes, -1), ate: somarDias(inicioMes, -1) },
+  ];
 
-  if (loja.status === "aprovada") await garantirEntregasDaLoja(db, loja.id, data);
-  const pedidos = loja.status === "aprovada" ? (await agendaDoDia(db, loja.id, data)).map(paraCartao) : [];
+  if (loja.status === "aprovada") await garantirEntregasDaLoja(db, loja.id, ate);
+  const pedidos = loja.status === "aprovada" ? (await agendaDoPeriodo(db, loja.id, de, ate)).map(paraCartao) : [];
+  const diasComPedidos = [...new Set(pedidos.map((p) => p.data))];
   const atrasados = loja.status === "aprovada" ? await pendentesAtrasados(db, loja.id) : [];
   const equipe = loja.status === "aprovada" ? await equipeDaLoja(db, loja.id) : [];
   const passos = loja.guia?.oculto ? null : await passosDaLoja(db, loja);
@@ -44,7 +64,7 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
 
   return (
     <>
-      <Hero>
+      <Hero largo>
         <div className="flex items-center justify-between">
           <Logo />
           <div className="flex items-center gap-1">
@@ -62,7 +82,7 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
         </p>
         <h1 className="text-[26px] font-bold">{loja.nome}</h1>
       </Hero>
-      <main className="conteudo -mt-10">
+      <main className="conteudo largo -mt-10">
         {loja.status === "pendente" && (
           <div className="cartao-elevado pilha">
             <span className="selo selo-terra self-start">Em análise</span>
@@ -99,17 +119,56 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
           <>
             <AtivarAvisos chavePublica={chavePublicaPush()} para="loja" soConvite />
             <nav className="cartao-elevado -mx-0 flex gap-2 overflow-x-auto p-2" aria-label="Dia da agenda">
-              {dias.map((d) => (
-                <Link
-                  key={d}
-                  href={d === hoje ? "/loja" : `/loja?data=${d}`}
-                  aria-current={d === data ? "page" : undefined}
-                  className={`flex min-h-11 flex-none items-center rounded-[var(--raio-chip,9999px)] border px-3.5 text-sm font-semibold ${d === data ? "border-verde bg-verde text-white" : "border-borda2 bg-white"}`}
-                >
-                  {dataBonita(d, hoje).replace(" · ", " ")}
-                </Link>
-              ))}
+              {dias.map((d) => {
+                const atual = !periodo && d === data;
+                return (
+                  <Link
+                    key={d}
+                    href={d === hoje ? "/loja" : `/loja?data=${d}`}
+                    aria-current={atual ? "page" : undefined}
+                    className={`flex min-h-11 flex-none items-center rounded-[var(--raio-chip,9999px)] border px-3.5 text-sm font-semibold ${atual ? "border-verde bg-verde text-white" : "border-borda2 bg-white"}`}
+                  >
+                    {dataBonita(d, hoje).replace(" · ", " ")}
+                  </Link>
+                );
+              })}
             </nav>
+            <details className="cartao" open={!!periodo || !!erroPeriodo}>
+              <summary className="cursor-pointer font-semibold text-verde">Ver um período (ex.: do dia 1 ao dia 30)</summary>
+              <form action="/loja" className="mt-3 flex flex-wrap items-end gap-2" aria-label="Período da agenda">
+                <label className="campo">
+                  De
+                  <input className="entrada" type="date" name="de" defaultValue={periodo?.de ?? (ehData(sp.de) ? sp.de : inicioMes)} required />
+                </label>
+                <label className="campo">
+                  Até
+                  <input className="entrada" type="date" name="ate" defaultValue={periodo?.ate ?? (ehData(sp.ate) ? sp.ate : fimMes)} required />
+                </label>
+                <button className="botao-peq min-h-12">Ver período</button>
+                {periodo && (
+                  <Link href="/loja" className="botao-peq-sec min-h-12">
+                    Voltar para hoje
+                  </Link>
+                )}
+              </form>
+              <div className="mt-2 flex flex-wrap gap-2 text-sm">
+                {atalhos.map((a) => (
+                  <Link key={a.rotulo} href={`/loja?de=${a.de}&ate=${a.ate}`} className="link-texto">
+                    {a.rotulo}
+                  </Link>
+                ))}
+              </div>
+              {erroPeriodo && (
+                <p role="alert" className="aviso-erro mt-2 text-sm">
+                  {erroPeriodo}
+                </p>
+              )}
+            </details>
+            {periodo && (
+              <h2 className="titulo-secao">
+                Período de {dataBonita(periodo.de, hoje).replace(" · ", " ")} até {dataBonita(periodo.ate, hoje).replace(" · ", " ")} · {pedidos.length} pedido(s)
+              </h2>
+            )}
 
             {atrasados.length > 0 && (
               <div className="aviso-erro pilha text-sm">
@@ -132,7 +191,20 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
             </div>
             {resumo.aConfirmar > 0 && <p className="aviso-info text-sm">{resumo.aConfirmar} pedido(s) esperando sua confirmação. Confirme para o cliente ficar tranquilo.</p>}
 
-            <AgendaLoja pedidos={pedidos} ehDono amanha={somarDias(hoje, 1)} equipe={equipe} />
+            {periodo ? (
+              diasComPedidos.length === 0 ? (
+                <p className="cartao text-center text-tinta-suave">Nenhum pedido nesse período.</p>
+              ) : (
+                diasComPedidos.map((d) => (
+                  <section key={d} className="pilha" aria-label={`Pedidos de ${dataBonita(d, hoje)}`}>
+                    <h3 className="font-bold">{dataBonita(d, hoje)}</h3>
+                    <AgendaLoja pedidos={pedidos.filter((p) => p.data === d)} ehDono amanha={somarDias(hoje, 1)} equipe={equipe} />
+                  </section>
+                ))
+              )
+            ) : (
+              <AgendaLoja pedidos={pedidos} ehDono amanha={somarDias(hoje, 1)} equipe={equipe} />
+            )}
           </>
         )}
 

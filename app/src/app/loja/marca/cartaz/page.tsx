@@ -15,7 +15,7 @@ export default async function Cartaz() {
   const { appProprio } = await recursosDaLoja(loja.id);
   if (!appProprio || !loja.slug) {
     return (
-      <main className="conteudo">
+      <main className="conteudo largo">
         <p className="aviso-info">O cartaz com QR code vem junto com o app próprio (plano Completo).</p>
         <Link href="/loja/plano" className="botao">
           Ver planos

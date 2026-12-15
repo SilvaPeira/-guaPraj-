@@ -13,8 +13,8 @@ export default async function Ajuda() {
   const suporte = telefoneSuporte();
   return (
     <>
-      <Topo titulo="Aprenda a usar" subtitulo="Passo a passo de cada parte do painel" voltar="/loja" />
-      <main className="conteudo">
+      <Topo largo titulo="Aprenda a usar" subtitulo="Passo a passo de cada parte do painel" voltar="/loja" />
+      <main className="conteudo largo">
         {GRUPOS.map((g) => (
           <section key={g.id} className="pilha" aria-labelledby={`grupo-${g.id}`}>
             <div>

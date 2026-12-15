@@ -39,12 +39,17 @@ export default async function Cascos() {
     clientesDaLoja(db, loja.id),
     planosAtivosDaLoja(db, loja.id),
   ]);
+  // Para "Deixar cascos num local": clientes da loja, marcando quem tem plano mensal ativo.
+  const clientesLocal = clientes.map((c) => {
+    const p = planos.find((x) => x.clienteId === c.id);
+    return { ...c, plano: p ? `${p.galoesMes} galões/mês` : null };
+  });
   const vencidos = emprestimos.filter(({ e }) => e.prazo && e.prazo < hoje).length;
   const perto = (d: string | null) => !!d && aviso !== null && d <= somarDias(hoje, aviso);
 
   return (
     <>
-      <Topo titulo="Cascos" subtitulo={loja.nome} voltar="/loja" acao={<BotaoAjuda slug="cascos" titulo="Controlar os cascos" />} largo />
+      <Topo largo titulo="Cascos" subtitulo={loja.nome} voltar="/loja" acao={<BotaoAjuda slug="cascos" titulo="Controlar os cascos" />} />
       <main className="conteudo largo">
         {/* Onde estão os cascos */}
         <section className="cartao pilha" aria-labelledby="t-estoque">
@@ -55,19 +60,29 @@ export default async function Cascos() {
             <Numero valor={resumo.total ?? "—"} rotulo="Total da loja" />
             <Numero valor={resumo.naLoja ?? "—"} rotulo="Na loja" destaque />
             <Numero valor={resumo.comClientes} rotulo="Com clientes" />
-            <Numero valor={resumo.emLocais} rotulo="Em empresas (planos)" />
+            <Numero valor={resumo.emLocais} rotulo="Em locais (empresas)" />
           </div>
           {resumo.naLoja !== null && resumo.naLoja < 0 && (
             <p className="aviso-erro text-sm">Há mais cascos fora do que o total informado. Confira o total da loja.</p>
           )}
           <FormTotal total={resumo.total} />
-          <details>
-            <summary className="cursor-pointer font-semibold text-verde">Lançar entrada, baixa ou empréstimo</summary>
-            <div className="mt-3">
-              <FormLancar clientes={clientes} />
-            </div>
-          </details>
         </section>
+
+        <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4">
+          <section className="cartao pilha" aria-labelledby="t-lancar">
+            <h2 id="t-lancar" className="titulo-secao">
+              Lançar entrada, baixa ou empréstimo
+            </h2>
+            <FormLancar clientes={clientes} />
+          </section>
+          <section className="cartao pilha" aria-labelledby="t-novo-local">
+            <h2 id="t-novo-local" className="titulo-secao">
+              Deixar cascos num local
+            </h2>
+            <p className="text-sm text-tinta-suave">Empresa ou cliente que fica com cascos da loja no endereço dele (ex.: bebedouro da recepção).</p>
+            <FormNovoLocal clientes={clientesLocal} porLote={porLote} />
+          </section>
+        </div>
 
         {/* Regras */}
         <Link href="/loja/cascos/regras" className="cartao flex items-center justify-between gap-2">
@@ -153,8 +168,9 @@ export default async function Cascos() {
         {/* Locais dos planos */}
         <section className="pilha" aria-labelledby="t-locais">
           <h2 id="t-locais" className="titulo-secao">
-            Cascos em empresas (planos)
+            Cascos em locais (empresas)
           </h2>
+          {locais.length === 0 && <Vazio>Nenhum local com cascos da loja. Use “Deixar cascos num local” acima.</Vazio>}
           <p className="text-sm text-tinta-suave">
             Para o cliente com plano mensal: a loja deixa cascos no local, sem aluguel, e acompanha onde estão, o estado e a validade.
           </p>
@@ -198,9 +214,9 @@ export default async function Cascos() {
                             <form action={salvarCasco} className="flex flex-wrap items-end gap-2">
                               <input type="hidden" name="localId" value={l.id} />
                               <input type="hidden" name="cascoId" value={c.id} />
-                              <input name="codigo" defaultValue={c.codigo ?? ""} placeholder="Nº" aria-label="Número do casco" className="campo w-20" />
-                              <input name="validade" type="date" defaultValue={c.validade ?? ""} aria-label="Validade" className={`campo w-40 ${perto(c.validade) ? "border-terra" : ""}`} />
-                              <select name="estado" defaultValue={c.estado} aria-label="Estado" className="campo w-32">
+                              <input name="codigo" defaultValue={c.codigo ?? ""} placeholder="Nº" aria-label="Número do casco" className="entrada w-20" />
+                              <input name="validade" type="date" defaultValue={c.validade ?? ""} aria-label="Validade" className={`entrada w-40 ${perto(c.validade) ? "border-terra" : ""}`} />
+                              <select name="estado" defaultValue={c.estado} aria-label="Estado" className="entrada w-32">
                                 {ESTADOS_CASCO.map(([v, n]) => (
                                   <option key={v} value={v}>
                                     {n}
@@ -219,8 +235,8 @@ export default async function Cascos() {
                         <li>
                           <form action={salvarCasco} className="flex flex-wrap items-end gap-2">
                             <input type="hidden" name="localId" value={l.id} />
-                            <input name="codigo" placeholder="Nº" aria-label="Número do novo casco" className="campo w-20" />
-                            <input name="validade" type="date" aria-label="Validade do novo casco" className="campo w-40" />
+                            <input name="codigo" placeholder="Nº" aria-label="Número do novo casco" className="entrada w-20" />
+                            <input name="validade" type="date" aria-label="Validade do novo casco" className="entrada w-40" />
                             <input type="hidden" name="estado" value="bom" />
                             <button className="botao-peq">Adicionar casco</button>
                           </form>
@@ -242,12 +258,6 @@ export default async function Cascos() {
               );
             })}
           </ul>
-          <details className="cartao">
-            <summary className="cursor-pointer font-semibold text-verde">Deixar cascos num local</summary>
-            <div className="mt-3">
-              <FormNovoLocal planos={planos} porLote={porLote} />
-            </div>
-          </details>
         </section>
 
         {/* Histórico */}

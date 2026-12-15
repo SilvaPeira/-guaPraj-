@@ -64,8 +64,8 @@ export default async function MeuPlano({ searchParams }: PageProps<"/loja/plano"
 
   return (
     <>
-      <Topo titulo="Meu plano ÁguaPrajá" subtitulo={loja.nome} voltar="/loja/ajustes" />
-      <main className="conteudo">
+      <Topo largo titulo="Meu plano ÁguaPrajá" subtitulo={loja.nome} voltar="/loja/ajustes" />
+      <main className="conteudo largo">
         <section className="cartao-elevado pilha">
           <span className="text-sm text-tinta-suave">Valendo agora</span>
           <b className="font-titulo text-2xl">{s.vigente?.nome ?? (todos.length ? "Nenhum: loja fora do ar" : "Sem limites (fase de testes)")}</b>

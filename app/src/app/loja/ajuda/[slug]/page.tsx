@@ -20,8 +20,8 @@ export default async function TutorialLoja({ params }: PageProps<"/loja/ajuda/[s
 
   return (
     <>
-      <Topo titulo={t.titulo} subtitulo="Aprenda a usar" voltar="/loja/ajuda" />
-      <main className="conteudo">
+      <Topo largo titulo={t.titulo} subtitulo="Aprenda a usar" voltar="/loja/ajuda" />
+      <main className="conteudo largo">
         <section className="cartao-elevado pilha">
           <p className="text-tinta-suave">{t.resumo}</p>
           <ol className="flex flex-col gap-3">

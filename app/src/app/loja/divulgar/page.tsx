@@ -66,8 +66,8 @@ export default async function Divulgar() {
 
   return (
     <>
-      <Topo titulo="Divulgar" subtitulo="Traga seus clientes do WhatsApp para o app" voltar="/loja" acao={<BotaoAjuda slug="divulgar" titulo="Trazer os clientes do WhatsApp para o app" />} />
-      <main className="conteudo">
+      <Topo largo titulo="Divulgar" subtitulo="Traga seus clientes do WhatsApp para o app" voltar="/loja" acao={<BotaoAjuda slug="divulgar" titulo="Trazer os clientes do WhatsApp para o app" />} />
+      <main className="conteudo largo">
         <section className="pilha gap-2" aria-label="Seu resultado este mês">
           <b>Seu resultado este mês</b>
           <div className="grid grid-cols-3 gap-2">

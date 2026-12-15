@@ -18,7 +18,7 @@ export default async function Ajustes() {
   const plano = await situacaoDaLoja(loja.id);
   return (
     <>
-      <Topo
+      <Topo largo
         titulo="Ajustes"
         subtitulo={loja.nome}
         acao={
@@ -30,7 +30,7 @@ export default async function Ajustes() {
           </div>
         }
       />
-      <main className="conteudo">
+      <main className="conteudo largo">
         <Link href="/loja/pagamentos" className="cartao flex items-center justify-between gap-2">
           <span>
             <b className="block">Pagamentos: Pix e Mercado Pago</b>

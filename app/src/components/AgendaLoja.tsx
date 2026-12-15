@@ -8,6 +8,8 @@ import { nomeSemRetornavel } from "@/lib/embalagem";
 
 export type CartaoPedido = {
   id: string;
+  /** Dia da entrega/retirada (AAAA-MM-DD). */
+  data: string;
   numero: number;
   status: StatusPedido;
   origem: "avulso" | "plano" | "extra";
@@ -150,9 +152,12 @@ export default function AgendaLoja({
       )}
 
       {visiveis.length === 0 && <div className="cartao py-8 text-center text-tinta-suave">Nada por aqui.</div>}
-      {visiveis.map((p) => (
-        <Cartao key={p.id} p={p} ehDono={ehDono} marcado={sel.has(p.id)} onMarcar={() => alternar(p.id)} amanha={amanha} equipe={equipe} meuId={meuId} />
-      ))}
+      {/* No computador: duas colunas de pedidos. */}
+      <div className="grade-cartoes">
+        {visiveis.map((p) => (
+          <Cartao key={p.id} p={p} ehDono={ehDono} marcado={sel.has(p.id)} onMarcar={() => alternar(p.id)} amanha={amanha} equipe={equipe} meuId={meuId} />
+        ))}
+      </div>
     </div>
   );
 }

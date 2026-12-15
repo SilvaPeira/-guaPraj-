@@ -1,6 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { and, asc, eq, inArray, isNull, notInArray, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lte, notInArray, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { cobrarCascosDeBebida, devolverEstoque, ErroPedido, gerarEntregas } from "./pedidos";
 import { exigirUsuario } from "./sessao";
@@ -47,6 +47,11 @@ export type PedidoAgenda = Awaited<ReturnType<typeof agendaDoDia>>[number];
 
 /** Pedidos de um dia, com cliente, endereço e itens. */
 export async function agendaDoDia(db: Db, lojaId: string, data: string) {
+  return agendaDoPeriodo(db, lojaId, data, data);
+}
+
+/** Pedidos de um período (de/ate inclusive), em ordem de dia e horário. */
+export async function agendaDoPeriodo(db: Db, lojaId: string, de: string, ate: string) {
   const linhas = await db
     .select({
       p: schema.pedidos,
@@ -56,8 +61,8 @@ export async function agendaDoDia(db: Db, lojaId: string, data: string) {
     .from(schema.pedidos)
     .innerJoin(schema.usuarios, eq(schema.usuarios.id, schema.pedidos.clienteId))
     .leftJoin(schema.enderecos, eq(schema.enderecos.id, schema.pedidos.enderecoId))
-    .where(and(eq(schema.pedidos.lojaId, lojaId), eq(schema.pedidos.data, data)))
-    .orderBy(asc(schema.pedidos.horaInicio), asc(schema.enderecos.bairro));
+    .where(and(eq(schema.pedidos.lojaId, lojaId), gte(schema.pedidos.data, de), lte(schema.pedidos.data, ate)))
+    .orderBy(asc(schema.pedidos.data), asc(schema.pedidos.horaInicio), asc(schema.enderecos.bairro));
   const ids = linhas.map((l) => l.p.id);
   const itens = ids.length ? await db.select().from(schema.itensPedido).where(inArray(schema.itensPedido.pedidoId, ids)) : [];
   // Entregas de plano em empresa com cascos no local.

@@ -37,8 +37,8 @@ export default async function MeuApp() {
 
   return (
     <>
-      <Topo titulo="Meu app" subtitulo="Seu site com a cara da sua loja" acao={<BotaoAjuda slug="meu-app" titulo="Colocar a cara da sua loja" />} />
-      <main className="conteudo">
+      <Topo largo titulo="Meu app" subtitulo="Seu site com a cara da sua loja" acao={<BotaoAjuda slug="meu-app" titulo="Colocar a cara da sua loja" />} />
+      <main className="conteudo largo">
         {appProprio && (
           <div className="cartao-elevado pilha border-2 border-verde">
             <b className="text-sucesso">✓ Seu app está no ar (plano Completo)</b>
