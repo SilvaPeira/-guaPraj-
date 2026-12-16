@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { enviarSemLimpar } from "@/lib/formulario";
+import { useEdicao } from "@/components/Edicao";
 import { definirBeneficio, type EstadoBeneficio } from "../actions";
 
 const brl = (c: number) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -21,11 +22,15 @@ export default function BeneficioLoja(p: {
   const tem = !!(p.desconto || p.gratisAte);
   // Abre sozinho se já tem benefício; depois fica como o admin deixar (não fecha ao salvar).
   const [aberto, setAberto] = useState(tem);
+  // Benefício já salvo: campos bloqueados até "Editar benefício".
+  const ed = useEdicao(estado);
+  const editando = ed.editando || !tem;
   return (
     <details className="rounded-xl bg-fundo p-3" open={aberto} onToggle={(e) => setAberto(e.currentTarget.open)}>
       <summary className="cursor-pointer text-sm font-semibold">Desconto ou período grátis {tem ? "· ativo" : ""}</summary>
-      <form onSubmit={enviarSemLimpar(enviar)} className="pilha mt-3">
+      <form key={ed.chave} onSubmit={enviarSemLimpar(enviar)} className="pilha mt-3">
         <input type="hidden" name="lojaId" value={p.lojaId} />
+        <fieldset disabled={!editando} className="pilha">
         <div className="grid grid-cols-2 gap-2">
           <label className="campo">
             Desconto (%)
@@ -47,6 +52,7 @@ export default function BeneficioLoja(p: {
           <input className="entrada min-h-11" type="date" name="gratisAte" defaultValue={p.gratisAte ?? ""} />
           <span className="text-xs font-normal text-tinta-suave">A loja usa o plano escolhido sem pagar até esse dia. Depois volta a cobrar normal (ou com o desconto).</span>
         </label>
+        </fieldset>
         {estado.erro && (
           <p role="alert" className="aviso-erro text-sm">
             {estado.erro}
@@ -57,9 +63,29 @@ export default function BeneficioLoja(p: {
             {estado.ok}
           </p>
         )}
-        <button className="botao-peq self-start" disabled={enviando}>
-          {enviando ? "Salvando…" : "Salvar benefício"}
-        </button>
+        {editando ? (
+          <div className="flex gap-2">
+            {tem && (
+              <button
+                type="button"
+                className="botao-peq-sec"
+                onClick={() => {
+                  setPct(p.desconto ? String(p.desconto) : "");
+                  ed.cancelar();
+                }}
+              >
+                Cancelar
+              </button>
+            )}
+            <button className="botao-peq" disabled={enviando}>
+              {enviando ? "Salvando…" : "Salvar benefício"}
+            </button>
+          </div>
+        ) : (
+          <button type="button" className="botao-peq-sec self-start" onClick={ed.editar}>
+            Editar benefício
+          </button>
+        )}
       </form>
     </details>
   );

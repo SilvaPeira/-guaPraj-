@@ -82,7 +82,7 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
         </p>
         <h1 className="text-[26px] font-bold">{loja.nome}</h1>
       </Hero>
-      <main className="conteudo largo -mt-10">
+      <main className="conteudo largo -mt-10 lg:mt-0 lg:pt-6">
         {loja.status === "pendente" && (
           <div className="cartao-elevado pilha">
             <span className="selo selo-terra self-start">Em análise</span>
@@ -222,7 +222,8 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
         {/* No computador esses atalhos ficam na barra lateral (Gestão). */}
         <div className="grid grid-cols-2 gap-2 lg:hidden">
           <Atalho href="/loja/divulgar" titulo="Divulgar" texto="Traga clientes para o app" icone="megafone" tom="acai" />
-          <Atalho href="/loja/financeiro" titulo="Financeiro" texto="Recebido, pendências, avaliações" icone="grafico" tom="sucesso" />
+          <Atalho href="/loja/financeiro" titulo="Financeiro" texto="Recebido e pendências" icone="grafico" tom="sucesso" />
+          <Atalho href="/loja/avaliacoes" titulo="Avaliações" texto="Notas e respostas aos clientes" icone="estrela" tom="terra" />
           <Atalho href="/loja/cascos" titulo="Cascos" texto="Estoque, empréstimos e locais" icone="casco" tom="rio" />
           <Atalho href="/loja/equipe" titulo="Entregadores" texto="Quem faz as entregas" icone="pessoas" tom="azul" />
         </div>
@@ -231,7 +232,7 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
   );
 }
 
-function Atalho({ href, titulo, texto, icone, tom }: { href: string; titulo: string; texto: string; icone: "grafico" | "casco" | "pessoas" | "megafone"; tom: "sucesso" | "rio" | "azul" | "acai" }) {
+function Atalho({ href, titulo, texto, icone, tom }: { href: string; titulo: string; texto: string; icone: "grafico" | "casco" | "pessoas" | "megafone" | "estrela"; tom: "sucesso" | "rio" | "azul" | "acai" | "terra" }) {
   return (
     <Link href={href} className="cartao flex min-h-16 flex-col gap-2 hover:border-verde sm:flex-row sm:items-center sm:gap-3">
       <IconeCirculo icone={icone} tom={tom} tamanho={36} />

@@ -16,6 +16,7 @@ const ITENS = [
 const GESTAO = [
   { href: "/loja/cascos", rotulo: "Cascos", d: "M9 2h6v3l2 2v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V7l2-2zM7 11h10" },
   { href: "/loja/financeiro", rotulo: "Financeiro", d: "M3 3v18h18M7 15l4-4 3 3 5-6" },
+  { href: "/loja/avaliacoes", rotulo: "Avaliações", d: "M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z" },
   { href: "/loja/equipe", rotulo: "Entregadores", d: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6" },
   { href: "/loja/divulgar", rotulo: "Divulgar", d: "M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14" },
 ];

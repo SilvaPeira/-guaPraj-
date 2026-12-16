@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import dynamic from "next/dynamic";
 import { salvarCidade, type EstadoCidade } from "./actions";
 import { enviarSemLimpar } from "@/lib/formulario";
+import { BotoesEdicao, useEdicao } from "@/components/Edicao";
 
 const MapaPin = dynamic(() => import("@/components/MapaPin"), {
   ssr: false,
@@ -17,8 +18,11 @@ type Cidade = { id?: string; nome: string; uf: string; lat: number | null; lng: 
 export default function FormCidade({ c }: { c: Cidade }) {
   const [estado, enviar, enviando] = useActionState<EstadoCidade, FormData>(salvarCidade, {});
   const novo = !c.id;
+  // Já cadastrada: depois de salvar fica bloqueada até tocar em "Editar".
+  const ed = useEdicao(estado, true);
   return (
-    <form onSubmit={enviarSemLimpar(enviar)} className="pilha">
+    <form key={ed.chave} onSubmit={enviarSemLimpar(enviar)} className="pilha">
+      <fieldset disabled={!novo && !ed.editando} className="pilha">
       {c.id && <input type="hidden" name="id" value={c.id} />}
       <div className="grid grid-cols-[1fr_auto_auto] gap-2">
         <label className="campo">
@@ -42,6 +46,7 @@ export default function FormCidade({ c }: { c: Cidade }) {
         Centro da cidade (onde o mapa abre para o cliente e a loja)
         <MapaPin inicial={c.lat !== null && c.lng !== null ? { lat: c.lat, lng: c.lng } : null} cidade={c.nome || "Brasil"} />
       </div>
+      </fieldset>
       {estado.erro && (
         <p role="alert" className="aviso-erro text-sm">
           {estado.erro}
@@ -52,9 +57,13 @@ export default function FormCidade({ c }: { c: Cidade }) {
           {estado.ok}
         </p>
       )}
-      <button className="botao-peq self-start" disabled={enviando}>
-        {enviando ? "Salvando…" : novo ? "Adicionar cidade" : "Salvar"}
-      </button>
+      {novo ? (
+        <button className="botao-peq self-start" disabled={enviando}>
+          {enviando ? "Salvando…" : "Adicionar cidade"}
+        </button>
+      ) : (
+        <BotoesEdicao ed={ed} salvando={enviando} pequeno />
+      )}
     </form>
   );
 }

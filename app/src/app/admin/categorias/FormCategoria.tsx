@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { enviarSemLimpar } from "@/lib/formulario";
+import { BotoesEdicao, useEdicao } from "@/components/Edicao";
 import { salvarCategoria, type EstadoCategoria } from "./actions";
 
 type Tipo = { tipo: string; nome: string; regras: string };
@@ -10,8 +11,11 @@ type Categoria = { id?: string; nome: string; tipo: string; ordem: number };
 export default function FormCategoria({ c, tipos }: { c: Categoria; tipos: Tipo[] }) {
   const [estado, enviar, enviando] = useActionState<EstadoCategoria, FormData>(salvarCategoria, {});
   const novo = !c.id;
+  // Já cadastrada: depois de salvar fica bloqueada até tocar em "Editar".
+  const ed = useEdicao(estado, true);
   return (
-    <form onSubmit={enviarSemLimpar(enviar)} className="pilha">
+    <form key={ed.chave} onSubmit={enviarSemLimpar(enviar)} className="pilha">
+      <fieldset disabled={!novo && !ed.editando} className="pilha">
       {c.id && <input type="hidden" name="id" value={c.id} />}
       <div className="grid grid-cols-[1fr_auto] gap-2">
         <label className="campo">
@@ -38,6 +42,7 @@ export default function FormCategoria({ c, tipos }: { c: Categoria; tipos: Tipo[
           </select>
         </label>
       )}
+      </fieldset>
       {estado.erro && (
         <p role="alert" className="aviso-erro text-sm">
           {estado.erro}
@@ -48,9 +53,13 @@ export default function FormCategoria({ c, tipos }: { c: Categoria; tipos: Tipo[
           {estado.ok}
         </p>
       )}
-      <button className="botao-peq self-start" disabled={enviando}>
-        {enviando ? "Salvando…" : novo ? "Criar categoria" : "Salvar"}
-      </button>
+      {novo ? (
+        <button className="botao-peq self-start" disabled={enviando}>
+          {enviando ? "Salvando…" : "Criar categoria"}
+        </button>
+      ) : (
+        <BotoesEdicao ed={ed} salvando={enviando} pequeno />
+      )}
     </form>
   );
 }

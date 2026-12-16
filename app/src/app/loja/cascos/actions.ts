@@ -15,6 +15,7 @@ import {
   encerrarLocal,
   lancarCascos,
   receberAluguel,
+  receberAluguelLocal,
   removerCascoDoLocal,
   salvarCascoDoLocal,
   salvarLocal,
@@ -97,7 +98,15 @@ export async function lancar(_: EstadoForm, form: FormData): Promise<EstadoForm>
   const clienteId = String(form.get("clienteId") ?? "");
   if (tipo === "emprestimo" && !clienteId) return { erro: "Escolha o cliente." };
   return executar(
-    () => lancarCascos(loja.id, usuario.id, { tipo, qtd, nota: texto(form.get("nota")), clienteId, modalidade: form.get("modalidade") === "comodato" ? "comodato" : "pendente" }),
+    () =>
+      lancarCascos(loja.id, usuario.id, {
+        tipo,
+        qtd,
+        nota: texto(form.get("nota")),
+        clienteId,
+        modalidade: form.get("modalidade") === "comodato" ? "comodato" : form.get("modalidade") === "aluguel" ? "aluguel" : "pendente",
+        pagouAgora: form.get("pagouAgora") === "on",
+      }),
     "Lançado.",
   );
 }
@@ -139,6 +148,8 @@ export async function novoLocal(_: EstadoForm, form: FormData): Promise<EstadoFo
     () =>
       criarLocal(loja.id, usuario.id, {
         clienteId: String(form.get("clienteId") ?? ""),
+        cobranca: form.get("cobranca") === "aluguel" ? "aluguel" : "gratis",
+        pagouAgora: form.get("pagouAgora") === "on",
         onde,
         qtd,
         noBebedouro: form.get("noBebedouro") === "on",
@@ -164,6 +175,11 @@ export async function editarLocal(_: EstadoForm, form: FormData): Promise<Estado
       }),
     "Local salvo.",
   );
+}
+
+export async function receberMesLocal(form: FormData) {
+  const { loja, usuario } = await exigirLoja();
+  await executar(() => receberAluguelLocal(loja.id, usuario.id, String(form.get("id"))), "");
 }
 
 export async function recolherLocal(form: FormData) {

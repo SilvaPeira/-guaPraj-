@@ -384,6 +384,11 @@ export const pedidos = pgTable(
     motivo: text("motivo"),
     nota: smallint("nota"),
     comentario: text("comentario"),
+    /** Quando o cliente avaliou. */
+    avaliadoEm: timestamp("avaliado_em", { withTimezone: true }),
+    /** Resposta da loja à avaliação (o cliente vê no pedido). */
+    respostaLoja: text("resposta_loja"),
+    respondidoEm: timestamp("respondido_em", { withTimezone: true }),
     /** Pagamento online (Mercado Pago): id do pagamento aprovado e meio usado. */
     pagamentoId: text("pagamento_id"),
     pagamentoMeio: text("pagamento_meio"),
@@ -483,6 +488,11 @@ export const locaisCasco = pgTable("locais_casco", {
   /** Onde fica: "Recepção, bebedouro do 2º andar". */
   onde: text("onde").notNull(),
   qtd: integer("qtd").notNull(),
+  /** Cobrança dos cascos do local: sem cobrança (plano/comodato) ou aluguel mensal. */
+  cobranca: text("cobranca").$type<"gratis" | "aluguel">().notNull().default("gratis"),
+  valorMensalCentavos: integer("valor_mensal_centavos"),
+  /** Aluguel: último dia já pago. */
+  pagoAte: date("pago_ate"),
   /** O entregador coloca o galão no bebedouro. */
   noBebedouro: boolean("no_bebedouro").notNull().default(false),
   /** Validade e estado do lote (quando a loja não controla casco a casco). */

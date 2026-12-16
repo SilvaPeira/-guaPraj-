@@ -6,6 +6,7 @@ import { criarCobranca, ErroPagamento } from "@/lib/mercadopago";
 import { urlBase } from "@/lib/url";
 import { exigirCliente } from "@/lib/cliente";
 import { avaliarPedido } from "@/lib/avaliacoes";
+import { avisarLojaAvaliacao } from "@/lib/avisos";
 import { ErroPedido } from "@/lib/pedidos";
 
 export type EstadoAvaliacao = { erro?: string; ok?: string };
@@ -14,6 +15,7 @@ export async function avaliar(_: EstadoAvaliacao, form: FormData): Promise<Estad
   const { usuario } = await exigirCliente();
   try {
     await avaliarPedido(usuario.id, String(form.get("pedidoId")), Number(form.get("nota")), String(form.get("comentario") ?? ""));
+    await avisarLojaAvaliacao(String(form.get("pedidoId")));
   } catch (e) {
     if (e instanceof ErroPedido) return { erro: e.message };
     throw e;

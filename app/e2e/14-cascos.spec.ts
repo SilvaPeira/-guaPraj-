@@ -31,6 +31,9 @@ test.describe.serial("Cascos da loja", () => {
 
     await page.getByRole("link", { name: /Regras de comodato, aluguel e validade/ }).click();
     await expect(page).toHaveURL(/\/loja\/cascos\/regras/);
+    // Regras salvas ficam bloqueadas: "Editar regras" libera.
+    await expect(page.getByLabel(/Comodato \(empréstimo grátis\)/)).toBeDisabled();
+    await page.getByRole("button", { name: "Editar regras" }).click();
     await page.getByLabel(/Comodato \(empréstimo grátis\)/).check();
     await page.getByLabel("Limite por cliente").first().fill("2");
     await page.getByLabel("Prazo para devolver (dias)").fill("30");
@@ -41,6 +44,31 @@ test.describe.serial("Cascos da loja", () => {
     await page.getByLabel("Valor por casco por mês (R$)").fill("5");
     await page.getByRole("button", { name: "Salvar regras" }).click();
     await expect(page.getByText("Regras salvas.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Editar regras" })).toBeVisible();
+    await expect(page.getByLabel("Valor por casco por mês (R$)")).toBeDisabled();
+
+    // O total salvo também fica bloqueado.
+    await page.goto("/loja/cascos");
+    await expect(page.getByLabel("Quantos cascos a loja tem ao todo?")).toBeDisabled();
+  });
+
+  test("empréstimo manual segue as regras (aluguel com o valor configurado)", async ({ page }) => {
+    await entrar(page, TEL.loja);
+    await page.goto("/loja/cascos");
+    const lanc = page.getByRole("region", { name: "Lançar entrada, baixa ou empréstimo" });
+    await lanc.getByText("Emprestei a um cliente").click();
+    await lanc.locator("select[name=clienteId]").selectOption({ label: "Maria Teste" });
+    await expect(lanc.getByText(/Empréstimo grátis · devolver em até 30 dias · caução de R\$\s20,00 por casco · até 2 por cliente/)).toBeVisible();
+    await lanc.getByText(/^Aluguel \(R\$/).click();
+    await expect(lanc.getByText(/Cobra R\$\s5,00 por casco por mês/)).toBeVisible();
+    await lanc.getByLabel(/Recebi o 1º mês agora/).check();
+    await lanc.getByLabel("Quantos").fill("1");
+    await lanc.getByRole("button", { name: "Lançar" }).click();
+    await expect(lanc.getByRole("status")).toContainText("Lançado.");
+    const item = page.locator("li").filter({ hasText: "Maria Teste" }).filter({ hasText: "Aluguel" }).filter({ has: page.getByRole("button", { name: "Recebi 1 mês" }) });
+    await expect(item).toContainText(/Aluguel R\$\s5,00\/mês · pago até/);
+    await item.getByRole("button", { name: "Devolveu 1" }).click();
+    await expect(item).toHaveCount(0);
   });
 
   test("cliente sem casco pega emprestado e aceita o termo", async ({ page }) => {
@@ -82,6 +110,38 @@ test.describe.serial("Cascos da loja", () => {
     await expect(item.getByText(/Devolver até \d{2}\/\d{2}\/\d{2}/)).toBeVisible();
     await expect(item).toContainText(/Caução paga: R\$\s20,00/);
     await expect(page.getByText("Comodato na entrega · Maria Teste")).toBeVisible();
+  });
+
+  test("cliente avalia com nota baixa; a loja é avisada, vê em Avaliações e responde", async ({ page }) => {
+    await entrar(page, TEL.cliente);
+    await page.goto("/pedidos");
+    await page.getByRole("link", { name: new RegExp(`#${numero}\\b`) }).first().click();
+    await page.getByRole("radio", { name: "2 estrelas" }).click();
+    await page.getByLabel("Quer contar mais? (opcional)").fill("Atrasou bastante.");
+    await page.getByRole("button", { name: "Enviar avaliação" }).click();
+    await expect(page.getByText(/Sua avaliação: ★★ · “Atrasou bastante.”/)).toBeVisible();
+    const urlPedido = new URL(page.url()).pathname;
+
+    await page.context().clearCookies();
+    await entrar(page, TEL.loja);
+    await page.goto("/avisos");
+    await expect(page.getByText(new RegExp(`★★☆☆☆ Maria Teste avaliou o pedido #${numero}: “Atrasou bastante.”`))).toBeVisible();
+    await page.goto("/loja/avaliacoes");
+    await expect(page.getByRole("list", { name: "Avaliações por nota" })).toBeVisible();
+    await page.getByRole("link", { name: "2 ★" }).click();
+    const card = page.locator("li", { hasText: `pedido #${numero}` });
+    await expect(card).toContainText("“Atrasou bastante.”");
+    await card.getByLabel("Responder a Maria Teste").fill("Desculpe! Vamos melhorar o horário.");
+    await card.getByRole("button", { name: "Responder" }).click();
+    await expect(card.getByRole("status")).toContainText("Resposta enviada ao cliente.");
+    // Resposta salva fica bloqueada até "Editar resposta".
+    await expect(card.getByLabel("Sua resposta")).toBeDisabled();
+    await expect(card.getByRole("button", { name: "Editar resposta" })).toBeVisible();
+
+    await page.context().clearCookies();
+    await entrar(page, TEL.cliente);
+    await page.goto(urlPedido);
+    await expect(page.getByText("Resposta da loja: Desculpe! Vamos melhorar o horário.")).toBeVisible();
   });
 
   test("agenda: filtro por período personalizado", async ({ page }) => {

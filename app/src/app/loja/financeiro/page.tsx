@@ -113,7 +113,12 @@ export default async function Financeiro({ searchParams }: PageProps<"/loja/fina
           </ul>
         )}
 
-        <h2 className="titulo-secao mt-2">Avaliações recentes</h2>
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <h2 className="titulo-secao">Avaliações recentes</h2>
+          <Link href="/loja/avaliacoes" className="link-texto text-sm">
+            Ver todas e responder
+          </Link>
+        </div>
         {avaliacoes.length === 0 ? (
           <Vazio>Ainda sem avaliações. Elas aparecem depois que os clientes recebem os pedidos.</Vazio>
         ) : (

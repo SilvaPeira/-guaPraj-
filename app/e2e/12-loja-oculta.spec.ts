@@ -21,7 +21,8 @@ test.describe.serial("Loja oculta (teste)", () => {
   test("cliente e visitante não veem a loja oculta", async ({ page }) => {
     await entrar(page, TEL.cliente);
     await page.goto("/catalogo");
-    await expect(page.getByText(LOJA.nome)).toHaveCount(0);
+    // A barra do pedido em andamento (pedido do plano já feito) pode citar a loja; o catálogo não.
+    await expect(page.getByRole("main").getByText(LOJA.nome)).toHaveCount(0);
     const r = await page.goto(`/l/${LOJA.slug}`);
     expect(r?.status()).toBe(404);
     await page.goto("/sobre");

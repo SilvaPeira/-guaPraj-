@@ -169,6 +169,7 @@ test.describe.serial("Plano mensal e app próprio", () => {
     const cartao = page.locator("article", { hasText: LOJA.nome });
     // Encerra o teste grátis da aprovação (senão a loja não fica devendo).
     if (await cartao.getByLabel("Não cobrar até (grátis)").inputValue()) {
+      await cartao.getByRole("button", { name: "Editar benefício" }).click();
       await cartao.getByLabel("Não cobrar até (grátis)").fill("");
       await cartao.getByRole("button", { name: "Salvar benefício" }).click();
       await expect(cartao.getByText("Benefícios removidos.")).toBeVisible();
@@ -303,7 +304,8 @@ test.describe.serial("Plano mensal e app próprio", () => {
     await expect(loja.getByText("−50%")).toBeVisible();
     await expect(loja.getByText(/Sua mensalidade: R\$\s99,90 R\$\s49,95/)).toBeVisible();
 
-    // Período grátis.
+    // Período grátis (benefício salvo fica bloqueado: "Editar benefício" libera).
+    await cartao.getByRole("button", { name: "Editar benefício" }).click();
     const daqui10 = new Date(Date.now() + 10 * 86400_000).toISOString().slice(0, 10);
     await cartao.getByLabel("Não cobrar até (grátis)").fill(daqui10);
     await cartao.getByRole("button", { name: "Salvar benefício" }).click();
@@ -312,11 +314,12 @@ test.describe.serial("Plano mensal e app próprio", () => {
     await expect(loja.getByText("Período grátis")).toBeVisible();
 
     // Data no passado é recusada.
+    await cartao.getByRole("button", { name: "Editar benefício" }).click();
     await cartao.getByLabel("Não cobrar até (grátis)").fill("2020-01-01");
     await cartao.getByRole("button", { name: "Salvar benefício" }).click();
     await expect(cartao.locator(ALERTA)).toContainText("já passou");
 
-    // Tira tudo: volta ao normal.
+    // Tira tudo: volta ao normal (depois do erro continua editando).
     await cartao.getByLabel("Desconto (%)").fill("");
     await cartao.getByLabel("Não cobrar até (grátis)").fill("");
     await cartao.getByRole("button", { name: "Salvar benefício" }).click();

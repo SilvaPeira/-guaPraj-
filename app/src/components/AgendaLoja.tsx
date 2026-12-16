@@ -10,6 +10,8 @@ export type CartaoPedido = {
   id: string;
   /** Dia da entrega/retirada (AAAA-MM-DD). */
   data: string;
+  /** Avaliação do cliente (1 a 5), quando já avaliou. */
+  nota: number | null;
   numero: number;
   status: StatusPedido;
   origem: "avulso" | "plano" | "extra";
@@ -239,6 +241,11 @@ function Cartao({
           </span>
         )}
         {p.temAlcool && <span className="selo selo-acai">18+: conferir documento</span>}
+        {p.nota && (
+          <a href="/loja/avaliacoes" className="selo selo-cinza" aria-label={`Avaliado com ${p.nota} de 5 estrelas`}>
+            <span style={{ color: "#f2a65a" }}>{"★".repeat(p.nota)}</span> avaliado
+          </a>
+        )}
         {p.totalCentavos > 0 && p.status !== "cancelado" && (
           <span className={`selo ${p.statusPagamento === "pago" ? "selo-verde" : "selo-terra"}`}>
             {p.statusPagamento === "pago"

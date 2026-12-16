@@ -13,6 +13,7 @@ export function paraCartao(p: PedidoAgenda): CartaoPedido {
   return {
     id: p.id,
     data: p.data,
+    nota: p.nota,
     numero: p.numero,
     status: p.status,
     origem: p.origem,

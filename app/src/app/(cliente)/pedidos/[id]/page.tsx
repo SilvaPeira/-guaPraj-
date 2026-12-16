@@ -236,6 +236,11 @@ export default async function Pedido({ params, searchParams }: PageProps<"/pedid
             <p className="cartao text-sm">
               Sua avaliação: <span style={{ color: "#f2a65a" }}>{"★".repeat(p.nota)}</span>
               {p.comentario ? ` · “${p.comentario}”` : ""}
+              {p.respostaLoja && (
+                <span className="mt-1 block rounded-xl bg-fundo p-2 text-tinta">
+                  <b>Resposta da loja:</b> {p.respostaLoja}
+                </span>
+              )}
             </p>
           ) : (
             <AvaliarPedido pedidoId={p.id} />

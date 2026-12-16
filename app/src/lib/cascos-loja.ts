@@ -4,7 +4,9 @@ import { getDb, schema } from "@/db";
 import type { Tx } from "./pedidos";
 import { ErroPedido } from "./pedidos";
 import { agoraLocal, somarDias } from "./tempo";
-import { somarMeses, type EstadoCasco, type ModalidadeEmprestimo, type RegrasCasco } from "./cascos";
+import { aluguelLigado, comodatoLigado, NOME_MODALIDADE, somarMeses, type EstadoCasco, type ModalidadeEmprestimo, type RegrasCasco } from "./cascos";
+
+const brlTxt = (c: number) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 /**
  * Gestão dos cascos de galão da loja: quantos tem, onde estão (na loja, com clientes,
@@ -245,7 +247,7 @@ export async function receberAluguel(lojaId: string, porUsuarioId: string, empre
 export async function lancarCascos(
   lojaId: string,
   porUsuarioId: string,
-  l: { tipo: "compra" | "baixa" | "emprestimo"; qtd: number; nota: string; clienteId?: string; modalidade?: "pendente" | "comodato" },
+  l: { tipo: "compra" | "baixa" | "emprestimo"; qtd: number; nota: string; clienteId?: string; modalidade?: ModalidadeEmprestimo; pagouAgora?: boolean },
 ) {
   const db = await getDb();
   const n = Math.max(1, Math.min(9999, Math.floor(l.qtd)));
@@ -260,8 +262,35 @@ export async function lancarCascos(
   }
   if (!l.clienteId) throw new ErroPedido("Escolha o cliente.");
   const hoje = agoraLocal().data;
-  await db.insert(schema.emprestimosCasco).values({ lojaId, clienteId: l.clienteId, modalidade: l.modalidade ?? "pendente", qtd: n, inicio: hoje });
-  await movimento(db, { lojaId, clienteId: l.clienteId, delta: n, tipo: "emprestimo", nota: `Emprestou ${n} casco(s) na loja${l.nota ? ` · ${l.nota}` : ""}`, porUsuarioId });
+  const mod = l.modalidade ?? "pendente";
+  // Comodato e aluguel seguem as regras da loja (ligado, limite, prazo, caução, valor).
+  const [loja] = await db.select({ regras: schema.lojas.regrasCasco }).from(schema.lojas).where(eq(schema.lojas.id, lojaId)).limit(1);
+  const r = loja?.regras ?? {};
+  if (mod === "comodato" && !comodatoLigado(r)) throw new ErroPedido("Ligue o comodato em Regras antes de emprestar.");
+  if (mod === "aluguel" && !aluguelLigado(r)) throw new ErroPedido("Ligue o aluguel em Regras (com o valor) antes de alugar.");
+  if (mod !== "pendente") {
+    const limite = mod === "comodato" ? r.comodato!.limitePorCliente : r.aluguel!.limitePorCliente;
+    const ja = await emprestadosAoCliente(db, lojaId, l.clienteId, mod);
+    if (limite !== null && limite !== undefined && ja + n > limite) {
+      throw new ErroPedido(`O limite é de ${limite} casco(s) por cliente${ja ? ` e ele já tem ${ja}` : ""}.`);
+    }
+  }
+  const caucao = mod === "comodato" && l.pagouAgora ? (r.comodato!.caucaoCentavos ?? 0) : 0;
+  const mensal = mod === "aluguel" ? r.aluguel!.valorMensalCentavos : null;
+  await db.insert(schema.emprestimosCasco).values({
+    lojaId,
+    clienteId: l.clienteId,
+    modalidade: mod,
+    qtd: n,
+    inicio: hoje,
+    caucaoCentavos: caucao,
+    valorMensalCentavos: mensal,
+    prazo: mod === "comodato" && r.comodato!.prazoDias ? somarDias(hoje, r.comodato!.prazoDias) : null,
+    // Aluguel: pago o 1º mês agora = coberto por 1 mês; senão já fica 1 mês em aberto.
+    pagoAte: mod === "aluguel" ? (l.pagouAgora ? somarDias(somarMeses(hoje, 1), -1) : somarDias(hoje, -1)) : null,
+  });
+  const cobrou = caucao ? ` · caução ${brlTxt(caucao * n)} recebida` : mod === "aluguel" ? ` · aluguel ${brlTxt((mensal ?? 0) * n)}/mês${l.pagouAgora ? ", 1º mês recebido" : ""}` : "";
+  await movimento(db, { lojaId, clienteId: l.clienteId, delta: n, tipo: "emprestimo", nota: `${NOME_MODALIDADE[mod]}: ${n} casco(s) na loja${cobrou}${l.nota ? ` · ${l.nota}` : ""}`, porUsuarioId });
 }
 
 /** Loja informa quantos cascos tem ao todo (vazio = não controlar). */
@@ -290,7 +319,7 @@ async function localDaLoja(db: DbOuTx, lojaId: string, id: string) {
 export async function criarLocal(
   lojaId: string,
   porUsuarioId: string,
-  d: { clienteId: string; onde: string; qtd: number; noBebedouro: boolean; validadeLote: string | null },
+  d: { clienteId: string; onde: string; qtd: number; noBebedouro: boolean; validadeLote: string | null; cobranca: "gratis" | "aluguel"; pagouAgora?: boolean },
 ) {
   const db = await getDb();
   // Cliente da loja (já pediu ou assina um plano).
@@ -306,9 +335,28 @@ export async function criarLocal(
     .from(schema.assinaturas)
     .where(and(eq(schema.assinaturas.clienteId, d.clienteId), eq(schema.assinaturas.lojaId, lojaId), eq(schema.assinaturas.status, "ativa")))
     .limit(1);
+  // Aluguel no local: só com o aluguel ligado nas Regras, pelo valor de lá.
+  let mensal: number | null = null;
+  if (d.cobranca === "aluguel") {
+    const [lj] = await db.select({ regras: schema.lojas.regrasCasco }).from(schema.lojas).where(eq(schema.lojas.id, lojaId)).limit(1);
+    if (!aluguelLigado(lj?.regras)) throw new ErroPedido("Ligue o aluguel em Regras (com o valor) para cobrar aluguel no local.");
+    mensal = lj!.regras.aluguel!.valorMensalCentavos;
+  }
+  const hoje = agoraLocal().data;
   const [l] = await db
     .insert(schema.locaisCasco)
-    .values({ lojaId, clienteId: d.clienteId, assinaturaId: a?.id ?? null, onde: d.onde, qtd: d.qtd, noBebedouro: d.noBebedouro, validadeLote: d.validadeLote })
+    .values({
+      lojaId,
+      clienteId: d.clienteId,
+      assinaturaId: a?.id ?? null,
+      onde: d.onde,
+      qtd: d.qtd,
+      noBebedouro: d.noBebedouro,
+      validadeLote: d.validadeLote,
+      cobranca: d.cobranca,
+      valorMensalCentavos: mensal,
+      pagoAte: mensal ? (d.pagouAgora ? somarDias(somarMeses(hoje, 1), -1) : somarDias(hoje, -1)) : null,
+    })
     .returning({ id: schema.locaisCasco.id });
   await movimento(db, { lojaId, clienteId: d.clienteId, delta: d.qtd, tipo: "local", nota: `${d.qtd} casco(s) no local: ${d.onde}`, porUsuarioId });
   return l.id;
@@ -335,6 +383,15 @@ export async function salvarLocal(
   if (d.qtd !== l.qtd) {
     await movimento(db, { lojaId, clienteId: l.clienteId, delta: d.qtd - l.qtd, tipo: "local", nota: `Local ${d.onde}: ${l.qtd} → ${d.qtd} casco(s)`, porUsuarioId });
   }
+}
+
+/** Recebeu mais um mês do aluguel dos cascos do local. */
+export async function receberAluguelLocal(lojaId: string, porUsuarioId: string, id: string) {
+  const db = await getDb();
+  const l = await localDaLoja(db, lojaId, id);
+  if (l.cobranca !== "aluguel") throw new ErroPedido("Esse local não tem aluguel.");
+  await db.update(schema.locaisCasco).set({ pagoAte: somarMeses(l.pagoAte ?? somarDias(agoraLocal().data, -1), 1) }).where(eq(schema.locaisCasco.id, id));
+  await movimento(db, { lojaId, clienteId: l.clienteId, delta: 0, tipo: "aluguel", nota: `Recebeu 1 mês de aluguel do local: ${l.onde}`, porUsuarioId });
 }
 
 /** Cascos do local voltaram para a loja (plano encerrado ou loja recolheu). */

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { adicionarEntregador, editarEntregador, type EstadoOperacao } from "../operacao-actions";
 import { enviarSemLimpar } from "@/lib/formulario";
+import { BotoesEdicao, useEdicao } from "@/components/Edicao";
 import CampoFoto from "../produtos/CampoFoto";
 
 const formatarCpf = (v: string) =>
@@ -70,15 +71,17 @@ export default function FormEntregador() {
 
 export function EditarEntregador({ id, nome, cpf, fotoUrl, temSenha }: { id: string; nome: string; cpf: string | null; fotoUrl: string | null; temSenha: boolean }) {
   const [estado, enviar, enviando] = useActionState<EstadoOperacao, FormData>(editarEntregador, {});
+  // Abre editando (o "Editar" é abrir esta parte); depois de salvar bloqueia até tocar em "Editar".
+  const ed = useEdicao(estado, true);
   return (
-    <form onSubmit={enviarSemLimpar(enviar)} className="pilha border-t border-borda pt-3">
+    <form key={ed.chave} onSubmit={enviarSemLimpar(enviar)} className="pilha border-t border-borda pt-3">
       <input type="hidden" name="id" value={id} />
-      <Campos fotoUrl={fotoUrl} nome={nome} cpf={cpf ?? undefined} senhaObrigatoria={!temSenha} />
+      <fieldset disabled={!ed.editando} className="pilha">
+        <Campos fotoUrl={fotoUrl} nome={nome} cpf={cpf ?? undefined} senhaObrigatoria={!temSenha} />
+      </fieldset>
       {estado.erro && <p role="alert" className="aviso-erro">{estado.erro}</p>}
       {estado.ok && <p role="status" className="aviso-ok">{estado.ok}</p>}
-      <button className="botao-peq self-start" disabled={enviando}>
-        Salvar
-      </button>
+      <BotoesEdicao ed={ed} salvando={enviando} pequeno />
     </form>
   );
 }

@@ -171,6 +171,41 @@ export async function avisarLojaNovoPedido(pedidoId: string): Promise<void> {
   }
 }
 
+/** Cliente avaliou: avisa a loja (no app sempre; no WhatsApp só nota baixa, para agir rápido). */
+export async function avisarLojaAvaliacao(pedidoId: string): Promise<void> {
+  try {
+    const d = await dadosDoPedido(pedidoId);
+    if (!d || !d.p.nota) return;
+    const baixa = d.p.nota <= 3;
+    await notificar(
+      d.loja.donoId,
+      {
+        titulo: `${baixa ? "Avaliação baixa" : "Nova avaliação"} · pedido #${d.p.numero}`,
+        texto: `${"★".repeat(d.p.nota)}${"☆".repeat(5 - d.p.nota)} ${d.cliente.nome ?? "Cliente"} avaliou o pedido #${d.p.numero}${d.p.comentario ? `: “${d.p.comentario}”` : "."}${baixa ? " Responda e fale com o cliente." : ""}`,
+        link: "/loja/avaliacoes",
+      },
+      baixa ? d.loja.telefone : null,
+    );
+  } catch (e) {
+    console.error("[avisos] falha ao avisar avaliação", pedidoId, e);
+  }
+}
+
+/** Loja respondeu a avaliação: avisa o cliente. */
+export async function avisarRespostaAvaliacao(pedidoId: string): Promise<void> {
+  try {
+    const d = await dadosDoPedido(pedidoId);
+    if (!d || !d.p.respostaLoja) return;
+    await notificar(d.cliente.id, {
+      titulo: `${d.loja.nome} respondeu sua avaliação`,
+      texto: `💬 ${d.loja.nome}: “${d.p.respostaLoja}”`,
+      link: `/pedidos/${d.p.id}`,
+    });
+  } catch (e) {
+    console.error("[avisos] falha ao avisar resposta", pedidoId, e);
+  }
+}
+
 /** Pagamento online aprovado: avisa a loja (e confirma para o cliente). */
 export async function avisarLojaPagamento(pedidoId: string): Promise<void> {
   try {

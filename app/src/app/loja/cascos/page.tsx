@@ -7,7 +7,8 @@ import { aluguelLigado, comodatoLigado, ESTADOS_CASCO, mesesDeAluguelEmAberto, N
 import { clientesDaLoja, emprestimosAbertos, historicoCascos, locaisDaLoja, planosAtivosDaLoja, resumoCascos } from "@/lib/cascos-loja";
 import { Topo, Vazio } from "@/components/ui";
 import BotaoAjuda from "@/components/BotaoAjuda";
-import { cobrar, devolver, receberMes, recolherLocal, removerCasco, salvarCasco } from "./actions";
+import { cobrar, devolver, receberMes, receberMesLocal, recolherLocal, salvarCasco } from "./actions";
+import LinhaCasco from "./LinhaCasco";
 import { FormLancar, FormLocal, FormNovoLocal, FormTotal } from "./Formularios";
 
 export const metadata: Metadata = { title: "Cascos" };
@@ -73,14 +74,14 @@ export default async function Cascos() {
             <h2 id="t-lancar" className="titulo-secao">
               Lançar entrada, baixa ou empréstimo
             </h2>
-            <FormLancar clientes={clientes} />
+            <FormLancar clientes={clientes} regras={r} />
           </section>
           <section className="cartao pilha" aria-labelledby="t-novo-local">
             <h2 id="t-novo-local" className="titulo-secao">
               Deixar cascos num local
             </h2>
             <p className="text-sm text-tinta-suave">Empresa ou cliente que fica com cascos da loja no endereço dele (ex.: bebedouro da recepção).</p>
-            <FormNovoLocal clientes={clientesLocal} porLote={porLote} />
+            <FormNovoLocal clientes={clientesLocal} porLote={porLote} regras={r} />
           </section>
         </div>
 
@@ -203,6 +204,16 @@ export default async function Cascos() {
                     {porLote && <li className={l.estadoLote !== "bom" ? "font-bold text-terra-esc" : ""}>Estado: {NOME_ESTADO[l.estadoLote] ?? l.estadoLote}</li>}
                     {!porLote && vencendo > 0 && <li className="font-bold text-terra-esc">{vencendo} casco(s) vencendo ou vencidos</li>}
                     {!porLote && ruins > 0 && <li className="font-bold text-terra-esc">{ruins} casco(s) para trocar (estado)</li>}
+                    {l.cobranca === "aluguel" ? (
+                      <li className={mesesDeAluguelEmAberto(l.pagoAte, hoje) ? "font-bold text-terra-esc" : ""}>
+                        Aluguel {brl((l.valorMensalCentavos ?? 0) * l.qtd)}/mês ·{" "}
+                        {mesesDeAluguelEmAberto(l.pagoAte, hoje)
+                          ? `${mesesDeAluguelEmAberto(l.pagoAte, hoje)} mês(es) em aberto (${brl(mesesDeAluguelEmAberto(l.pagoAte, hoje) * (l.valorMensalCentavos ?? 0) * l.qtd)})`
+                          : `pago até ${dm(l.pagoAte!)}`}
+                      </li>
+                    ) : (
+                      <li>Sem cobrança{l.assinaturaId ? " (cascos do plano mensal)" : " (comodato)"}</li>
+                    )}
                     <li>{l.ultimaTrocaEm ? `Última troca em ${l.ultimaTrocaEm.toLocaleDateString("pt-BR", { timeZone: "America/Belem" })}` : "Nenhuma troca registrada ainda"}</li>
                   </ul>
                   {!porLote && (
@@ -210,27 +221,7 @@ export default async function Cascos() {
                       <summary className="cursor-pointer text-sm font-semibold text-verde">Cascos um a um ({cascos.length})</summary>
                       <ul className="mt-2 pilha">
                         {cascos.map((c) => (
-                          <li key={c.id} className="flex flex-wrap items-end gap-2">
-                            <form action={salvarCasco} className="flex flex-wrap items-end gap-2">
-                              <input type="hidden" name="localId" value={l.id} />
-                              <input type="hidden" name="cascoId" value={c.id} />
-                              <input name="codigo" defaultValue={c.codigo ?? ""} placeholder="Nº" aria-label="Número do casco" className="entrada w-20" />
-                              <input name="validade" type="date" defaultValue={c.validade ?? ""} aria-label="Validade" className={`entrada w-40 ${perto(c.validade) ? "border-terra" : ""}`} />
-                              <select name="estado" defaultValue={c.estado} aria-label="Estado" className="entrada w-32">
-                                {ESTADOS_CASCO.map(([v, n]) => (
-                                  <option key={v} value={v}>
-                                    {n}
-                                  </option>
-                                ))}
-                              </select>
-                              <button className="botao-peq-sec">Salvar</button>
-                            </form>
-                            <form action={removerCasco}>
-                              <input type="hidden" name="localId" value={l.id} />
-                              <input type="hidden" name="cascoId" value={c.id} />
-                              <button className="link-texto text-sm">Tirar</button>
-                            </form>
-                          </li>
+                          <LinhaCasco key={c.id} localId={l.id} c={c} perto={perto(c.validade)} />
                         ))}
                         <li>
                           <form action={salvarCasco} className="flex flex-wrap items-end gap-2">
@@ -244,16 +235,19 @@ export default async function Cascos() {
                       </ul>
                     </details>
                   )}
-                  <details>
-                    <summary className="cursor-pointer text-sm font-semibold text-verde">Editar local</summary>
-                    <div className="mt-2">
-                      <FormLocal l={l} porLote={porLote} />
-                    </div>
-                  </details>
-                  <form action={recolherLocal}>
-                    <input type="hidden" name="id" value={l.id} />
-                    <button className="botao-peq-sec">Recolhi os cascos</button>
-                  </form>
+                  <FormLocal l={l} porLote={porLote} />
+                  <div className="flex flex-wrap gap-2 border-t border-borda pt-3">
+                    {l.cobranca === "aluguel" && (
+                      <form action={receberMesLocal}>
+                        <input type="hidden" name="id" value={l.id} />
+                        <button className="botao-peq">Recebi 1 mês</button>
+                      </form>
+                    )}
+                    <form action={recolherLocal}>
+                      <input type="hidden" name="id" value={l.id} />
+                      <button className="botao-peq-sec">Recolhi os cascos</button>
+                    </form>
+                  </div>
                 </li>
               );
             })}
