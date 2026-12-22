@@ -4,6 +4,7 @@ import { and, asc, eq, gte, inArray, isNull, lte, notInArray, sql } from "drizzl
 import { getDb, schema } from "@/db";
 import { cobrarCascosDeBebida, devolverEstoque, ErroPedido, gerarEntregas } from "./pedidos";
 import { exigirUsuario } from "./sessao";
+import { lojaEmSuporte } from "./suporte";
 import { agoraLocal, somarDias } from "./tempo";
 import { proximosStatus, type StatusPedido } from "./status";
 import { estornarCancelados } from "./mercadopago";
@@ -13,12 +14,15 @@ export { proximosStatus };
 
 type Db = Awaited<ReturnType<typeof getDb>>;
 
-/** Dono da loja ou entregador cadastrado nela. */
+/** Dono da loja ou entregador cadastrado nela (ou o admin no modo suporte, com os poderes do dono). */
 export async function exigirOperador() {
-  const u = await exigirUsuario(["loja", "entregador"]);
+  const u = await exigirUsuario(["loja", "entregador", "admin"]);
   const db = await getDb();
   let lojaId: string | undefined;
-  if (u.papel === "loja") {
+  if (u.papel === "admin") {
+    lojaId = (await lojaEmSuporte(u)) ?? undefined;
+    if (!lojaId) redirect("/admin/lojas");
+  } else if (u.papel === "loja") {
     const [l] = await db.select({ id: schema.lojas.id }).from(schema.lojas).where(eq(schema.lojas.donoId, u.id)).limit(1);
     lojaId = l?.id;
     if (!lojaId) redirect("/loja/cadastro");
@@ -28,7 +32,8 @@ export async function exigirOperador() {
     if (!lojaId) redirect("/");
   }
   const [loja] = await db.select().from(schema.lojas).where(eq(schema.lojas.id, lojaId!)).limit(1);
-  return { usuario: u, loja, db, ehDono: u.papel === "loja" };
+  if (!loja) redirect(u.papel === "admin" ? "/admin/lojas" : "/");
+  return { usuario: u, loja, db, ehDono: u.papel !== "entregador" };
 }
 
 /**

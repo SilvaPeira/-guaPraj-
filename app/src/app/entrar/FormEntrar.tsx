@@ -26,7 +26,7 @@ export default function FormEntrar({ intencao, suporte }: Props) {
   );
   const cabecalho = e.telefone && (
     <p className="flex items-center justify-between gap-2 text-base">
-      <b>{formatarTelefone(e.telefone)}</b>
+      <b>{e.telefone === "0" ? "Administrador (suporte)" : formatarTelefone(e.telefone)}</b>
       <a href={trocar} className="link-texto text-sm">
         Trocar número
       </a>

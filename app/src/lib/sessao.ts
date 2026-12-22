@@ -8,7 +8,8 @@ import { getDb, schema } from "@/db";
 const COOKIE = "aguapraja_sessao";
 const DURACAO_DIAS = 60;
 
-function chave() {
+/** Chave HS256 dos cookies assinados (sessão e modo suporte). */
+export function chave() {
   const s = process.env.SESSION_SECRET;
   if (!s) {
     if (process.env.NODE_ENV === "production") throw new Error("SESSION_SECRET não configurada");

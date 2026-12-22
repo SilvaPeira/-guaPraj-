@@ -8,6 +8,7 @@ import { codigoDisponivel, solicitarCodigo, verificarCodigo } from "@/lib/otp";
 import { criarSessao, encerrarSessao } from "@/lib/sessao";
 import { destinoDoUsuario, telefonesAdmin } from "@/lib/destino";
 import { definirSenha, entrarComSenha, validarSenhaNova } from "@/lib/senha";
+import { contaAdmin0, ehAdmin0, TELEFONE_ADMIN0 } from "@/lib/admin0";
 
 // Entrar: celular → senha (ou criar conta com senha).
 // Código pelo WhatsApp só para quem esqueceu a senha (ou conta antiga sem senha),
@@ -50,6 +51,16 @@ export async function entrar(anterior: EstadoLogin, form: FormData): Promise<Est
   const passo = texto(form, "passo");
   const intencao = texto(form, "intencao") || null;
   const podeCodigo = codigoDisponivel();
+
+  // Admin de suporte ("usuário 0"): digita "admin" no lugar do celular; só entra com senha.
+  if (ehAdmin0(texto(form, "telefone"))) {
+    const u = await contaAdmin0();
+    if (!u) return { etapa: "telefone", erro: "Acesso de administrador não configurado." };
+    if (passo !== "senha") return { etapa: "senha", telefone: TELEFONE_ADMIN0, podeCodigo: false };
+    const r = await entrarComSenha(u, texto(form, "senha"));
+    if (!r.ok) return { etapa: "senha", telefone: TELEFONE_ADMIN0, podeCodigo: false, erro: r.erro };
+    return concluir(u.id, null);
+  }
 
   if (passo === "telefone") {
     const telefone = normalizarTelefone(texto(form, "telefone"));

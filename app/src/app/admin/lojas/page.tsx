@@ -8,6 +8,7 @@ import { agoraLocal } from "@/lib/tempo";
 import { formatarReais } from "@/lib/validacao";
 import { formatarTelefone, linkWhatsApp } from "@/lib/telefone";
 import { ativarPlanoLoja, mudarStatusLoja, ocultarLoja } from "../actions";
+import { entrarNaLoja } from "../suporte-actions";
 import { passosDaLoja } from "@/lib/primeiros-passos";
 import BeneficioLoja from "./BeneficioLoja";
 import BotaoMensalidade from "./BotaoMensalidade";
@@ -153,6 +154,11 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
                   </>
                 )}
               </p>
+              <form action={entrarNaLoja} className="flex flex-wrap items-center gap-2">
+                <input type="hidden" name="lojaId" value={loja.id} />
+                <button className="botao-peq">🛠 Abrir o painel da loja (suporte)</button>
+                <span className="text-xs text-tinta-suave">Você vê e mexe em tudo como se fosse o dono.</span>
+              </form>
               <form action={mudarStatusLoja} className="flex flex-wrap gap-2">
                 <input type="hidden" name="id" value={loja.id} />
                 {loja.status !== "aprovada" && (

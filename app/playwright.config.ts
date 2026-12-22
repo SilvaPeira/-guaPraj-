@@ -1,8 +1,14 @@
 import { defineConfig, devices } from "@playwright/test";
 import webpush from "web-push";
+import { randomBytes, scryptSync } from "node:crypto";
 
 // Chaves de notificação (VAPID) descartáveis, novas a cada execução.
 const vapid = webpush.generateVAPIDKeys();
+
+/** Senha do admin de suporte ("usuário 0") só para os testes; o app recebe apenas o hash. */
+export const SENHA_ADMIN0 = "suporte-e2e-#2025";
+const sal = randomBytes(16);
+const hashAdmin0 = `scrypt:${sal.toString("base64url")}:${scryptSync(SENHA_ADMIN0, sal, 64).toString("base64url")}`;
 
 /**
  * Testes ponta a ponta (navegador de verdade) do ÁguaPrajá.
@@ -52,6 +58,7 @@ export default defineConfig({
       SESSION_SECRET: "segredo-so-para-testes-e2e-0123456789abcdef",
       CRON_SECRET: "cron-e2e",
       ADMIN_TELEFONES: "94911110000",
+      ADMIN_SENHA_HASH: hashAdmin0,
       OTP_MODO_TESTE: "1",
       E2E_PAGAMENTO_SIMULADO: "1",
       MP_CLIENT_ID: "",
