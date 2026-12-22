@@ -253,6 +253,13 @@
       "when": 1797378059213,
       "tag": "0035_avaliacoes_e_locais",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797944415670,
+      "tag": "0036_gas",
+      "breakpoints": true
     }
   ]
 }

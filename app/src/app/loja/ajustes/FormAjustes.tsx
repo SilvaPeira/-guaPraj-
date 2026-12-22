@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import type { RegrasHorario } from "@/db/schema";
 import { salvarAjustes, type EstadoForm } from "./actions";
 import { BotoesEdicao, useEdicao } from "@/components/Edicao";
@@ -22,6 +22,9 @@ type Props = {
   raioKm: number;
   taxaEntregaCentavos: number;
   vendeAlcool: boolean;
+  vendeGas: boolean;
+  /** Número da autorização da ANP já informado (opcional). */
+  gasAutorizacaoAnp: string | null;
   /** Loja sem CNPJ (CPF do responsável): não pode vender álcool. */
   semCnpj: boolean;
   confirmaAutomatico: boolean;
@@ -39,6 +42,39 @@ function Marcar({ nome, rotulo, ligado, bloqueado = false, children }: { nome: s
         {children && <span className="text-sm text-tinta-suave">{children}</span>}
       </span>
     </label>
+  );
+}
+
+/** Gás de cozinha (GLP): exige a declaração de autorização da ANP; o número é opcional. */
+function SecaoGas({ vendeGas, anp }: { vendeGas: boolean; anp: string | null }) {
+  const [ligado, setLigado] = useState(vendeGas);
+  return (
+    <section className="cartao pilha">
+      <h2 className="titulo-secao">Gás de cozinha (GLP)</h2>
+      <label className="escolha items-start">
+        <input type="checkbox" name="vendeGas" checked={ligado} onChange={(e) => setLigado(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-verde" />
+        <span className="flex flex-col gap-0.5">
+          <span className="font-semibold">Vendo gás de cozinha</span>
+          <span className="text-sm text-tinta-suave">Os clientes veem os botijões no app, com troca (entregam o vazio) ou completo. Ao desligar, o gás sai do catálogo.</span>
+        </span>
+      </label>
+      {ligado && (
+        <>
+          <label className="escolha items-start bg-terra-claro">
+            <input type="checkbox" name="gasDeclaracao" defaultChecked={vendeGas} required className="mt-1 h-5 w-5 shrink-0 accent-verde" />
+            <span className="text-sm">
+              <b>Declaro</b> que a loja tem autorização da ANP (Agência Nacional do Petróleo) para revenda de GLP, válida e em dia, e que segue as normas de
+              armazenamento, transporte e segurança dos botijões. A responsabilidade por essa informação é da loja.
+            </span>
+          </label>
+          <label className="campo">
+            Nº da autorização da ANP (opcional)
+            <input className="entrada" name="gasAnp" maxLength={40} defaultValue={anp ?? ""} placeholder="Ex.: 123456" />
+            <span className="text-xs font-normal text-tinta-suave">Uma segurança a mais: ajuda o ÁguaPrajá a confirmar a sua revenda, se for preciso.</span>
+          </label>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -150,6 +186,8 @@ export default function FormAjustes(p: Props) {
             : "Tenho alvará, e o entregador confere documento com foto. Ao desligar, os itens alcoólicos saem do catálogo."}
         </Marcar>
       </section>
+
+      <SecaoGas vendeGas={p.vendeGas} anp={p.gasAutorizacaoAnp} />
 
       </fieldset>
       {estado.erro && <p role="alert" className="aviso-erro">{estado.erro}</p>}

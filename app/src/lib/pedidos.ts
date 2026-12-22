@@ -7,7 +7,7 @@ import { estornarCancelados } from "./mercadopago";
 import { ehExtra, situacaoDaLoja } from "./planos-app";
 export { textoAceite } from "./agenda";
 import { podeVender } from "./catalogo";
-import { cascosDoItem, dadosEmbalagem, descricaoEmbalagem, diferencaPorCasco, nomeSemRetornavel } from "./embalagem";
+import { cascosDoItem, dadosEmbalagem, descricaoEmbalagem, diferencaPorCasco, ehTrocaDeBotijao, nomeSemRetornavel } from "./embalagem";
 import { distanciaKm } from "./geo";
 import { aluguelLigado, comodatoLigado, termoCasco } from "./cascos";
 import { emprestadosAoCliente } from "./cascos-loja";
@@ -145,6 +145,7 @@ export async function criarPedido(n: NovoPedido): Promise<{ id: string; numero: 
       const p = produtos.find((x) => x.id === it.produtoId);
       if (!p || !podeVender(p) || p.categoria === "agua_galao" || p.categoria === "casco" || (!produtosExtras && ehExtra(p.categoria))) throw new ErroPedido("Um dos produtos não está mais disponível.");
       if (p.alcoolico && !loja.vendeAlcool) throw new ErroPedido("Esta loja não vende bebida alcoólica.");
+      if (p.categoria === "gas" && !loja.vendeGas) throw new ErroPedido("Esta loja não vende gás.");
       const base = p.marca ? `${p.nome} · ${p.marca}` : p.nome;
       if (it.embalagem) {
         // Fardo/caixa: preço da embalagem inteira. Retornável (se a loja configurou): o cliente
@@ -170,7 +171,7 @@ export async function criarPedido(n: NovoPedido): Promise<{ id: string; numero: 
         qtd: it.qtd,
         preco: ret ? p.precoLiquidoCentavos! : p.precoCentavos,
         trocaCasco: ret,
-        nome: ret ? `${base} (retornável)` : undefined,
+        nome: ret ? `${base} (${p.categoria === "gas" ? "troca do botijão" : "retornável"})` : undefined,
       });
     }
     const cascosComprados = Math.max(0, Math.min(n.cascosComprados, n.galoes));
@@ -619,7 +620,7 @@ export async function cobrarCascosDeBebida(tx: Tx, pedidoId: string, recebidos?:
     await tx.update(schema.itensPedido).set({ cascosFaltaram: faltaram }).where(eq(schema.itensPedido.id, it.id));
     if (faltaram > 0) {
       valor += faltaram * diferencaPorCasco(it);
-      partes.push(`${faltaram} casco(s) de ${nomeSemRetornavel(it.nome)} não entregue(s)`);
+      partes.push(`${faltaram} ${ehTrocaDeBotijao(it.nome) ? "botijão(ões) vazio(s)" : "casco(s)"} de ${nomeSemRetornavel(it.nome)} não entregue(s)`);
     }
   }
   return { valor, nota: partes.length ? partes.join("; ") : null };

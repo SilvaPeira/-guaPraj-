@@ -4,7 +4,7 @@ import { schema } from "@/db";
 import { exigirLoja } from "@/lib/loja";
 import { Topo } from "@/components/ui";
 import BotaoAjuda from "@/components/BotaoAjuda";
-import { ESTOQUE_BAIXO, podeSerRetornavel, podeVender } from "@/lib/catalogo";
+import { ESTOQUE_BAIXO, podeSerRetornavel, podeTerEmbalagem, podeVender, tipoLiberado } from "@/lib/catalogo";
 import { agruparPorCategoria, categoriaDo, mapaCategorias, type MapaCategorias } from "@/lib/categorias";
 import FormNovoProduto from "./FormNovoProduto";
 import Link from "next/link";
@@ -31,7 +31,7 @@ export default async function Produtos() {
   const grupos = agruparPorCategoria(lista, mapa).map((g) => ({ grupo: g.nome, itens: g.itens }));
   // Para escolher num produto novo: as ativas. Para trocar num existente: as ativas que não são do sistema.
   const ativas = mapa.lista.filter((c) => c.ativa);
-  const opcoesNovo = ativas.map(({ id, nome, tipo }) => ({ id, nome, tipo }));
+  const opcoesNovo = ativas.filter((c) => tipoLiberado(c.tipo, loja)).map(({ id, nome, tipo }) => ({ id, nome, tipo }));
   const baixos = lista.filter((p) => p.disponivel && p.estoque !== null && p.estoque <= ESTOQUE_BAIXO);
 
   return (
@@ -59,22 +59,22 @@ export default async function Produtos() {
             <h2 className="titulo-secao">{grupo}</h2>
             <ul className="divide-y divide-borda">
               {itens.map((p) => (
-                <ItemProduto key={p.id} p={p} mapa={mapa} vendeAlcool={loja.vendeAlcool} />
+                <ItemProduto key={p.id} p={p} mapa={mapa} loja={loja} />
               ))}
             </ul>
           </section>
         ))}
-        <FormNovoProduto vendeAlcool={loja.vendeAlcool} categorias={opcoesNovo} />
+        <FormNovoProduto categorias={opcoesNovo} />
       </main>
     </>
   );
 }
 
-function ItemProduto({ p, mapa, vendeAlcool }: { p: Produto; mapa: MapaCategorias; vendeAlcool: boolean }) {
+function ItemProduto({ p, mapa, loja }: { p: Produto; mapa: MapaCategorias; loja: { vendeAlcool: boolean; vendeGas: boolean } }) {
   const fixa = p.categoria === "agua_galao" || p.categoria === "casco";
   const trocaveis = fixa
     ? []
-    : mapa.lista.filter((c) => c.ativa && !c.sistema && (vendeAlcool || c.tipo !== "alcoolica")).map(({ id, nome, tipo }) => ({ id, nome, tipo }));
+    : mapa.lista.filter((c) => c.ativa && !c.sistema && tipoLiberado(c.tipo, loja)).map(({ id, nome, tipo }) => ({ id, nome, tipo }));
   const vende = podeVender(p);
   return (
     <li className={`flex flex-col gap-2 py-3 ${vende ? "" : "opacity-70"}`}>
@@ -87,7 +87,7 @@ function ItemProduto({ p, mapa, vendeAlcool }: { p: Produto; mapa: MapaCategoria
             {p.alcoolico && <span className="selo selo-acai">18+</span>}
             {p.retornavel && <span className="selo selo-rio">troca de casco</span>}
             {p.precoLiquidoCentavos !== null && (
-              <span className="selo selo-rio">retornável · líquido {(p.precoLiquidoCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
+              <span className="selo selo-rio">{p.categoria === "gas" ? "troca" : "retornável · líquido"} {(p.precoLiquidoCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
             )}
             {temEmbalagem(p) && (
               <span className="selo selo-verde">
@@ -156,8 +156,9 @@ function ItemProduto({ p, mapa, vendeAlcool }: { p: Produto; mapa: MapaCategoria
         estoque={p.estoque}
         precoLiquidoCentavos={p.precoLiquidoCentavos}
         podeRetornavel={podeSerRetornavel(p.categoria)}
+        categoriaTipo={p.categoria}
         embalagem={temEmbalagem(p) ? { tipo: p.embalagemTipo, unidades: p.embalagemUnidades, precoCentavos: p.embalagemPrecoCentavos, precoLiquidoCentavos: p.embalagemPrecoLiquidoCentavos } : null}
-        podeEmbalagem={p.categoria !== "agua_galao" && p.categoria !== "casco"}
+        podeEmbalagem={podeTerEmbalagem(p.categoria)}
       />
       {p.estoque === null && <p className="text-xs text-tinta-suave">Estoque não controlado</p>}
     </li>

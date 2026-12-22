@@ -81,7 +81,7 @@ export default async function Catalogo({ searchParams }: PageProps<"/catalogo">)
   const itens: Item[] = produtos
     .filter((p) => {
       const loja = lojas.find((l) => l.loja.id === p.lojaId)!.loja;
-      return podeVender(p) && p.categoria !== "casco" && (!p.alcoolico || loja.vendeAlcool) && (extrasLiberados.get(p.lojaId) || !ehExtra(p.categoria));
+      return podeVender(p) && p.categoria !== "casco" && (!p.alcoolico || loja.vendeAlcool) && (p.categoria !== "gas" || loja.vendeGas) && (extrasLiberados.get(p.lojaId) || !ehExtra(p.categoria));
     })
     .map((p) => ({
       id: p.id,
@@ -252,7 +252,7 @@ function CartaoProduto({ item: i, carrinho, loja }: { item: Item; carrinho: Loja
       {i.marca && <span className="truncate text-xs text-tinta-suave">{i.marca}</span>}
       <span className="mt-auto">
         <b className="block">{formatarReais(i.precoCentavos)}</b>
-        {i.precoLiquidoCentavos !== null && <span className="block text-xs font-semibold text-rio-esc">retornável {formatarReais(i.precoLiquidoCentavos)}</span>}
+        {i.precoLiquidoCentavos !== null && <span className="block text-xs font-semibold text-rio-esc">{i.categoria === "gas" ? "troca" : "retornável"} {formatarReais(i.precoLiquidoCentavos)}</span>}
         {i.embalagem && <span className="block text-xs font-semibold text-verde">{descricaoEmbalagem(i.embalagem.tipo, i.embalagem.unidades)} {formatarReais(i.embalagem.precoCentavos)}</span>}
         {i.alcoolico && <span className="selo selo-acai mt-0.5">18+</span>}
         {loja && <span className="block truncate text-xs text-tinta-suave">{loja}</span>}

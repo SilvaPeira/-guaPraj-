@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { podeSerRetornavel } from "@/lib/catalogo";
+import { podeSerRetornavel, podeTerEmbalagem } from "@/lib/catalogo";
 import { criarProduto, type EstadoForm } from "./actions";
 import CampoRetornavel from "./CampoRetornavel";
 import CampoFoto from "./CampoFoto";
@@ -10,8 +10,8 @@ import { enviarSemLimpar } from "@/lib/formulario";
 
 export type OpcaoCategoria = { id: string; nome: string; tipo: string };
 
-export default function FormNovoProduto({ vendeAlcool, categorias: todas }: { vendeAlcool: boolean; categorias: OpcaoCategoria[] }) {
-  const categorias = todas.filter((c) => vendeAlcool || c.tipo !== "alcoolica");
+/** As categorias já chegam filtradas pelo que a loja pode vender (álcool, gás). */
+export default function FormNovoProduto({ categorias }: { categorias: OpcaoCategoria[] }) {
   const inicial = categorias.find((c) => c.tipo === "refrigerante")?.id ?? categorias[0]?.id ?? "";
   const [estado, enviar, enviando] = useActionState<EstadoForm, FormData>(criarProduto, {});
   const [categoriaId, setCategoriaId] = useState(inicial);
@@ -56,11 +56,11 @@ export default function FormNovoProduto({ vendeAlcool, categorias: todas }: { ve
         </label>
       </div>
       <label className="campo">
-        Preço da unidade (R$)
+        {tipo === "gas" ? "Preço do botijão completo, gás + vasilhame (R$)" : "Preço da unidade (R$)"}
         <input className="entrada" name="preco" inputMode="decimal" required placeholder="9,90" />
       </label>
-      {podeSerRetornavel(tipo) && <CampoRetornavel key={versao} />}
-      <CamposVenda key={`venda-${versao}`} comEmbalagem={tipo !== "agua_galao" && tipo !== "casco"} podeRetornavel={podeSerRetornavel(tipo)} />
+      {podeSerRetornavel(tipo) && <CampoRetornavel key={`${versao}-${tipo === "gas"}`} categoria={tipo} />}
+      <CamposVenda key={`venda-${versao}`} comEmbalagem={podeTerEmbalagem(tipo)} podeRetornavel={podeSerRetornavel(tipo)} />
       <p className="text-xs text-tinta-suave">Deixe a quantidade vazia se não quiser controlar o estoque deste item.</p>
       {estado.erro && (
         <p role="alert" className="aviso-erro">

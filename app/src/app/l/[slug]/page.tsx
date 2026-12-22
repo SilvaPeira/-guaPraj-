@@ -63,7 +63,7 @@ export default async function SiteDaLoja({ params, searchParams }: Props) {
     db.select().from(schema.planos).where(and(eq(schema.planos.lojaId, loja.id), eq(schema.planos.ativo, true))).orderBy(asc(schema.planos.galoesMes)),
     db.select().from(schema.produtos).where(eq(schema.produtos.lojaId, loja.id)).orderBy(asc(schema.produtos.ordem), asc(schema.produtos.nome)),
   ]);
-  const aVenda = produtos.filter(podeVender);
+  const aVenda = produtos.filter((p) => podeVender(p) && (p.categoria !== "gas" || loja.vendeGas));
   const galao = aVenda.find((p) => p.categoria === "agua_galao");
   const grupos = agruparPorCategoria(
     aVenda.filter((p) => p.categoria !== "agua_galao" && p.categoria !== "casco"),
@@ -124,6 +124,7 @@ export default async function SiteDaLoja({ params, searchParams }: Props) {
             {loja.fazRetirada && <span className="selo selo-rio">Retirada no balcão</span>}
             {loja.seloFiscalDeclarado && <span className="selo selo-terra">Água com selo fiscal</span>}
             {loja.vendeAlcool && <span className="selo selo-acai">Bebidas (18+)</span>}
+            {loja.vendeGas && <span className="selo selo-terra">Gás de cozinha</span>}
           </div>
           <p className="text-sm text-tinta-suave">
             {nota ? <b className="mr-1 text-tinta">{nota} ·</b> : null}
@@ -223,7 +224,7 @@ export default async function SiteDaLoja({ params, searchParams }: Props) {
                   </span>
                   <span className="flex-none text-right">
                     <b className="block">{formatarReais(p.precoCentavos)}</b>
-                    {p.precoLiquidoCentavos !== null && <span className="block text-xs text-tinta-suave">retornável {formatarReais(p.precoLiquidoCentavos)}</span>}
+                    {p.precoLiquidoCentavos !== null && <span className="block text-xs text-tinta-suave">{p.categoria === "gas" ? "troca" : "retornável"} {formatarReais(p.precoLiquidoCentavos)}</span>}
                     {p.embalagemTipo && p.embalagemUnidades && p.embalagemPrecoCentavos ? <span className="block text-xs text-tinta-suave">{descricaoEmbalagem(p.embalagemTipo, p.embalagemUnidades)} {formatarReais(p.embalagemPrecoCentavos)}</span> : null}
                   </span>
                 </li>

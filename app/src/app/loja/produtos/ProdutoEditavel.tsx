@@ -17,6 +17,8 @@ type Props = {
   estoque: number | null;
   precoLiquidoCentavos: number | null;
   podeRetornavel: boolean;
+  /** Tipo do produto (muda os textos do retornável: no gás, "troca"). */
+  categoriaTipo: string;
   /** Fardo/caixa atual (null = só unidade) e se este item pode ter (galão e casco não). */
   embalagem: { tipo: TipoEmbalagem; unidades: number; precoCentavos: number; precoLiquidoCentavos: number | null } | null;
   podeEmbalagem: boolean;
@@ -26,7 +28,7 @@ type Props = {
   categorias: { id: string; nome: string; tipo: string }[];
 };
 
-export default function ProdutoEditavel({ id, nome, marca, precoCentavos, estoque, precoLiquidoCentavos, podeRetornavel, embalagem, podeEmbalagem, fotoUrl, categoriaId, categorias }: Props) {
+export default function ProdutoEditavel({ id, nome, marca, precoCentavos, estoque, precoLiquidoCentavos, podeRetornavel, categoriaTipo, embalagem, podeEmbalagem, fotoUrl, categoriaId, categorias }: Props) {
   const ed = useEdicao();
   const [salvando, iniciar] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
@@ -89,12 +91,12 @@ export default function ProdutoEditavel({ id, nome, marca, precoCentavos, estoqu
           <input className="entrada min-h-11" name="marca" maxLength={60} defaultValue={marca ?? ""} placeholder="—" />
         </label>
         <label className="campo col-span-2">
-          Preço da unidade (R$)
+          {categoriaTipo === "gas" ? "Preço do botijão completo (R$)" : "Preço da unidade (R$)"}
           <input className="entrada min-h-11" name="preco" inputMode="decimal" defaultValue={(precoCentavos / 100).toFixed(2).replace(".", ",")} />
         </label>
         {podeRetornavel && (
           <div className="col-span-2">
-            <CampoRetornavel inicialCentavos={precoLiquidoCentavos} />
+            <CampoRetornavel inicialCentavos={precoLiquidoCentavos} categoria={categoriaTipo} />
           </div>
         )}
         <div className="pilha col-span-2">

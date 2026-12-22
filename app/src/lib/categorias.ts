@@ -13,6 +13,7 @@ export const TIPOS_EDITAVEIS: { tipo: Categoria; nome: string; regras: string }[
   { tipo: "gelo", nome: "Gelo", regras: "plano Essencial ou Completo" },
   { tipo: "polpa", nome: "Polpa, açaí", regras: "plano Essencial ou Completo" },
   { tipo: "alcoolica", nome: "Bebida alcoólica", regras: "18+ e documento na entrega · loja com alvará · pode ser retornável" },
+  { tipo: "gas", nome: "Gás de cozinha (GLP)", regras: "troca do botijão vazio ou completo · loja declara autorização da ANP · todos os planos" },
   { tipo: "acessorio", nome: "Acessório", regras: "sem regra especial" },
 ];
 

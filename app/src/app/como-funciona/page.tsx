@@ -50,7 +50,7 @@ export default function ComoFunciona() {
         ))}
         <section className="rounded-3xl bg-verde-claro px-6 py-8 text-center">
           <h2 className="text-2xl font-bold">Gostou?</h2>
-          <p className="mt-2 text-tinta-suave">Teste grátis por 30 dias. Para o cliente, o ÁguaPrajá é sempre gratuito.</p>
+          <p className="mt-2 text-tinta-suave">Teste grátis por 30 dias, com implantação assistida: nossa equipe acompanha os cadastros iniciais da sua distribuidora, sem custo adicional. Para o cliente, o ÁguaPrajá é sempre gratuito.</p>
           <Link href="/entrar?para=loja" className="mt-5 inline-block rounded-full bg-verde px-6 py-3.5 font-bold text-white">
             Cadastrar minha distribuidora
           </Link>

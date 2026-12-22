@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import FotoProduto from "@/components/FotoProduto";
 import { adicionarAoCarrinho, lerCarrinho, type LojaCarrinho } from "@/lib/carrinho";
 import { rotuloEmbalagem, type DadosEmbalagem } from "@/lib/embalagem";
+import { textosRetorno } from "@/lib/catalogo";
 
 /** Produto como a janela "Adicionar" precisa: preços e opções de venda. */
 export type ProdutoFolha = {
@@ -57,10 +58,11 @@ export default function BotaoCarrinho({ loja, produto: p, largo = false }: { loj
   // Todas as opções de compra numa grade só: colunas = unidade | fardo; linhas = normal | retornável.
   const e = p.embalagem;
   const nomeEmb = e ? rotuloEmbalagem(e.tipo) : "";
+  const t = textosRetorno(p.categoria);
   const opcoes = [
-    { emb: false, ret: false, titulo: e ? "Unidade" : "Normal", preco: p.precoCentavos, detalhe: e ? "1 unidade" : "com o casco" },
+    { emb: false, ret: false, titulo: e ? "Unidade" : t.normal, preco: p.precoCentavos, detalhe: e ? "1 unidade" : t.detalheNormal },
     ...(e ? [{ emb: true, ret: false, titulo: nomeEmb, preco: e.precoCentavos, detalhe: `${e.unidades} un. · ${brl(Math.round(e.precoCentavos / e.unidades))} cada` }] : []),
-    ...(p.precoLiquidoCentavos !== null ? [{ emb: false, ret: true, titulo: "Retornável", preco: p.precoLiquidoCentavos, detalhe: "entrego o casco vazio" }] : []),
+    ...(p.precoLiquidoCentavos !== null ? [{ emb: false, ret: true, titulo: t.retorno, preco: p.precoLiquidoCentavos, detalhe: `entrego o ${t.vasilhame} vazio` }] : []),
     ...(e && e.precoLiquidoCentavos !== null ? [{ emb: true, ret: true, titulo: "Retornável", preco: e.precoLiquidoCentavos, detalhe: `entrego ${e.unidades} cascos vazios` }] : []),
   ];
   // Com fardo: linhas normal | retornável, colunas unidade | fardo.
@@ -144,7 +146,7 @@ export default function BotaoCarrinho({ loja, produto: p, largo = false }: { loj
               {grade.map((linha) => {
                 return (
                   <div key={String(linha.ret)} className="pilha gap-1.5">
-                    {linha.ret && <span className="mt-1 text-sm font-semibold">Tem os cascos vazios para trocar?</span>}
+                    {linha.ret && <span className="mt-1 text-sm font-semibold">Tem os {t.vasilhames} vazios para trocar?</span>}
                     <div className="grid grid-cols-2 gap-2">
                       {linha.celulas.map((o, k) => {
                         if (!o) return <span key={k} aria-hidden="true" />;

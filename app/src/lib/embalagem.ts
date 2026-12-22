@@ -44,4 +44,7 @@ export const diferencaPorCasco = (i: ItemRetornavel) =>
   i.precoCheioCentavos === null ? 0 : Math.round((i.precoCheioCentavos - i.precoUnitCentavos) / Math.max(1, i.unidadesPorItem));
 
 /** "Cerveja (retornável)" → "Cerveja"; "Cerveja (fardo com 12 un., retornável)" → "Cerveja (fardo com 12 un.)". */
-export const nomeSemRetornavel = (nome: string) => nome.replace(/ \(retornável\)$/, "").replace(/, retornável\)$/, ")");
+export const nomeSemRetornavel = (nome: string) =>
+  nome.replace(/ \(retornável\)$/, "").replace(/ \(troca do botijão\)$/, "").replace(/, retornável\)$/, ")");
+/** Item de gás vendido na troca (o entregador recolhe o botijão vazio). */
+export const ehTrocaDeBotijao = (nome: string) => / \(troca do botijão\)$/.test(nome);

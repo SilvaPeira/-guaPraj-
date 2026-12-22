@@ -5,18 +5,21 @@ import { and, count, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { schema } from "@/db";
 import { exigirLoja } from "@/lib/loja";
-import { podeSerRetornavel } from "@/lib/catalogo";
+import { podeSerRetornavel, podeTerEmbalagem } from "@/lib/catalogo";
 import { primeiroErro, reaisParaCentavos } from "@/lib/validacao";
 import type { TipoEmbalagem } from "@/lib/embalagem";
 
 export type EstadoForm = { erro?: string; ok?: string };
 
 /** Retornável: checkbox + preço só do líquido (menor que o preço normal). */
+const ERRO_GAS = "Sua loja não está habilitada para vender gás. Ative em Ajustes → Gás de cozinha (declaração da ANP).";
+
 function lerLiquido(form: FormData, categoria: string, preco: number | null): { ok: true; valor: number | null } | { ok: false; erro: string } {
   if (form.get("retornavelBebida") !== "on" || !podeSerRetornavel(categoria)) return { ok: true, valor: null };
   const liquido = reaisParaCentavos(form.get("precoLiquido"));
-  if (!liquido) return { ok: false, erro: "Informe o preço só do líquido (com o casco vazio)." };
-  if (preco && liquido >= preco) return { ok: false, erro: "O preço do líquido deve ser menor que o preço normal (com casco)." };
+  const gas = categoria === "gas";
+  if (!liquido) return { ok: false, erro: gas ? "Informe o preço da troca (cliente entrega o botijão vazio)." : "Informe o preço só do líquido (com o casco vazio)." };
+  if (preco && liquido >= preco) return { ok: false, erro: gas ? "O preço da troca deve ser menor que o do botijão completo." : "O preço do líquido deve ser menor que o preço normal (com casco)." };
   return { ok: true, valor: liquido };
 }
 
@@ -36,7 +39,7 @@ type Embalagem = { embalagemTipo: TipoEmbalagem; embalagemUnidades: number; emba
 
 /** "Também vendo em fardo ou caixa": null = só unidade (galão e casco nunca). */
 function lerEmbalagem(form: FormData, categoria: string, retornavel: boolean): { ok: true; valor: Embalagem | null } | { ok: false; erro: string } {
-  if (form.get("vendeEmbalagem") !== "on" || categoria === "agua_galao" || categoria === "casco") return { ok: true, valor: null };
+  if (form.get("vendeEmbalagem") !== "on" || !podeTerEmbalagem(categoria)) return { ok: true, valor: null };
   const tipo: TipoEmbalagem = form.get("embalagemTipo") === "caixa" ? "caixa" : "fardo";
   const unidades = Number(form.get("embalagemUnidades"));
   if (!Number.isInteger(unidades) || unidades < 2 || unidades > 200) return { ok: false, erro: `Informe quantas unidades vêm no ${tipo} (de 2 a 200).` };
@@ -102,6 +105,7 @@ export async function criarProduto(_: EstadoForm, form: FormData): Promise<Estad
   if (alcoolico && !loja.vendeAlcool) {
     return { erro: "Sua loja não está habilitada para bebida alcoólica. Ative em Ajustes (precisa de alvará)." };
   }
+  if (tipo === "gas" && !loja.vendeGas) return { erro: ERRO_GAS };
   await db.insert(schema.produtos).values({
     lojaId: loja.id,
     nome: r.data.nome,
@@ -159,6 +163,7 @@ export async function atualizarProduto(form: FormData): Promise<EstadoForm> {
       const c = await lerCategoria(db, pedidaId);
       if (!c || c.sistema) return { erro: "Escolha uma categoria da lista." };
       if (c.tipo === "alcoolica" && !loja.vendeAlcool) return { erro: "Sua loja não está habilitada para bebida alcoólica. Ative em Ajustes (precisa de alvará)." };
+      if (c.tipo === "gas" && !loja.vendeGas) return { erro: ERRO_GAS };
       novaCat = { id: c.id, tipo: c.tipo };
     }
     const tipoFinal = novaCat?.tipo ?? p.categoria;

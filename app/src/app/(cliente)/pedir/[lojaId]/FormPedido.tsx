@@ -106,11 +106,12 @@ function FormPedidoCarrinho(p: Props & { carrinhoInicial: Carrinho | null }) {
   /** "Fardo com 12 un., retornável" / "Unidade" / "Unidade retornável". */
   const opcaoDe = (l: Pick<Linha, "x" | "emb" | "ret">) => {
     const base = l.emb && l.x.embalagem ? descricaoEmbalagem(l.x.embalagem.tipo, l.x.embalagem.unidades) : "unidade";
+    if (l.x.categoria === "gas") return l.ret ? "Troca (botijão vazio)" : "Completo (gás + botijão)";
     return `${base.charAt(0).toUpperCase()}${base.slice(1)}${l.ret ? (l.emb ? ", retornável" : " retornável") : ""}`;
   };
   /** Nome para leitores de tela e botões: "Cerveja", "Fardo de Cerveja", "Cerveja retornável"... */
   const rotuloDe = (l: Pick<Linha, "x" | "emb" | "ret">) =>
-    l.emb && l.x.embalagem ? `${l.x.embalagem.tipo === "caixa" ? "Caixa" : "Fardo"}${l.ret ? " retornável" : ""} de ${l.x.nome}` : `${l.x.nome}${l.ret ? " retornável" : ""}`;
+    l.emb && l.x.embalagem ? `${l.x.embalagem.tipo === "caixa" ? "Caixa" : "Fardo"}${l.ret ? " retornável" : ""} de ${l.x.nome}` : `${l.x.nome}${l.ret ? (l.x.categoria === "gas" ? " na troca" : " retornável") : ""}`;
 
   // Carrinho: o formulário já começou com o que o cliente separou nesta loja; cada mudança fica guardada.
   // Visitar a loja sem mexer em nada não apaga o carrinho de outra loja.
@@ -304,7 +305,13 @@ function FormPedidoCarrinho(p: Props & { carrinhoInicial: Carrinho | null }) {
                       />
                     </div>
                   </div>
-                  {l.ret && (
+                  {l.ret && x.categoria === "gas" && (
+                    <p className="aviso-info text-sm">
+                      Troca: {modo === "entrega" ? "entregue" : "leve"} <b>{cascos} botijão(ões) vazio(s)</b> no momento {modo === "entrega" ? "da entrega" : "da retirada"}.
+                      Sem o botijão vazio, você paga o preço do completo ({brl(x.precoCentavos)} cada).
+                    </p>
+                  )}
+                  {l.ret && x.categoria !== "gas" && (
                     <p className="aviso-info text-sm">
                       Retornável: {modo === "entrega" ? "entregue" : "leve"} <b>{cascos} casco(s) vazio(s)</b> de {x.nome} no momento{" "}
                       {modo === "entrega" ? "da entrega" : "da retirada"}.{" "}

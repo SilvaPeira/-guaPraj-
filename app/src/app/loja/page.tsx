@@ -17,6 +17,8 @@ import { chavePublicaPush, naoLidos } from "@/lib/notificar";
 import { calcularSituacao, listarPlanosApp } from "@/lib/planos-app";
 import { passosDaLoja, resultadoDoMes } from "@/lib/primeiros-passos";
 import PrimeirosPassos from "@/components/PrimeirosPassos";
+import { telefoneSuporte } from "@/lib/destino";
+import { linkWhatsApp } from "@/lib/telefone";
 
 export const metadata: Metadata = { title: "Agenda" };
 
@@ -108,10 +110,25 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
           </Link>
         )}
         {loja.status === "aprovada" && situacao.noAr && situacao.gratisAte && (
-          <Link href="/loja/plano" className="aviso-info block text-sm">
-            <b>Teste grátis até {situacao.gratisAte.slice(8, 10)}/{situacao.gratisAte.slice(5, 7)}</b>, com tudo do plano {situacao.vigente?.nome}. Depois, escolha o seu plano para continuar no ar.{" "}
-            <u>Ver planos</u>
-          </Link>
+          <div className="aviso-info pilha text-sm">
+            <p>
+              <b>Teste grátis até {situacao.gratisAte.slice(8, 10)}/{situacao.gratisAte.slice(5, 7)}</b>, com tudo do plano {situacao.vigente?.nome}. Depois, escolha o seu plano para continuar no ar.{" "}
+              <Link href="/loja/plano" className="underline">Ver planos</Link>
+            </p>
+            {telefoneSuporte() && (
+              <p>
+                <b>Implantação assistida inclusa:</b> durante o teste, nossa equipe acompanha os seus cadastros iniciais (produtos, preços, entrega, pagamentos, planos e entregadores), sem custo adicional.{" "}
+                <a
+                  href={linkWhatsApp(telefoneSuporte()!, `Olá! Sou da ${loja.nome} e quero ajuda com os cadastros iniciais (implantação assistida).`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold underline"
+                >
+                  Falar com um especialista
+                </a>
+              </p>
+            )}
+          </div>
         )}
         {passos && <PrimeirosPassos passos={passos} />}
 

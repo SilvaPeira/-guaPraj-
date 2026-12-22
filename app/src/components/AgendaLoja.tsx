@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { atribuirEntregadorAcao, mudarStatusAcao, reagendarAcao, type EstadoOperacao } from "@/app/loja/operacao-actions";
 import { COR_STATUS, ORIGEM, ROTULO_STATUS, proximosStatus, type StatusPedido } from "@/lib/status";
 import { enviarSemLimpar } from "@/lib/formulario";
-import { nomeSemRetornavel } from "@/lib/embalagem";
+import { ehTrocaDeBotijao, nomeSemRetornavel } from "@/lib/embalagem";
 
 export type CartaoPedido = {
   id: string;
@@ -226,7 +226,14 @@ function Cartao({
       <div className="flex flex-wrap gap-1.5 text-xs">
         {p.cascosTroca > 0 && <span className="selo selo-rio">Recolher {p.cascosTroca} casco(s)</span>}
         {p.itens.some((i) => i.trocaCasco) && (
-          <span className="selo selo-rio">Bebida retornável: receber {p.itens.reduce((t, i) => t + i.cascos, 0)} casco(s)</span>
+          <>
+            {p.itens.some((i) => i.trocaCasco && !ehTrocaDeBotijao(i.nome)) && (
+              <span className="selo selo-rio">Bebida retornável: receber {p.itens.filter((i) => !ehTrocaDeBotijao(i.nome)).reduce((t, i) => t + i.cascos, 0)} casco(s)</span>
+            )}
+            {p.itens.some((i) => i.trocaCasco && ehTrocaDeBotijao(i.nome)) && (
+              <span className="selo selo-terra">Gás na troca: recolher {p.itens.filter((i) => ehTrocaDeBotijao(i.nome)).reduce((t, i) => t + i.cascos, 0)} botijão(ões) vazio(s)</span>
+            )}
+          </>
         )}
         {p.cascosComprados > 0 && <span className="selo selo-cinza">{p.cascosComprados} casco(s) vendido(s)</span>}
         {p.emprestimoCasco && (
@@ -356,9 +363,9 @@ function Cartao({
             .filter((i) => i.trocaCasco)
             .map((i) => (
               <label key={i.id} className="campo">
-                Cascos de {nomeSemRetornavel(i.nome)} recebidos (de {i.cascos})
+                {ehTrocaDeBotijao(i.nome) ? "Botijões vazios" : "Cascos"} de {nomeSemRetornavel(i.nome)} recebidos (de {i.cascos})
                 <input className="entrada" type="number" name={`cascoBebida:${i.id}`} min={0} max={i.cascos} defaultValue={i.cascos} />
-                <span className="text-xs font-normal text-tinta-suave">Cada casco que faltar: cobre {brl(i.diferencaCentavos)} a mais na hora (preço normal).</span>
+                <span className="text-xs font-normal text-tinta-suave">Cada {ehTrocaDeBotijao(i.nome) ? "botijão" : "casco"} que faltar: cobre {brl(i.diferencaCentavos)} a mais na hora (preço normal).</span>
               </label>
             ))}
           {p.cascosTroca > 0 && (

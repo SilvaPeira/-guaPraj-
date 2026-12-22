@@ -137,6 +137,11 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
                 {loja.fazEntrega && <span className="selo selo-verde">Entrega até {loja.raioKm} km</span>}
                 {loja.fazRetirada && <span className="selo selo-rio">Retirada</span>}
                 {loja.vendeAlcool && <span className="selo selo-acai">Vende álcool (18+)</span>}
+                {loja.vendeGas && (
+                  <span className="selo selo-terra" title={loja.gasDeclaradoEm ? `Declarou autorização da ANP em ${loja.gasDeclaradoEm.toLocaleDateString("pt-BR", { timeZone: "America/Belem" })}` : undefined}>
+                    Vende gás · ANP {loja.gasAutorizacaoAnp ? `nº ${loja.gasAutorizacaoAnp}` : "declarada (sem nº)"}
+                  </span>
+                )}
                 {loja.seloFiscalDeclarado && <span className="selo selo-terra">Declarou selo fiscal</span>}
                 <span className="selo selo-cinza">{nAssinantes.get(loja.id) ?? 0} assinante(s)</span>
               </div>

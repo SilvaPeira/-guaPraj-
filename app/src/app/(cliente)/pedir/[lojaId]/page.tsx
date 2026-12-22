@@ -59,7 +59,7 @@ export default async function Pedir({ params, searchParams }: PageProps<"/pedir/
   const { produtosExtras } = await recursosDaLoja(loja.id);
   const mapa = await mapaCategorias();
   const extras = produtos
-    .filter((p) => podeVender(p) && p.categoria !== "agua_galao" && p.categoria !== "casco" && (!p.alcoolico || loja.vendeAlcool) && (produtosExtras || !ehExtra(p.categoria)))
+    .filter((p) => podeVender(p) && p.categoria !== "agua_galao" && p.categoria !== "casco" && (!p.alcoolico || loja.vendeAlcool) && (p.categoria !== "gas" || loja.vendeGas) && (produtosExtras || !ehExtra(p.categoria)))
     .map((p) => ({
       id: p.id,
       nome: p.nome,

@@ -32,6 +32,9 @@ const esquema = z.object({
   taxaExtra: z.unknown(),
   limiteAcumulo: inteiro(0, 50, "Limite de acúmulo entre 0 e 50 galões."),
   vendeAlcool: marcado,
+  vendeGas: marcado,
+  gasDeclaracao: marcado,
+  gasAnp: z.string().trim().max(40, "Número da ANP longo demais.").regex(/^[0-9A-Za-z./ -]*$/, "Número da ANP: use só números, letras, ponto, barra ou traço.").optional().default(""),
   confirmaAutomatico: marcado,
 });
 
@@ -42,6 +45,7 @@ export async function salvarAjustes(_: EstadoForm, form: FormData): Promise<Esta
   const d = r.data;
   if (!d.fazEntrega && !d.fazRetirada) return { erro: "Marque entrega, retirada ou os dois." };
   if (d.vendeAlcool && loja.tipoDocumento === "cpf") return { erro: "Para vender bebida alcoólica é preciso alvará, e o alvará exige CNPJ. Informe o CNPJ da loja acima." };
+  if (d.vendeGas && !d.gasDeclaracao) return { erro: "Para vender gás, marque a declaração de que a loja tem autorização da ANP para revenda de GLP." };
   if (d.abre >= d.fecha) return { erro: "O horário de fechar precisa ser depois do de abrir." };
   const taxaEntrega = reaisParaCentavos(d.taxaEntrega);
   const taxaExtra = reaisParaCentavos(d.taxaExtra);
@@ -68,6 +72,10 @@ export async function salvarAjustes(_: EstadoForm, form: FormData): Promise<Esta
       taxaEntregaCentavos: taxaEntrega,
       regrasHorario: regras,
       vendeAlcool: d.vendeAlcool,
+      vendeGas: d.vendeGas,
+      // Guarda quando declarou (a primeira vez); ao desligar, a declaração sai.
+      gasDeclaradoEm: d.vendeGas ? (loja.gasDeclaradoEm ?? new Date()) : null,
+      gasAutorizacaoAnp: d.vendeGas ? d.gasAnp || null : loja.gasAutorizacaoAnp,
       confirmaAutomatico: d.confirmaAutomatico,
     })
     .where(eq(schema.lojas.id, loja.id));
@@ -78,6 +86,13 @@ export async function salvarAjustes(_: EstadoForm, form: FormData): Promise<Esta
       .update(schema.produtos)
       .set({ disponivel: false })
       .where(and(eq(schema.produtos.lojaId, loja.id), eq(schema.produtos.alcoolico, true)));
+  }
+  // Se deixou de vender gás, tira os botijões do catálogo.
+  if (!d.vendeGas && loja.vendeGas) {
+    await db
+      .update(schema.produtos)
+      .set({ disponivel: false })
+      .where(and(eq(schema.produtos.lojaId, loja.id), eq(schema.produtos.categoria, "gas")));
   }
   revalidatePath("/loja", "layout");
   return { ok: "Ajustes salvos." };

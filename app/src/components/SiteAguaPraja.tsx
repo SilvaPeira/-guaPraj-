@@ -160,8 +160,34 @@ export default function SiteAguaPraja({
       </section>
 
       {/* Planos */}
-      <Secao id="planos" chapeu="Planos para distribuidoras" titulo="Teste grátis por 30 dias. Depois, escolha o seu plano.">
+      <Secao id="planos" chapeu="Planos para distribuidoras" titulo="Teste grátis por 30 dias, com implantação assistida. Depois, escolha o seu plano.">
         <p className="-mt-3 text-tinta-suave">Para o cliente, o ÁguaPrajá é sempre gratuito.</p>
+        <div className="mt-5 rounded-3xl border-2 border-verde bg-verde-claro px-5 py-5 md:flex md:items-center md:gap-6">
+          <div className="md:flex-1">
+            <span className="inline-block rounded-full bg-verde px-3 py-1 text-xs font-bold text-white">Incluso no teste grátis</span>
+            <h3 className="mt-2 text-lg font-bold">Implantação assistida: nossa equipe configura a sua distribuidora com você</h3>
+            <p className="mt-1 text-sm text-tinta-suave">
+              Nos 30 dias de teste, um especialista do ÁguaPrajá acompanha os cadastros iniciais, sem custo adicional, para a sua loja começar a vender com tudo
+              certo desde o primeiro dia.
+            </p>
+            <ul className="mt-3 grid gap-1.5 text-sm sm:grid-cols-2">
+              <Item>Catálogo de produtos, preços e retornáveis</Item>
+              <Item>Área de entrega, horários e formas de pagamento</Item>
+              <Item>Planos de assinatura para os seus clientes</Item>
+              <Item>Equipe de entregadores e primeiros pedidos</Item>
+            </ul>
+          </div>
+          {suporte && (
+            <a
+              href={linkWhatsApp(suporte, "Olá! Quero cadastrar minha distribuidora no ÁguaPrajá com a implantação assistida.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-block shrink-0 rounded-full border-2 border-verde px-5 py-3 text-center font-bold text-verde md:mt-0"
+            >
+              Agendar minha implantação
+            </a>
+          )}
+        </div>
         {taxaTexto && (
           <p className="mt-3 rounded-2xl bg-verde-claro px-4 py-3 text-sm">
             <b>Vendas avulsas pagas pelo app:</b> taxa de {taxaTexto} por venda, descontada automaticamente pelo Mercado Pago. <b>Planos dos seus clientes:</b> você recebe
@@ -207,6 +233,7 @@ export default function SiteAguaPraja({
             <Pergunta p="Posso mudar o dia ou pular uma entrega?" r="Sim. No app você pula uma entrega, muda o dia e o horário, troca de plano ou cancela quando quiser." />
             <Pergunta p="E se eu precisar de mais água no mês?" r="Peça um galão extra pelo app, pelo mesmo preço do seu plano." />
             <Pergunta p="Como a distribuidora recebe?" r={`Na entrega (Pix ou dinheiro) ou pelo app com Pix e cartão, direto na conta Mercado Pago da loja.${taxaTexto ? ` Na venda avulsa paga pelo app, o ÁguaPrajá fica com ${taxaTexto}; nos planos, a loja recebe 100%.` : ""}`} />
+            <Pergunta p="Vocês ajudam a configurar a distribuidora?" r="Sim. A implantação assistida está inclusa nos 30 dias de teste grátis: nossa equipe acompanha os cadastros iniciais (produtos e preços, área e horários de entrega, formas de pagamento, planos de assinatura e entregadores), sem custo adicional." />
             <Pergunta p="Preciso instalar algo?" r="Não. O app abre no navegador do celular e pode ser instalado na tela inicial, sem loja de aplicativos." />
           </div>
         </div>

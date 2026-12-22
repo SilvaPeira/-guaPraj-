@@ -103,6 +103,8 @@ export default async function Ajustes() {
           raioKm={loja.raioKm}
           taxaEntregaCentavos={loja.taxaEntregaCentavos}
           vendeAlcool={loja.vendeAlcool}
+          vendeGas={loja.vendeGas}
+          gasAutorizacaoAnp={loja.gasAutorizacaoAnp}
           semCnpj={loja.tipoDocumento === "cpf"}
           confirmaAutomatico={loja.confirmaAutomatico}
           regras={loja.regrasHorario}

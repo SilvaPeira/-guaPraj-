@@ -126,9 +126,11 @@ export default function Termos() {
             <ul className="list-disc pl-5">
               <li>Só entram lojas aprovadas pelo ÁguaPrajá que vendem água com o Selo Fiscal de Controle e Qualidade do Pará (Lei Estadual 9.084/2020).</li>
               <li>A loja é responsável pela qualidade e validade dos produtos e vasilhames, pela nota fiscal, pelos preços que cadastra e pelos horários que combina.</li>
+              <li>Para vender gás de cozinha (GLP) pelo app, a loja declara ter autorização da ANP (Agência Nacional do Petróleo) para revenda de GLP, válida e em dia, e pode informar o número da autorização. A loja é a única responsável pela veracidade dessa declaração, pelo armazenamento, transporte e manuseio seguros dos botijões e pelo cumprimento das normas da ANP. O ÁguaPrajá pode pedir comprovação e suspender a venda de gás da loja a qualquer momento.</li>
               <li>A loja usa os dados dos clientes só para atender os pedidos feitos pelo app, sem repassar a terceiros nem usar para outros fins.</li>
               <li>A loja se cadastra com o CNPJ (o MEI também tem CNPJ). O negócio que ainda não tem CNPJ pode se cadastrar com o nome completo e o CPF do responsável, que aceita uma declaração de que as informações são verdadeiras e de que responde pessoalmente pelos produtos e pelas entregas. Sem CNPJ, a loja não pode vender bebida alcoólica, porque o alvará exige CNPJ.</li>
-              <li>A loja nova tem 30 dias de teste grátis. Depois, paga ao ÁguaPrajá a mensalidade do plano escolhido. Sem pagamento em dia, a loja sai do ar para clientes novos até pagar; os planos e entregas que já existem continuam.</li>
+              <li>A loja nova tem 30 dias de teste grátis, com implantação assistida: a equipe do ÁguaPrajá orienta e acompanha os cadastros iniciais da loja (catálogo, preços, área e horários de entrega, formas de pagamento, planos e entregadores), sem custo adicional. As informações cadastradas e a operação da loja continuam sob responsabilidade da distribuidora.</li>
+              <li>Após o teste grátis, a loja paga ao ÁguaPrajá a mensalidade do plano escolhido. Sem pagamento em dia, a loja sai do ar para clientes novos até pagar; os planos e entregas que já existem continuam.</li>
               <li>Nas vendas avulsas pagas pelo app (Mercado Pago), o ÁguaPrajá fica com uma taxa por venda, informada na página Pagamentos da loja e descontada automaticamente pelo Mercado Pago. Nos planos, a loja recebe o valor inteiro.</li>
             </ul>
           </Secao>

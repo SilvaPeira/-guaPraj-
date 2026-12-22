@@ -34,6 +34,7 @@ export const categoriaProduto = pgEnum("categoria_produto", [
   "alcoolica",
   "acessorio",
   "casco",
+  "gas",
 ]);
 export const modoEntrega = pgEnum("modo_entrega", ["entrega", "retirada"]);
 export const tipoHorario = pgEnum("tipo_horario", ["imediato", "exato", "janela", "periodo"]);
@@ -185,6 +186,12 @@ export const lojas = pgTable("lojas", {
   taxaEntregaCentavos: integer("taxa_entrega_centavos").notNull().default(0),
   regrasHorario: jsonb("regras_horario").$type<RegrasHorario>().notNull(),
   vendeAlcool: boolean("vende_alcool").notNull().default(false),
+  /** Vende gás de cozinha (GLP). Exige a declaração de autorização da ANP (gasDeclaradoEm). */
+  vendeGas: boolean("vende_gas").notNull().default(false),
+  /** Quando a loja declarou ter autorização da ANP para revenda de GLP. */
+  gasDeclaradoEm: timestamp("gas_declarado_em", { withTimezone: true }),
+  /** Número da autorização da ANP (opcional, segurança a mais). */
+  gasAutorizacaoAnp: text("gas_autorizacao_anp"),
   /** A loja escolheu confirmar sozinha os pedidos que chegam (avulsos e entregas do plano). */
   confirmaAutomatico: boolean("confirma_automatico").notNull().default(false),
   seloFiscalDeclarado: boolean("selo_fiscal_declarado").notNull().default(false),

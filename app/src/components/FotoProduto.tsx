@@ -15,6 +15,8 @@ const CAIXA = "M4 7h16v13H4zM9 7V4h6v3";
 const ICONES: Record<string, string> = {
   agua_galao: GOTA,
   agua: GOTA,
+  // Botijão: corpo arredondado com alça e válvula.
+  gas: "M9 3h6v3H9zM7 8a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM7 12h10",
   refrigerante: GARRAFA,
   suco: GARRAFA,
   gelo: "M12 2v20M4 6l16 12M20 6L4 18",

@@ -41,7 +41,7 @@ export default async function Loja({ params }: PageProps<"/lojas/[id]">) {
     db.select().from(schema.produtos).where(eq(schema.produtos.lojaId, loja.id)).orderBy(asc(schema.produtos.ordem), asc(schema.produtos.nome)),
   ]);
   const { produtosExtras, appProprio } = await recursosDaLoja(loja.id);
-  const aVenda = produtos.filter((p) => podeVender(p) && (produtosExtras || !ehExtra(p.categoria)));
+  const aVenda = produtos.filter((p) => podeVender(p) && (produtosExtras || !ehExtra(p.categoria)) && (p.categoria !== "gas" || loja.vendeGas));
   const galao = aVenda.find((p) => p.categoria === "agua_galao");
   const r = usuario.perfilFamilia ? simular(usuario.perfilFamilia, usuario.perfilFamilia) : null;
   const sugerido = r ? planoSugerido(planos, r.galoesMes) : null;
@@ -184,7 +184,7 @@ export default async function Loja({ params }: PageProps<"/lojas/[id]">) {
                         {p.alcoolico && <span className="selo selo-acai ml-1">18+</span>}
                       </p>
                       <b className="block">{formatarReais(p.precoCentavos)}</b>
-                      {p.precoLiquidoCentavos !== null && <span className="block text-xs font-semibold text-rio-esc">retornável {formatarReais(p.precoLiquidoCentavos)}</span>}
+                      {p.precoLiquidoCentavos !== null && <span className="block text-xs font-semibold text-rio-esc">{p.categoria === "gas" ? "troca" : "retornável"} {formatarReais(p.precoLiquidoCentavos)}</span>}
                       {p.embalagemTipo && p.embalagemUnidades && p.embalagemPrecoCentavos ? <span className="block text-xs font-semibold text-verde">{descricaoEmbalagem(p.embalagemTipo, p.embalagemUnidades)} {formatarReais(p.embalagemPrecoCentavos)}</span> : null}
                     </div>
                     <BotaoCarrinho loja={carrinho} produto={folha(p)} />
