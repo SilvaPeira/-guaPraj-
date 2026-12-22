@@ -55,10 +55,10 @@ export default async function Admin() {
             <button className="min-h-11 text-sm font-semibold text-hero-texto underline">Sair</button>
           </form>
         </div>
-        <h1 className="mt-5 text-[26px] font-bold lg:mt-2 lg:text-[30px]">Painel do ÁguaPrajá</h1>
+        <h1 className="mt-5 text-[26px] font-bold lg:mt-2 lg:text-[30px]">Painel da AJTech</h1>
         <p className="text-sm text-hero-texto">
           <Link href="/sobre" className="underline">
-            Ver o site do ÁguaPrajá
+            Ver o site da AJTech
           </Link>
         </p>
       </Hero>

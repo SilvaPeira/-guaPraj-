@@ -3,7 +3,7 @@ import { entrar, TEL } from "./ajuda";
 
 /**
  * 10 · Mensalidade paga pela loja no app
- * A distribuidora paga a mensalidade do ÁguaPrajá (modo de teste, sem Mercado Pago) e a loja fica paga
+ * A distribuidora paga a mensalidade da AJTech (modo de teste, sem Mercado Pago) e a loja fica paga
  * por mais um mês sozinha, sem o admin registrar. Usa a loja criada no arquivo 02 (no teste grátis).
  */
 test.describe.serial("Mensalidade pelo app", () => {

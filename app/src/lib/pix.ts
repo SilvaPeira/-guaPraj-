@@ -1,7 +1,7 @@
 /**
  * Pix da loja: chave (com validação por tipo) e "Pix copia e cola" com o valor do pedido.
  * O "copia e cola" segue o BR Code do Banco Central (EMV, QR estático) com CRC16-CCITT.
- * Funciona em qualquer banco; o dinheiro cai direto na conta da loja (o ÁguaPrajá não passa por ele).
+ * Funciona em qualquer banco; o dinheiro cai direto na conta da loja (a AJTech não passa por ele).
  */
 
 export type TipoChavePix = "cpf" | "cnpj" | "telefone" | "email" | "aleatoria";

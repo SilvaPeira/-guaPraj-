@@ -7,7 +7,7 @@ import SiteAguaPraja from "@/components/SiteAguaPraja";
 import { listarCidades } from "@/lib/cidades";
 import { lojasDaVitrine } from "@/lib/vitrine";
 
-// Visitante: site do ÁguaPrajá. Logado: vai direto para a sua tela.
+// Visitante: site da AJTech. Logado: vai direto para a sua tela.
 // Quem chegou pelo site de uma loja continua no site dela.
 export default async function Home() {
   const u = await usuarioAtual();

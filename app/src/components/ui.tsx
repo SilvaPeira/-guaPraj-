@@ -9,11 +9,34 @@ export function IconeGota({ tamanho = 24, cor = "#7fc8e3" }: { tamanho?: number;
   );
 }
 
-export function Logo() {
+/** Símbolo da AJTech: três pontos ligados ("tecnologia que conecta"). */
+export const MARCA_LINHAS = "M10.8 7.3 6.2 16.2M13.2 7.3l4.6 8.9M7.6 18.5h8.8";
+export const MARCA_PONTOS = [
+  [12, 5],
+  [5, 18.5],
+  [19, 18.5],
+] as const;
+
+export function IconeMarca({ tamanho = 24, cor = "#7fc8e3" }: { tamanho?: number; cor?: string }) {
+  return (
+    <svg width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="none" stroke={cor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={MARCA_LINHAS} />
+      {MARCA_PONTOS.map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="2.6" />
+      ))}
+    </svg>
+  );
+}
+
+/** Nome da marca com o símbolo; com slogan, embaixo em letra menor. */
+export function Logo({ slogan = false }: { slogan?: boolean }) {
   return (
     <span className="flex items-center gap-2 font-titulo text-[22px] font-extrabold">
-      <IconeGota tamanho={28} />
-      ÁguaPrajá
+      <IconeMarca tamanho={28} />
+      <span className="flex flex-col leading-none">
+        AJTech
+        {slogan && <span className="mt-1 text-[11px] font-semibold tracking-wide opacity-80">Tecnologia que conecta</span>}
+      </span>
     </span>
   );
 }

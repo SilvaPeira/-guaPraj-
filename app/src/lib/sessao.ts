@@ -5,7 +5,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 
-const COOKIE = "aguapraja_sessao";
+const COOKIE = "ajtech_sessao";
 const DURACAO_DIAS = 60;
 
 /** Chave HS256 dos cookies assinados (sessão e modo suporte). */

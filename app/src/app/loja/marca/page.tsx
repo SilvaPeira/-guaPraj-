@@ -52,7 +52,7 @@ export default async function MeuApp() {
           <div className="aviso-info pilha text-sm">
             <p>
               <b>O app próprio faz parte do plano Completo.</b> Você já pode deixar tudo pronto aqui (logo, cores, frase). O site e o botão de instalar ficam no ar para os
-              clientes quando o plano Completo estiver ativo. Até lá, eles encontram a sua loja dentro do ÁguaPrajá.
+              clientes quando o plano Completo estiver ativo. Até lá, eles encontram a sua loja dentro da AJTech.
             </p>
             <Link href="/loja/plano" className="botao-peq self-start">
               Ver planos

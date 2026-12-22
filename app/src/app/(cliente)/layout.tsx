@@ -12,7 +12,7 @@ export default async function LayoutCliente({ children }: { children: React.Reac
         <BarraPedido />
         {children}
         <BarraCarrinho />
-        {/* No app da loja, a marca ÁguaPrajá aparece só aqui, bem discreta. */}
+        {/* No app da loja, a marca AJTech aparece só aqui, bem discreta. */}
         {m && <SeloAguaPraja comFolgaDoMenu />}
       </div>
       <NavCliente />

@@ -1,4 +1,4 @@
-// Service worker do ÁguaPrajá (sites das lojas instaláveis).
+// Service worker do AJTech (sites das lojas instaláveis).
 // Mantém o app abrindo mesmo sem internet: mostra uma página simples de "sem conexão".
 const CACHE = "aguapraja-v2";
 const OFFLINE = "/offline.html";
@@ -29,7 +29,7 @@ self.addEventListener("push", (e) => {
     d = { texto: e.data ? e.data.text() : "" };
   }
   e.waitUntil(
-    self.registration.showNotification(d.titulo || "ÁguaPrajá", {
+    self.registration.showNotification(d.titulo || "AJTech", {
       body: d.texto || "",
       icon: "/favicon.ico",
       badge: "/favicon.ico",

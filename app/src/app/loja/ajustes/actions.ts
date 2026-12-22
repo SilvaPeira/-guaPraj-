@@ -108,5 +108,5 @@ export async function informarCnpj(_: EstadoForm, form: FormData): Promise<Estad
     .set({ documento: soDigitos(cnpj), tipoDocumento: "cnpj" })
     .where(eq(schema.lojas.id, loja.id));
   revalidatePath("/loja", "layout");
-  return { ok: "CNPJ salvo. Agora sua loja está formalizada no ÁguaPrajá." };
+  return { ok: "CNPJ salvo. Agora sua loja está formalizada na AJTech." };
 }

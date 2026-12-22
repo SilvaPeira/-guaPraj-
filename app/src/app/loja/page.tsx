@@ -98,7 +98,7 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
         {loja.status === "suspensa" && (
           <div className="cartao-elevado pilha">
             <span className="selo selo-terra self-start">Suspensa</span>
-            <p className="text-sm text-tinta-suave">{loja.observacaoAdmin ?? "Fale com o suporte do ÁguaPrajá."}</p>
+            <p className="text-sm text-tinta-suave">{loja.observacaoAdmin ?? "Fale com o suporte da AJTech."}</p>
           </div>
         )}
 
@@ -226,7 +226,7 @@ export default async function PainelLoja({ searchParams }: PageProps<"/loja">) {
         )}
 
         {/* Usar como app no celular ou no computador (some quando já está instalado). */}
-        <BotaoInstalar nome="ÁguaPrajá" />
+        <BotaoInstalar nome="AJTech" />
 
         {doMes && (
           <Link href="/loja/divulgar" className="cartao flex items-center justify-between gap-2 text-sm hover:border-verde">

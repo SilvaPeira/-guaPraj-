@@ -11,7 +11,7 @@ const sal = randomBytes(16);
 const hashAdmin0 = `scrypt:${sal.toString("base64url")}:${scryptSync(SENHA_ADMIN0, sal, 64).toString("base64url")}`;
 
 /**
- * Testes ponta a ponta (navegador de verdade) do ÁguaPrajá.
+ * Testes ponta a ponta (navegador de verdade) da AJTech.
  *
  * Rodar:  npm run test:e2e        (gera o build e roda tudo)
  *         npm run test:e2e:rapido (usa o último build)

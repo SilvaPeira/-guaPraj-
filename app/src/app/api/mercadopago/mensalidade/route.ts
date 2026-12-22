@@ -1,7 +1,7 @@
 import { assinaturaValida, modoPagamento } from "@/lib/mercadopago";
 import { processarPagamentoMensalidade } from "@/lib/mensalidade";
 
-// Aviso do Mercado Pago para as mensalidades das lojas (cobradas na conta do ÁguaPrajá).
+// Aviso do Mercado Pago para as mensalidades das lojas (cobradas na conta da AJTech).
 // O conteúdo do aviso não é usado como verdade: o pagamento é consultado na API.
 export async function POST(req: Request) {
   if (modoPagamento() !== "real") return new Response("ok");

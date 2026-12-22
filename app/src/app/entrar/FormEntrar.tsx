@@ -139,7 +139,7 @@ export default function FormEntrar({ intencao, suporte }: Props) {
           {suporte ? (
             <a
               className="link-texto"
-              href={linkWhatsApp(suporte, `Olá! Esqueci a senha do ÁguaPrajá. Meu celular é ${formatarTelefone(e.telefone)}.`)}
+              href={linkWhatsApp(suporte, `Olá! Esqueci a senha da AJTech. Meu celular é ${formatarTelefone(e.telefone)}.`)}
               target="_blank"
               rel="noopener noreferrer"
             >

@@ -42,7 +42,7 @@ export async function lembrarPassosParados(hoje: string): Promise<{ lembradas: n
       loja.donoId,
       {
         titulo: "Primeiros passos",
-        texto: `Oi! Falta pouco para a ${loja.nome} vender pelo ÁguaPrajá. Próximo passo: ${LEMBRAR[passo.id]}. Leva 2 minutos:`,
+        texto: `Oi! Falta pouco para a ${loja.nome} vender pela AJTech. Próximo passo: ${LEMBRAR[passo.id]}. Leva 2 minutos:`,
         link: passo.href,
       },
       loja.telefone,

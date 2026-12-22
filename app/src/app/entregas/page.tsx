@@ -55,7 +55,7 @@ export default async function Entregas() {
       />
       <main className="conteudo">
         <AtivarAvisos chavePublica={chavePublicaPush()} para="entregador" soConvite />
-        <BotaoInstalar nome="ÁguaPrajá" />
+        <BotaoInstalar nome="AJTech" />
 
         <RotaEntregas
           paradas={rota.map((p) => ({

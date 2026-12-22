@@ -70,7 +70,7 @@ function SecaoGas({ vendeGas, anp }: { vendeGas: boolean; anp: string | null }) 
           <label className="campo">
             Nº da autorização da ANP (opcional)
             <input className="entrada" name="gasAnp" maxLength={40} defaultValue={anp ?? ""} placeholder="Ex.: 123456" />
-            <span className="text-xs font-normal text-tinta-suave">Uma segurança a mais: ajuda o ÁguaPrajá a confirmar a sua revenda, se for preciso.</span>
+            <span className="text-xs font-normal text-tinta-suave">Uma segurança a mais: ajuda a AJTech a confirmar a sua revenda, se for preciso.</span>
           </label>
         </>
       )}

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Paleta ÁguaPrajá (azul, dez/2026). Tema claro fixo (sol forte, celular simples).
+/* Paleta AJTech (azul, dez/2026). Tema claro fixo (sol forte, celular simples).
    "verde" e "floresta" são os nomes históricos da cor PRINCIPAL e da ESCURA: a loja troca
    as duas pela cor dela no app próprio (lib/cores.ts). Verde de verdade (pago, entregue) = "sucesso". */
 @theme {

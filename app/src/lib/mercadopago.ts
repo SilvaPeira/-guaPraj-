@@ -9,7 +9,7 @@ import { recursosDaLoja } from "./planos-app";
 // Cada distribuidora conecta a PRÓPRIA conta Mercado Pago (OAuth do modelo
 // "marketplace"): o dinheiro cai direto na conta dela e, se houver taxa da
 // plataforma (TAXA_PLATAFORMA_PERCENTUAL), o Mercado Pago separa essa parte
-// para a conta do ÁguaPrajá (split com marketplace_fee).
+// para a conta da AJTech (split com marketplace_fee).
 //
 // Modos:
 //  - "real":      MP_CLIENT_ID e MP_CLIENT_SECRET configurados.
@@ -168,7 +168,7 @@ async function tokenDaLoja(lojaId: string): Promise<string> {
 }
 
 /**
- * Token da conta do próprio ÁguaPrajá (dona da aplicação), para cobrar a mensalidade das lojas.
+ * Token da conta da própria AJTech (dona da aplicação), para cobrar a mensalidade das lojas.
  * Vem do client_credentials e vale umas horas: fica guardado em memória até perto de vencer.
  */
 let tokenDaPlataforma: { token: string; vence: number } | null = null;
@@ -197,7 +197,7 @@ export function taxaPlataforma(totalCentavos: number): number {
   return Math.round((totalCentavos * Math.min(p, 50)) / 100);
 }
 
-/** A taxa do ÁguaPrajá vale só para a venda avulsa. Plano, galão extra do plano e compra adicional de assinante: a loja recebe 100%. */
+/** A taxa da AJTech vale só para a venda avulsa. Plano, galão extra do plano e compra adicional de assinante: a loja recebe 100%. */
 export function taxaDoPedido(p: { origem: string; assinaturaId: string | null; totalCentavos: number }): number {
   return p.origem === "avulso" && !p.assinaturaId ? taxaPlataforma(p.totalCentavos) : 0;
 }

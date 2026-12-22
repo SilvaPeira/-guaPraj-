@@ -7,7 +7,7 @@ export async function POST() {
   if (!u) return Response.json({ erro: "Entre na sua conta." }, { status: 401 });
   if (!chavePublicaPush()) return Response.json({ erro: "As notificações não estão configuradas no servidor." }, { status: 503 });
   const enviados = await enviarPush(u.id, {
-    titulo: "ÁguaPrajá",
+    titulo: "AJTech",
     texto: "Aviso de teste: as notificações estão funcionando neste aparelho.",
     link: "/avisos",
     push: { tag: "teste" },

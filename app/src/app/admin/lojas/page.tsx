@@ -182,7 +182,7 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
 
               <div className={`pilha border-t border-borda pt-3 ${ver ? "lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0" : ""}`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <b>Plano ÁguaPrajá</b>
+                  <b>Plano AJTech</b>
                   <span className="text-sm">
                     {s.vigente ? s.vigente.nome : planosApp.length ? "Sem plano · fora do ar" : "Sem planos cadastrados"}
                     {s.vigente && s.vigente.precoCentavos > 0 && s.pagoAte && !s.gratisAte ? ` · pago até ${dataBr(s.pagoAte)}` : ""}

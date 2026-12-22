@@ -6,7 +6,7 @@ import { listarPlanosApp } from "@/lib/planos-app";
 import { telefoneSuporte } from "@/lib/destino";
 
 export const metadata: Metadata = {
-  title: { absolute: "ÁguaPrajá — água na sua porta, no dia certo" },
+  title: { absolute: "AJTech — Tecnologia que conecta" },
   description: "Assine um plano de água com a distribuidora do seu bairro. Para distribuidoras: agenda, assinaturas, Pix e cartão e app com a sua marca.",
 };
 

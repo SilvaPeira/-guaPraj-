@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { IconeGota } from "@/components/ui";
+import { IconeMarca } from "@/components/ui";
 import VideoDemo from "@/components/VideoDemo";
 import { VIDEOS } from "@/lib/videos";
 
 export const metadata: Metadata = {
   title: "Como funciona",
-  description: "Veja em vídeos curtos como a distribuidora usa o ÁguaPrajá e como o cliente pede e assina um plano. Sem precisar criar conta.",
+  description: "Veja em vídeos curtos como a distribuidora usa a AJTech e como o cliente pede e assina um plano. Sem precisar criar conta.",
 };
 
 /** Página pública com os vídeos de demonstração: dá para ver que é fácil antes de criar conta. */
@@ -20,8 +20,8 @@ export default function ComoFunciona() {
       <header className="bg-floresta text-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4">
           <Link href="/" className="flex items-center gap-2 font-titulo text-xl font-extrabold">
-            <IconeGota tamanho={26} />
-            ÁguaPrajá
+            <IconeMarca tamanho={26} />
+            AJTech
           </Link>
           <Link href="/entrar" className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-floresta">
             Entrar
@@ -50,7 +50,7 @@ export default function ComoFunciona() {
         ))}
         <section className="rounded-3xl bg-verde-claro px-6 py-8 text-center">
           <h2 className="text-2xl font-bold">Gostou?</h2>
-          <p className="mt-2 text-tinta-suave">Teste grátis por 30 dias, com implantação assistida: nossa equipe acompanha os cadastros iniciais da sua distribuidora, sem custo adicional. Para o cliente, o ÁguaPrajá é sempre gratuito.</p>
+          <p className="mt-2 text-tinta-suave">Teste grátis por 30 dias, com implantação assistida: nossa equipe acompanha os cadastros iniciais da sua distribuidora, sem custo adicional. Para o cliente, a AJTech é sempre gratuita.</p>
           <Link href="/entrar?para=loja" className="mt-5 inline-block rounded-full bg-verde px-6 py-3.5 font-bold text-white">
             Cadastrar minha distribuidora
           </Link>

@@ -6,9 +6,9 @@ import { formatarTelefone, linkWhatsApp } from "@/lib/telefone";
 
 export const metadata: Metadata = { title: "Termos de uso e privacidade" };
 
-/** Quem responde pelo ÁguaPrajá (o "controlador" dos dados, na LGPD). Com o CNPJ, troque o documento. */
+/** Quem responde pela AJTech (o "controlador" dos dados, na LGPD). Com o CNPJ, troque o documento. */
 const RESPONSAVEL = {
-  nome: "ÁguaPrajá, representado por José da Silva Pereira",
+  nome: "AJTech, representada por José da Silva Pereira",
   documento: "CPF 063.518.393-51",
   encarregado: "José da Silva Pereira",
   cidade: "Canaã dos Carajás - PA",
@@ -37,7 +37,7 @@ export default function Termos() {
 
           <nav aria-label="Seções" className="text-sm">
             <ol className="list-decimal pl-5">
-              {["Quem cuida dos seus dados", "O que é o ÁguaPrajá", "Sua conta", "Pedidos e entregas", "Pagamentos", "Planos mensais", "Bebidas alcoólicas", "Distribuidoras", "Seus dados (LGPD)", "Seus direitos e excluir a conta", "Limites de responsabilidade", "Mudanças e foro"].map((t, i) => (
+              {["Quem cuida dos seus dados", "O que é a AJTech", "Sua conta", "Pedidos e entregas", "Pagamentos", "Planos mensais", "Bebidas alcoólicas", "Distribuidoras", "Seus dados (LGPD)", "Seus direitos e excluir a conta", "Limites de responsabilidade", "Mudanças e foro"].map((t, i) => (
                 <li key={t}>
                   <a href={`#s${i + 1}`} className="text-verde underline">
                     {t}
@@ -58,21 +58,21 @@ export default function Termos() {
               <li>
                 <b>Canal de atendimento:</b>{" "}
                 {suporte ? (
-                  <a href={linkWhatsApp(suporte, "Olá! Tenho uma dúvida sobre o ÁguaPrajá.")} className="text-verde underline" target="_blank" rel="noreferrer">
+                  <a href={linkWhatsApp(suporte, "Olá! Tenho uma dúvida sobre a AJTech.")} className="text-verde underline" target="_blank" rel="noreferrer">
                     WhatsApp {formatarTelefone(suporte)}
                   </a>
                 ) : (
                   "WhatsApp de suporte, no link da tela de entrar"
                 )}
-                , o número oficial do ÁguaPrajá.
+                , o número oficial da AJTech.
               </li>
             </ul>
           </Secao>
 
-          <Secao n={2} titulo="O que é o ÁguaPrajá">
+          <Secao n={2} titulo="O que é a AJTech">
             <p>
-              O ÁguaPrajá é uma plataforma que conecta famílias a distribuidoras de água, gelo e bebidas da cidade. Quem vende, emite a
-              nota fiscal e entrega é a distribuidora que você escolher. O ÁguaPrajá organiza os pedidos, os planos mensais, a agenda de
+              A AJTech é uma plataforma que conecta famílias a distribuidoras de água, gás, gelo e bebidas da cidade. Quem vende, emite a
+              nota fiscal e entrega é a distribuidora que você escolher. A AJTech organiza os pedidos, os planos mensais, a agenda de
               entregas e os pagamentos feitos pelo app.
             </p>
           </Secao>
@@ -100,7 +100,7 @@ export default function Termos() {
             <ul className="list-disc pl-5">
               <li>Você escolhe pagar na entrega (dinheiro, Pix ou cartão na maquininha da loja) ou pelo app, quando a loja oferece.</li>
               <li>No Pix pela chave da loja, o dinheiro vai direto para a distribuidora.</li>
-              <li>Pagamentos pelo app são processados pelo Mercado Pago. O ÁguaPrajá não vê nem guarda os dados do seu cartão.</li>
+              <li>Pagamentos pelo app são processados pelo Mercado Pago. A AJTech não vê nem guarda os dados do seu cartão.</li>
               <li>Estornos de pedidos cancelados seguem as regras do meio de pagamento usado.</li>
             </ul>
           </Secao>
@@ -124,14 +124,14 @@ export default function Termos() {
 
           <Secao n={8} titulo="Distribuidoras">
             <ul className="list-disc pl-5">
-              <li>Só entram lojas aprovadas pelo ÁguaPrajá que vendem água com o Selo Fiscal de Controle e Qualidade do Pará (Lei Estadual 9.084/2020).</li>
+              <li>Só entram lojas aprovadas pela AJTech que vendem água com o Selo Fiscal de Controle e Qualidade do Pará (Lei Estadual 9.084/2020).</li>
               <li>A loja é responsável pela qualidade e validade dos produtos e vasilhames, pela nota fiscal, pelos preços que cadastra e pelos horários que combina.</li>
-              <li>Para vender gás de cozinha (GLP) pelo app, a loja declara ter autorização da ANP (Agência Nacional do Petróleo) para revenda de GLP, válida e em dia, e pode informar o número da autorização. A loja é a única responsável pela veracidade dessa declaração, pelo armazenamento, transporte e manuseio seguros dos botijões e pelo cumprimento das normas da ANP. O ÁguaPrajá pode pedir comprovação e suspender a venda de gás da loja a qualquer momento.</li>
+              <li>Para vender gás de cozinha (GLP) pelo app, a loja declara ter autorização da ANP (Agência Nacional do Petróleo) para revenda de GLP, válida e em dia, e pode informar o número da autorização. A loja é a única responsável pela veracidade dessa declaração, pelo armazenamento, transporte e manuseio seguros dos botijões e pelo cumprimento das normas da ANP. A AJTech pode pedir comprovação e suspender a venda de gás da loja a qualquer momento.</li>
               <li>A loja usa os dados dos clientes só para atender os pedidos feitos pelo app, sem repassar a terceiros nem usar para outros fins.</li>
               <li>A loja se cadastra com o CNPJ (o MEI também tem CNPJ). O negócio que ainda não tem CNPJ pode se cadastrar com o nome completo e o CPF do responsável, que aceita uma declaração de que as informações são verdadeiras e de que responde pessoalmente pelos produtos e pelas entregas. Sem CNPJ, a loja não pode vender bebida alcoólica, porque o alvará exige CNPJ.</li>
-              <li>A loja nova tem 30 dias de teste grátis, com implantação assistida: a equipe do ÁguaPrajá orienta e acompanha os cadastros iniciais da loja (catálogo, preços, área e horários de entrega, formas de pagamento, planos e entregadores), sem custo adicional. As informações cadastradas e a operação da loja continuam sob responsabilidade da distribuidora.</li>
-              <li>Após o teste grátis, a loja paga ao ÁguaPrajá a mensalidade do plano escolhido. Sem pagamento em dia, a loja sai do ar para clientes novos até pagar; os planos e entregas que já existem continuam.</li>
-              <li>Nas vendas avulsas pagas pelo app (Mercado Pago), o ÁguaPrajá fica com uma taxa por venda, informada na página Pagamentos da loja e descontada automaticamente pelo Mercado Pago. Nos planos, a loja recebe o valor inteiro.</li>
+              <li>A loja nova tem 30 dias de teste grátis, com implantação assistida: a equipe da AJTech orienta e acompanha os cadastros iniciais da loja (catálogo, preços, área e horários de entrega, formas de pagamento, planos e entregadores), sem custo adicional. As informações cadastradas e a operação da loja continuam sob responsabilidade da distribuidora.</li>
+              <li>Após o teste grátis, a loja paga à AJTech a mensalidade do plano escolhido. Sem pagamento em dia, a loja sai do ar para clientes novos até pagar; os planos e entregas que já existem continuam.</li>
+              <li>Nas vendas avulsas pagas pelo app (Mercado Pago), a AJTech fica com uma taxa por venda, informada na página Pagamentos da loja e descontada automaticamente pelo Mercado Pago. Nos planos, a loja recebe o valor inteiro.</li>
             </ul>
           </Secao>
 
@@ -140,7 +140,7 @@ export default function Termos() {
             <ul className="list-disc pl-5">
               <li><b>Nome, celular e senha</b> (a senha fica embaralhada, ninguém consegue lê-la): para criar e proteger a sua conta.</li>
               <li><b>Endereço e ponto no mapa</b>: para mostrar as lojas que atendem você e para a entrega.</li>
-              <li><b>CNPJ da distribuidora ou, se ela não tiver, nome completo e CPF do responsável</b>, com a data do aceite da declaração: para identificar quem responde pela loja. O CPF só é visto pela equipe do ÁguaPrajá e não aparece para os clientes.</li>
+              <li><b>CNPJ da distribuidora ou, se ela não tiver, nome completo e CPF do responsável</b>, com a data do aceite da declaração: para identificar quem responde pela loja. O CPF só é visto pela equipe da AJTech e não aparece para os clientes.</li>
               <li><b>Número de moradores</b> (sem nomes): para sugerir o tamanho do plano.</li>
               <li><b>Pedidos, planos e pagamentos</b>: para cumprir o que você contratou e por obrigações fiscais.</li>
               <li><b>Avisos e aparelhos inscritos</b>: para enviar notificações de pedidos, só se você ligar os avisos.</li>
@@ -170,8 +170,8 @@ export default function Termos() {
 
           <Secao n={11} titulo="Limites de responsabilidade">
             <ul className="list-disc pl-5">
-              <li>O ÁguaPrajá faz o possível para manter o app no ar, mas pode haver pausas para manutenção ou falhas de internet.</li>
-              <li>A venda é feita pela distribuidora. O ÁguaPrajá responde pela plataforma e ajuda a resolver problemas, sem prejuízo dos seus direitos pelo Código de Defesa do Consumidor.</li>
+              <li>A AJTech faz o possível para manter o app no ar, mas pode haver pausas para manutenção ou falhas de internet.</li>
+              <li>A venda é feita pela distribuidora. A AJTech responde pela plataforma e ajuda a resolver problemas, sem prejuízo dos seus direitos pelo Código de Defesa do Consumidor.</li>
             </ul>
           </Secao>
 

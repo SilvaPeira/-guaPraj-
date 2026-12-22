@@ -144,7 +144,7 @@ export const TUTORIAIS: Tutorial[] = [
       "No Início, toque em Entregadores.",
       "Preencha nome, celular, CPF, a foto do rosto e crie uma senha para ele.",
       "Toque em Cadastrar entregador.",
-      "O entregador abre o ÁguaPrajá, entra com o celular e a senha que você criou, e pode instalar o app.",
+      "O entregador abre a AJTech, entra com o celular e a senha que você criou, e pode instalar o app.",
       "Na Agenda, escolha o entregador de cada entrega (ou de várias marcadas). Ele também pode pegar uma entrega sem dono.",
     ],
     dicas: ["O cliente vê só o nome e a foto do entregador. O CPF fica só com a sua loja."],

@@ -38,7 +38,7 @@ export function garantirContrasteComBranco(cor: string): string {
   return c;
 }
 
-/** Variáveis CSS do tema da loja (sobrescrevem a paleta padrão do ÁguaPrajá). */
+/** Variáveis CSS do tema da loja (sobrescrevem a paleta padrão da AJTech). */
 export function variaveisTema(corPrimaria: string, corEscura: string): Record<string, string> {
   const p = garantirContrasteComBranco(HEX.test(corPrimaria) ? corPrimaria : "#1d5fd1");
   const e = garantirContrasteComBranco(HEX.test(corEscura) ? corEscura : "#1a4fc4");
@@ -54,7 +54,7 @@ export function variaveisTema(corPrimaria: string, corEscura: string): Record<st
 
 /** Paletas prontas para a loja escolher com um toque. */
 export const PALETAS: { nome: string; primaria: string; escura: string }[] = [
-  { nome: "Azul ÁguaPrajá (padrão)", primaria: "#1d5fd1", escura: "#1a4fc4" },
+  { nome: "Azul AJTech (padrão)", primaria: "#1d5fd1", escura: "#1a4fc4" },
   { nome: "Floresta", primaria: "#1b6b47", escura: "#0e3b2c" },
   { nome: "Rio", primaria: "#1d6a8a", escura: "#134b63" },
   { nome: "Açaí", primaria: "#6b2a74", escura: "#4b1e52" },

@@ -32,7 +32,7 @@ export default async function Equipe() {
       <Topo largo titulo="Entregadores" subtitulo={loja.nome} voltar="/loja" acao={<BotaoAjuda slug="entregadores" titulo="Cadastrar entregadores" />} />
       <main className="conteudo largo">
         <p className="aviso-info text-sm">
-          O entregador entra no app com o celular e a senha que você criar (dá para instalar o app ÁguaPrajá na tela inicial). Ele vê as entregas
+          O entregador entra no app com o celular e a senha que você criar (dá para instalar o app AJTech na tela inicial). Ele vê as entregas
           que você passar para ele e as que estão sem entregador. Na agenda, escolha o entregador de cada entrega ou selecione várias e toque em
           “Atribuir entregas”: ele recebe um aviso no celular.
         </p>

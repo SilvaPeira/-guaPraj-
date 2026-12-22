@@ -161,7 +161,7 @@ export async function adicionarEntregador(_: EstadoOperacao, form: FormData): Pr
 
   const { limiteEntregadores } = await recursosDaLoja(loja.id);
   if (limiteEntregadores !== null && (await entregadoresDaLoja(loja.id)) >= limiteEntregadores) {
-    return { erro: `Seu plano do ÁguaPrajá permite ${limiteEntregadores} entregador(es). Mude de plano em Ajustes → Meu plano para cadastrar mais.` };
+    return { erro: `Seu plano da AJTech permite ${limiteEntregadores} entregador(es). Mude de plano em Ajustes → Meu plano para cadastrar mais.` };
   }
   let [u] = await db.select().from(schema.usuarios).where(eq(schema.usuarios.telefone, telefone)).limit(1);
   if (u && u.papel !== "entregador") {

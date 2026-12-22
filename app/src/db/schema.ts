@@ -1,4 +1,4 @@
-// Modelo de dados do ÁguaPrajá (MVP completo — seção 6 do plano).
+// Modelo de dados da AJTech (MVP completo — seção 6 do plano).
 // Valores em dinheiro sempre em centavos (inteiro).
 import { sql } from "drizzle-orm";
 import type { RegrasCasco } from "../lib/cascos";
@@ -209,11 +209,11 @@ export const lojas = pgTable("lojas", {
   capa: text("capa"),
   /** Demais escolhas visuais da loja (cores extras, fonte, cantos, textos, contatos). */
   personalizacao: jsonb("personalizacao").$type<Personalizacao>().notNull().default({}),
-  /** Plano do ÁguaPrajá que a loja contratou (vazio = plano grátis). */
+  /** Plano da AJTech que a loja contratou (vazio = plano grátis). */
   planoAppId: uuid("plano_app_id"),
   /** Plano pago vale até esta data (inclusive). Vencido = volta às regras do grátis. */
   planoAppPagoAte: date("plano_app_pago_ate"),
-  /** Desconto dado pelo admin na mensalidade do ÁguaPrajá (1 a 100%). */
+  /** Desconto dado pelo admin na mensalidade da AJTech (1 a 100%). */
   descontoMensalidade: smallint("desconto_mensalidade"),
   /** Último dia do desconto. Vazio = sem prazo. */
   descontoAte: date("desconto_ate"),
@@ -540,7 +540,7 @@ export const contasMercadoPago = pgTable("contas_mercado_pago", {
 });
 
 /**
- * Planos do ÁguaPrajá para as distribuidoras (seção 7 do documento),
+ * Planos da AJTech para as distribuidoras (seção 7 do documento),
  * criados pelo admin. Limite vazio = ilimitado.
  */
 export const planosApp = pgTable("planos_app", {
@@ -620,7 +620,7 @@ export const errosServidor = pgTable(
 );
 
 /**
- * Mensalidade do plano ÁguaPrajá paga pela loja dentro do app (Mercado Pago, na conta do ÁguaPrajá).
+ * Mensalidade do plano AJTech paga pela loja dentro do app (Mercado Pago, na conta da AJTech).
  * Cada tentativa vira uma linha; quando o pagamento é aprovado, a loja fica paga por mais um mês.
  */
 export const mensalidades = pgTable(

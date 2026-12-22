@@ -44,7 +44,7 @@ export async function generateViewport({ params }: Props): Promise<Viewport> {
 
 export default async function SiteDaLoja({ params, searchParams }: Props) {
   const { slug } = await params;
-  // Veio da vitrine do ÁguaPrajá: navega pela loja sem virar o app dela.
+  // Veio da vitrine da AJTech: navega pela loja sem virar o app dela.
   const doAguaPraja = (await searchParams)?.de === "aguapraja";
   const m = await marcaPorSlug(slug);
   if (!m) notFound();
@@ -56,7 +56,7 @@ export default async function SiteDaLoja({ params, searchParams }: Props) {
   const meuPlano = u?.papel === "cliente" ? await planoAtivoDoCliente(u.id) : null;
   const assinaAqui = meuPlano?.lojaId === loja.id;
   if ((m.status !== "aprovada" || m.oculta) && !ehDono && u?.papel !== "admin") notFound();
-  // Site/app próprio é do plano Completo: sem ele, o cliente vai para o ÁguaPrajá.
+  // Site/app próprio é do plano Completo: sem ele, o cliente vai para a AJTech.
   if (!m.appProprio && !ehDono && u?.papel !== "admin") redirect("/");
 
   const [planos, produtos] = await Promise.all([
@@ -106,7 +106,7 @@ export default async function SiteDaLoja({ params, searchParams }: Props) {
         <div className="mx-auto max-w-xl px-4">
           {doAguaPraja && (
             <a href="/ir-para-aguapraja" className="mb-4 inline-block text-sm font-semibold text-white underline">
-              ← Voltar ao ÁguaPrajá
+              ← Voltar à AJTech
             </a>
           )}
           <LogoLoja marca={m} tamanho={52} />

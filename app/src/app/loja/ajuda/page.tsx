@@ -42,7 +42,7 @@ export default async function Ajuda() {
           {suporte && (
             <a
               className="botao-peq self-start"
-              href={linkWhatsApp(suporte, `Olá! Sou da ${loja.nome} e preciso de ajuda com o painel do ÁguaPrajá.`)}
+              href={linkWhatsApp(suporte, `Olá! Sou da ${loja.nome} e preciso de ajuda com o painel da AJTech.`)}
               target="_blank"
               rel="noopener noreferrer"
             >

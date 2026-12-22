@@ -1,10 +1,10 @@
-// Manifesto do app ÁguaPrajá (instalável no celular e no computador, sem loja de aplicativos).
+// Manifesto do app AJTech (instalável no celular e no computador, sem loja de aplicativos).
 export function GET() {
   return Response.json(
     {
       id: "/",
-      name: "ÁguaPrajá",
-      short_name: "ÁguaPrajá",
+      name: "AJTech",
+      short_name: "AJTech",
       description: "Água em galão por assinatura, com entrega no dia e horário que você escolher.",
       lang: "pt-BR",
       start_url: "/?origem=app",

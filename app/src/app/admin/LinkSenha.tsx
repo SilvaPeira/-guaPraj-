@@ -23,7 +23,7 @@ export default function LinkSenha() {
           <div className="aviso-info pilha text-sm">
             <p>Link de uso único, vale 24 horas. Confirme que é a própria pessoa antes de enviar.</p>
             <input className="entrada text-xs" readOnly value={e.link} onFocus={(x) => x.target.select()} />
-            <a className="botao" href={linkWhatsApp(e.telefone, `Olá! Para criar uma nova senha no ÁguaPrajá, abra este link (vale 24 h): ${e.link}`)} target="_blank" rel="noopener noreferrer">
+            <a className="botao" href={linkWhatsApp(e.telefone, `Olá! Para criar uma nova senha na AJTech, abra este link (vale 24 h): ${e.link}`)} target="_blank" rel="noopener noreferrer">
               Enviar pelo WhatsApp
             </a>
           </div>

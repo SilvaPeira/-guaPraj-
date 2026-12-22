@@ -16,17 +16,17 @@ const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["lati
 const fontes = [inter, sora, poppins, montserrat, nunito, oswald, playfair].map((f) => f.variable).join(" ");
 
 // Quando o cliente entrou pelo site/app de uma loja (cookie), o app inteiro
-// assume o nome, o ícone e as cores dela. Sem loja, vale a marca ÁguaPrajá.
+// assume o nome, o ícone e as cores dela. Sem loja, vale a marca AJTech.
 export async function generateMetadata(): Promise<Metadata> {
   const m = await marcaAtual();
   if (!m) {
     return {
-      title: { default: "ÁguaPrajá", template: "%s · ÁguaPrajá" },
-      description: "Água em galão por assinatura, com entrega no dia e horário que você escolher.",
-      applicationName: "ÁguaPrajá",
-      // App ÁguaPrajá instalável (o de cada loja usa o manifesto da loja, abaixo).
+      title: { default: "AJTech", template: "%s · AJTech" },
+      description: "AJTech · Tecnologia que conecta: água, gás e bebidas da distribuidora da sua cidade, por assinatura ou avulso, com entrega no dia e horário que você escolher.",
+      applicationName: "AJTech",
+      // App AJTech instalável (o de cada loja usa o manifesto da loja, abaixo).
       manifest: "/app.webmanifest",
-      appleWebApp: { capable: true, title: "ÁguaPrajá", statusBarStyle: "default" },
+      appleWebApp: { capable: true, title: "AJTech", statusBarStyle: "default" },
       icons: { icon: "/app-icone/192", apple: "/app-icone/180" },
     };
   }

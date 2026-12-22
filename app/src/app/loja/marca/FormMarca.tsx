@@ -172,7 +172,7 @@ function FormMarcaInterno(p: Props & { aoCancelar: () => void }) {
               <span className="flex min-h-9 items-center justify-center bg-verde text-xs font-bold text-white" style={{ borderRadius: "var(--raio-botao)" }}>
                 Assinar um plano
               </span>
-              <p className="text-center text-[9px] text-tinta-suave/70">feito com ÁguaPrajá</p>
+              <p className="text-center text-[9px] text-tinta-suave/70">feito com AJTech</p>
             </div>
           </div>
           <div className="flex w-20 flex-none flex-col items-center gap-1 pb-1" aria-label="Ícone no celular">

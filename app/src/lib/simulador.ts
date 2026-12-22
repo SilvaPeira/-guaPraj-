@@ -1,4 +1,4 @@
-// Regras do simulador — seção 4 do documento "ÁguaPrajá — Análise da ideia de negócio".
+// Regras do simulador — seção 4 do documento "AJTech — Análise da ideia de negócio".
 // Ajuste os números aqui; a página usa só estas funções.
 
 export const LITROS_DIA = {

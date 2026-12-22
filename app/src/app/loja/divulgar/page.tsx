@@ -22,7 +22,7 @@ export default async function Divulgar() {
   const { loja, db } = await exigirLoja();
   const base = await urlBase();
   const { appProprio } = await recursosDaLoja(loja.id);
-  // Com app próprio, o link abre direto a loja; sem ele, o cliente entra no ÁguaPrajá e encontra a loja pelo endereço.
+  // Com app próprio, o link abre direto a loja; sem ele, o cliente entra na AJTech e encontra a loja pelo endereço.
   const link = urlLegivel(appProprio && loja.slug ? linkDoApp(loja.slug, base) : `${base}/`);
   const curto = linkCurto(link);
   const [plano] = await db
@@ -103,7 +103,7 @@ export default async function Divulgar() {
           <p className="break-all font-semibold text-verde">{link}</p>
           {!appProprio && (
             <p className="text-sm text-tinta-suave">
-              Este é o endereço do ÁguaPrajá: o cliente cadastra o endereço dele e encontra a {n} na lista. Com o{" "}
+              Este é o endereço da AJTech: o cliente cadastra o endereço dele e encontra a {n} na lista. Com o{" "}
               <Link href="/loja/plano" className="underline">
                 plano Completo
               </Link>

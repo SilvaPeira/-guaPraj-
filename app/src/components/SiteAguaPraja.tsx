@@ -1,13 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { IconeGota } from "@/components/ui";
+import { IconeMarca } from "@/components/ui";
 import { taxaPlataforma } from "@/lib/mercadopago";
 import { textoLimite, type PlanoApp } from "@/lib/planos-app";
 import { linkWhatsApp } from "@/lib/telefone";
 import type { LojaVitrine } from "@/lib/vitrine";
 import CalculadoraSite from "./CalculadoraSite";
 
-// Site público do ÁguaPrajá: apresenta o serviço para clientes e distribuidoras.
+// Site público da AJTech: apresenta o serviço para clientes e distribuidoras.
 
 const brl = (c: number) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: c % 100 ? 2 : 0 });
 
@@ -32,7 +32,7 @@ export default function SiteAguaPraja({
   cidades: string[];
 }) {
   const vitrine = planos.length ? planos : PLANOS_PADRAO;
-  // Taxa do ÁguaPrajá na venda avulsa paga pelo app (ex.: "2%"); planos ficam 100% com a loja.
+  // Taxa da AJTech na venda avulsa paga pelo app (ex.: "2%"); planos ficam 100% com a loja.
   const taxa = taxaPlataforma(10000) / 100;
   const taxaTexto = taxa > 0 ? `${taxa.toLocaleString("pt-BR")}%` : null;
   // Destaque: o plano com app próprio (ou o segundo).
@@ -43,8 +43,11 @@ export default function SiteAguaPraja({
       <header className="bg-floresta text-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4">
           <span className="flex items-center gap-2 font-titulo text-xl font-extrabold">
-            <IconeGota tamanho={26} />
-            ÁguaPrajá
+            <IconeMarca tamanho={26} />
+            <span className="flex flex-col leading-none">
+              AJTech
+              <span className="mt-1 text-[11px] font-semibold tracking-wide text-white/75">Tecnologia que conecta</span>
+            </span>
           </span>
           <nav className="flex items-center gap-4 text-sm font-semibold">
             <a href="#calcular" className="hidden hover:underline sm:inline">
@@ -161,13 +164,13 @@ export default function SiteAguaPraja({
 
       {/* Planos */}
       <Secao id="planos" chapeu="Planos para distribuidoras" titulo="Teste grátis por 30 dias, com implantação assistida. Depois, escolha o seu plano.">
-        <p className="-mt-3 text-tinta-suave">Para o cliente, o ÁguaPrajá é sempre gratuito.</p>
+        <p className="-mt-3 text-tinta-suave">Para o cliente, a AJTech é sempre gratuita.</p>
         <div className="mt-5 rounded-3xl border-2 border-verde bg-verde-claro px-5 py-5 md:flex md:items-center md:gap-6">
           <div className="md:flex-1">
             <span className="inline-block rounded-full bg-verde px-3 py-1 text-xs font-bold text-white">Incluso no teste grátis</span>
             <h3 className="mt-2 text-lg font-bold">Implantação assistida: nossa equipe configura a sua distribuidora com você</h3>
             <p className="mt-1 text-sm text-tinta-suave">
-              Nos 30 dias de teste, um especialista do ÁguaPrajá acompanha os cadastros iniciais, sem custo adicional, para a sua loja começar a vender com tudo
+              Nos 30 dias de teste, um especialista da AJTech acompanha os cadastros iniciais, sem custo adicional, para a sua loja começar a vender com tudo
               certo desde o primeiro dia.
             </p>
             <ul className="mt-3 grid gap-1.5 text-sm sm:grid-cols-2">
@@ -179,7 +182,7 @@ export default function SiteAguaPraja({
           </div>
           {suporte && (
             <a
-              href={linkWhatsApp(suporte, "Olá! Quero cadastrar minha distribuidora no ÁguaPrajá com a implantação assistida.")}
+              href={linkWhatsApp(suporte, "Olá! Quero cadastrar minha distribuidora na AJTech com a implantação assistida.")}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-4 inline-block shrink-0 rounded-full border-2 border-verde px-5 py-3 text-center font-bold text-verde md:mt-0"
@@ -232,7 +235,7 @@ export default function SiteAguaPraja({
             <Pergunta p="Quanto custa para o cliente?" r="Nada. O cliente paga só a água e os produtos, pelo preço da distribuidora." />
             <Pergunta p="Posso mudar o dia ou pular uma entrega?" r="Sim. No app você pula uma entrega, muda o dia e o horário, troca de plano ou cancela quando quiser." />
             <Pergunta p="E se eu precisar de mais água no mês?" r="Peça um galão extra pelo app, pelo mesmo preço do seu plano." />
-            <Pergunta p="Como a distribuidora recebe?" r={`Na entrega (Pix ou dinheiro) ou pelo app com Pix e cartão, direto na conta Mercado Pago da loja.${taxaTexto ? ` Na venda avulsa paga pelo app, o ÁguaPrajá fica com ${taxaTexto}; nos planos, a loja recebe 100%.` : ""}`} />
+            <Pergunta p="Como a distribuidora recebe?" r={`Na entrega (Pix ou dinheiro) ou pelo app com Pix e cartão, direto na conta Mercado Pago da loja.${taxaTexto ? ` Na venda avulsa paga pelo app, a AJTech fica com ${taxaTexto}; nos planos, a loja recebe 100%.` : ""}`} />
             <Pergunta p="Vocês ajudam a configurar a distribuidora?" r="Sim. A implantação assistida está inclusa nos 30 dias de teste grátis: nossa equipe acompanha os cadastros iniciais (produtos e preços, área e horários de entrega, formas de pagamento, planos de assinatura e entregadores), sem custo adicional." />
             <Pergunta p="Preciso instalar algo?" r="Não. O app abre no navegador do celular e pode ser instalado na tela inicial, sem loja de aplicativos." />
           </div>
@@ -244,7 +247,7 @@ export default function SiteAguaPraja({
         <div className="grid gap-8 md:grid-cols-[1.3fr_1fr]">
           <div className="flex flex-col gap-4 text-lg leading-relaxed text-tinta-suave">
             <p>
-              O <b className="text-tinta">ÁguaPrajá</b> é um aplicativo que organiza a compra de água em galão de 20 litros. A família assina um plano com a distribuidora do
+              A <b className="text-tinta">AJTech</b> é um aplicativo que organiza a compra de água em galão de 20 litros. A família assina um plano com a distribuidora do
               bairro e recebe no dia e no horário combinados. A distribuidora ganha agenda, rota, controle de cascos e cobrança no mesmo lugar.
             </p>
             <p>
@@ -252,7 +255,7 @@ export default function SiteAguaPraja({
               às vezes, a casa sem água. Começamos por Canaã e Parauapebas e queremos chegar a toda cidade que compra galão.
             </p>
             <p>
-              <b className="text-tinta">Não vendemos água.</b> Quem vende e entrega é a distribuidora da sua cidade, com o preço dela. O ÁguaPrajá é a tecnologia que liga as
+              <b className="text-tinta">Não vendemos água.</b> Quem vende e entrega é a distribuidora da sua cidade, com o preço dela. A AJTech é a tecnologia que liga as
               duas pontas: para o cliente é sempre gratuito, e a loja paga uma mensalidade pelo sistema.
             </p>
           </div>
@@ -262,7 +265,7 @@ export default function SiteAguaPraja({
             <Selo titulo="Quem está por trás" texto="José da Silva Pereira, fundador, que mora na região e conhece o problema de perto." />
             {suporte && (
               <a
-                href={linkWhatsApp(suporte, "Olá! Quero conhecer o ÁguaPrajá.")}
+                href={linkWhatsApp(suporte, "Olá! Quero conhecer a AJTech.")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rounded-full bg-verde px-6 py-3.5 text-center font-bold text-white"
@@ -278,8 +281,8 @@ export default function SiteAguaPraja({
       <footer className="bg-floresta text-hero-texto">
         <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-10 sm:flex-row sm:items-center sm:justify-between">
           <span className="flex items-center gap-2 font-titulo text-lg font-extrabold text-white">
-            <IconeGota tamanho={22} />
-            ÁguaPrajá
+            <IconeMarca tamanho={22} />
+            AJTech · <span className="font-semibold text-hero-texto">Tecnologia que conecta</span>
           </span>
           <nav className="flex flex-wrap gap-4 text-sm">
             <a href="#quem-somos" className="hover:underline">
@@ -289,7 +292,7 @@ export default function SiteAguaPraja({
               Termos e privacidade
             </Link>
             {suporte && (
-              <a href={linkWhatsApp(suporte, "Olá! Quero saber mais sobre o ÁguaPrajá.")} target="_blank" rel="noopener noreferrer" className="hover:underline">
+              <a href={linkWhatsApp(suporte, "Olá! Quero saber mais sobre a AJTech.")} target="_blank" rel="noopener noreferrer" className="hover:underline">
                 Fale conosco no WhatsApp
               </a>
             )}

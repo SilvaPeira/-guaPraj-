@@ -6,7 +6,7 @@ import { chave, type Usuario } from "./sessao";
 // Modo suporte: o administrador abre o painel de qualquer loja e mexe em tudo como se fosse o dono.
 // Um cookie assinado guarda qual loja está aberta; vale só para o admin que o criou e por poucas horas.
 
-const COOKIE = "aguapraja_suporte";
+const COOKIE = "ajtech_suporte";
 const DURACAO_H = 12;
 
 export async function abrirSuporte(adminId: string, lojaId: string) {

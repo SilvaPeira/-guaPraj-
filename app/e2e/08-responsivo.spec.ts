@@ -69,7 +69,7 @@ for (const t of Object.keys(TAMANHOS) as Tamanho[]) {
       await entrar(page, TEL.cliente);
       await conferir(page, t, "inicio", "/inicio", "Menu");
       // O botão de instalar fala do aparelho certo.
-      await expect(page.getByRole("button", { name: `Instalar o app ÁguaPrajá no ${t === "computador" ? "computador" : "celular"}` })).toBeVisible();
+      await expect(page.getByRole("button", { name: `Instalar o app AJTech no ${t === "computador" ? "computador" : "celular"}` })).toBeVisible();
       await conferir(page, t, "catalogo", "/catalogo", "Menu");
       await conferir(page, t, "catalogo-busca", "/catalogo?q=a", "Menu");
       await conferir(page, t, "loja", `/lojas/${ler("lojaId")}`, "Menu");

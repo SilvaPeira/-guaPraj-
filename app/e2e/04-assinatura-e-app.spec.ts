@@ -224,22 +224,22 @@ test.describe.serial("Plano mensal e app próprio", () => {
     await lojaPage.close();
   });
 
-  test("site da loja: dá para voltar ao ÁguaPrajá (e quem vem da vitrine não fica preso na loja)", async ({ browser }) => {
+  test("site da loja: dá para voltar à AJTech (e quem vem da vitrine não fica preso na loja)", async ({ browser }) => {
     const slug = ler("slug");
     const visitante = await browser.newPage();
     // Pelo link da própria loja: liga o app da loja; a página inicial passa a ser a da loja.
     await visitante.goto(`/l/${slug}/abrir`);
     await visitante.goto("/");
     await expect(visitante).toHaveURL(new RegExp(`/l/${slug}$`));
-    // O "ÁguaPrajá" do rodapé leva de volta para o site do ÁguaPrajá.
-    await visitante.getByRole("link", { name: "ÁguaPrajá", exact: true }).click();
+    // O "AJTech" do rodapé leva de volta para o site da AJTech.
+    await visitante.getByRole("link", { name: "AJTech", exact: true }).click();
     await expect(visitante).toHaveURL(/\/$/);
     await visitante.goto("/");
     await expect(visitante).toHaveURL(/\/$/);
 
-    // Pela vitrine do ÁguaPrajá: tem "Voltar ao ÁguaPrajá" e o "Entrar" não prende na loja.
+    // Pela vitrine da AJTech: tem "Voltar à AJTech" e o "Entrar" não prende na loja.
     await visitante.goto(`/l/${slug}?de=aguapraja`);
-    await expect(visitante.getByRole("link", { name: "← Voltar ao ÁguaPrajá" })).toBeVisible();
+    await expect(visitante.getByRole("link", { name: "← Voltar à AJTech" })).toBeVisible();
     await visitante.getByRole("link", { name: /Já sou cliente|Entrar/ }).first().click();
     await expect(visitante).toHaveURL(/\/entrar/);
     await visitante.goto("/");
@@ -247,7 +247,7 @@ test.describe.serial("Plano mensal e app próprio", () => {
     await visitante.close();
   });
 
-  test("taxa de entrega aparece no avulso e nos planos (site do ÁguaPrajá e site da loja)", async ({ browser }) => {
+  test("taxa de entrega aparece no avulso e nos planos (site da AJTech e site da loja)", async ({ browser }) => {
     const visitante = await browser.newPage();
     // Tela inicial, abaixo da calculadora: a loja de teste cobra R$ 3,00 por entrega.
     await visitante.goto("/");

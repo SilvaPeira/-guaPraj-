@@ -53,7 +53,7 @@ export async function solicitarCodigo(telefone: string): Promise<{ ok: true; cod
     expiraEm: new Date(Date.now() + VALIDADE_MIN * 60_000),
   });
 
-  const envio = await enviarWhatsApp(telefone, `Seu código ÁguaPrajá é ${codigo}. Vale por ${VALIDADE_MIN} minutos.`);
+  const envio = await enviarWhatsApp(telefone, `Seu código AJTech é ${codigo}. Vale por ${VALIDADE_MIN} minutos.`);
   if (!envio.ok) return { ok: false, erro: envio.erro };
   return { ok: true, codigoDev: otpVisivelNaTela() ? codigo : undefined };
 }

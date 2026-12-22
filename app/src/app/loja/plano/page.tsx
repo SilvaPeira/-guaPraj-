@@ -13,7 +13,7 @@ import { ErroPagamento, modoPagamento } from "@/lib/mercadopago";
 import { cobrarMensalidade, novoVencimento, processarPagamentoMensalidade, ultimaMensalidade, valorDoMes } from "@/lib/mensalidade";
 import { urlBase } from "@/lib/url";
 
-export const metadata: Metadata = { title: "Meu plano ÁguaPrajá" };
+export const metadata: Metadata = { title: "Meu plano AJTech" };
 
 async function escolher(form: FormData) {
   "use server";
@@ -22,7 +22,7 @@ async function escolher(form: FormData) {
   const planos = await listarPlanosApp(true);
   const p = planos.find((x) => x.id === id);
   if (!p) return;
-  // Plano pago só passa a valer quando o pagamento é registrado pelo ÁguaPrajá.
+  // Plano pago só passa a valer quando o pagamento é registrado pela AJTech.
   await db
     .update(schema.lojas)
     .set({ planoAppId: p.id, ...(p.precoCentavos === 0 ? { planoAppPagoAte: null } : {}) })
@@ -64,7 +64,7 @@ export default async function MeuPlano({ searchParams }: PageProps<"/loja/plano"
 
   return (
     <>
-      <Topo largo titulo="Meu plano ÁguaPrajá" subtitulo={loja.nome} voltar="/loja/ajustes" />
+      <Topo largo titulo="Meu plano AJTech" subtitulo={loja.nome} voltar="/loja/ajustes" />
       <main className="conteudo largo">
         <section className="cartao-elevado pilha">
           <span className="text-sm text-tinta-suave">Valendo agora</span>
@@ -132,7 +132,7 @@ export default async function MeuPlano({ searchParams }: PageProps<"/loja/plano"
             {suporte && (
               <a
                 className={podePagar ? "botao-sec" : "botao"}
-                href={linkWhatsApp(suporte, `Olá! Sou da ${loja.nome} e quero pagar o plano ${s.escolhido!.nome} do ÁguaPrajá (${formatarReais(s.valorCentavos)}/mês).`)}
+                href={linkWhatsApp(suporte, `Olá! Sou da ${loja.nome} e quero pagar o plano ${s.escolhido!.nome} da AJTech (${formatarReais(s.valorCentavos)}/mês).`)}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -144,7 +144,7 @@ export default async function MeuPlano({ searchParams }: PageProps<"/loja/plano"
 
         <h2 className="titulo-secao mt-2">Planos</h2>
         {disponiveis.length === 0 ? (
-          <Vazio>O ÁguaPrajá ainda está em fase de testes: tudo liberado, sem mensalidade.</Vazio>
+          <Vazio>A AJTech ainda está em fase de testes: tudo liberado, sem mensalidade.</Vazio>
         ) : (
           disponiveis.map((p) => <CartaoPlano key={p.id} p={p} atual={s.escolhido?.id === p.id || (!s.escolhido && s.vigente?.id === p.id)} />)
         )}

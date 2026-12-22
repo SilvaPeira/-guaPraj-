@@ -144,8 +144,8 @@ export default async function Inicio() {
         )}
 
         <AtivarAvisos chavePublica={chavePublicaPush()} soConvite />
-        {/* Instalar o app (ÁguaPrajá ou o app próprio da loja). Some quando já está instalado. */}
-        <BotaoInstalar nome={marca ? marca.personalizacao.nomeCurto || marca.nome : "ÁguaPrajá"} />
+        {/* Instalar o app (AJTech ou o app próprio da loja). Some quando já está instalado. */}
+        <BotaoInstalar nome={marca ? marca.personalizacao.nomeCurto || marca.nome : "AJTech"} />
 
         <div className="grid grid-cols-2 gap-2.5">
           {ativa ? (

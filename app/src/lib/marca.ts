@@ -7,7 +7,7 @@ import { temaDaLoja } from "./cores";
 import { recursosDaLoja } from "./planos-app";
 
 /** Cookie que diz "este visitante está no site/app da loja X". */
-export const COOKIE_MARCA = "aguapraja_loja";
+export const COOKIE_MARCA = "ajtech_loja";
 
 export type Marca = {
   lojaId: string;
@@ -70,7 +70,7 @@ export function slugDe(texto: string): string {
     .replace(/-+$/g, "");
 }
 
-export const SLUGS_RESERVADOS = new Set(["admin", "api", "loja", "lojas", "entrar", "app", "aguapraja", "suporte", "termos"]);
+export const SLUGS_RESERVADOS = new Set(["admin", "api", "loja", "lojas", "entrar", "app", "aguapraja", "ajtech", "suporte", "termos"]);
 
 /** Gera um slug livre a partir do nome (adiciona -2, -3… se já existir). */
 export async function slugLivre(nome: string, ignorarLojaId?: string): Promise<string> {

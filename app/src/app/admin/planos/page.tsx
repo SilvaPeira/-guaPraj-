@@ -19,7 +19,7 @@ export default async function PlanosApp() {
 
   return (
     <>
-      <Topo largo titulo="Planos para as distribuidoras" subtitulo="O que cada loja paga para usar o ÁguaPrajá" voltar="/admin" />
+      <Topo largo titulo="Planos para as distribuidoras" subtitulo="O que cada loja paga para usar a AJTech" voltar="/admin" />
       <main className="conteudo largo">
         <p className="text-sm text-tinta-suave lg:max-w-4xl">
           As lojas escolhem o plano em <b>Ajustes → Meu plano</b>. Plano pago passa a valer quando você registra o pagamento em <b>Lojas</b>. Sem plano pago em dia, a loja

@@ -3,7 +3,7 @@ import { exigirLoja } from "@/lib/loja";
 import { concluirConexao, lerEstadoOAuth, modoPagamento } from "@/lib/mercadopago";
 import { urlBase } from "@/lib/url";
 
-// Volta do Mercado Pago depois que a distribuidora autoriza o ÁguaPrajá.
+// Volta do Mercado Pago depois que a distribuidora autoriza a AJTech.
 export async function GET(req: Request) {
   const u = new URL(req.url);
   const { loja } = await exigirLoja();

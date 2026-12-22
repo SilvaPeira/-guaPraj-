@@ -27,7 +27,7 @@ export function telefonesAdmin(): string[] {
 }
 
 /**
- * WhatsApp oficial de atendimento do ÁguaPrajá (links "Fale conosco" para clientes e lojas).
+ * WhatsApp oficial de atendimento da AJTech (links "Fale conosco" para clientes e lojas).
  * SUPORTE_WHATSAPP; sem ele, cai no primeiro celular de ADMIN_TELEFONES.
  */
 export function telefoneSuporte(): string | null {

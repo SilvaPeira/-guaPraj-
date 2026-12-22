@@ -38,7 +38,7 @@ export default async function PagarMensalidadeTeste({ params }: PageProps<"/loja
   if (m.status === "pago") redirect("/loja/plano");
   return (
     <>
-      <Topo largo titulo="Pagamento de teste" subtitulo="Mensalidade do ÁguaPrajá" voltar="/loja/plano" />
+      <Topo largo titulo="Pagamento de teste" subtitulo="Mensalidade da AJTech" voltar="/loja/plano" />
       <main className="conteudo largo">
         <p className="aviso-info text-sm">Modo de teste: em produção, aqui abre o checkout do Mercado Pago com Pix e cartão.</p>
         <section className="cartao-elevado pilha text-center">

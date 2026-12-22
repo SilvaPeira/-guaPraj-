@@ -3,7 +3,7 @@ import { and, asc, count, eq, inArray } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { agoraLocal } from "./tempo";
 
-// Planos do ÁguaPrajá para as distribuidoras (seção 7 do documento).
+// Planos da AJTech para as distribuidoras (seção 7 do documento).
 // O admin cria os planos; a loja escolhe; as regras valem no app inteiro.
 // Não existe plano grátis: loja nova ganha 30 dias de teste com tudo liberado
 // (ao ser aprovada). Sem plano pago em dia depois disso, a loja sai do ar para os

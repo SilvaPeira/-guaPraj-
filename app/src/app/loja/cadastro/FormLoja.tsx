@@ -41,7 +41,7 @@ export default function FormLoja({ cidades }: { cidades: CidadeEndereco[] }) {
         {semCnpj && (
           <div className="pilha rounded-xl bg-cinza-claro p-3">
             <p className="text-sm text-tinta-suave">
-              Sem problema: muitos negócios começam assim. Informe os dados de quem é o responsável pela loja. Só a equipe do ÁguaPrajá vê o CPF.
+              Sem problema: muitos negócios começam assim. Informe os dados de quem é o responsável pela loja. Só a equipe da AJTech vê o CPF.
             </p>
             <label className="campo">
               Nome completo do responsável

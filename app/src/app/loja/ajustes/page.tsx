@@ -40,7 +40,7 @@ export default async function Ajustes() {
         </Link>
         <Link href="/loja/plano" className="cartao flex items-center justify-between gap-2">
           <span>
-            <b className="block">Meu plano ÁguaPrajá</b>
+            <b className="block">Meu plano AJTech</b>
             <span className="text-sm text-tinta-suave">{plano.vigente?.nome ?? "Fase de testes"}{plano.vencido ? " · aguardando pagamento" : ""}</span>
           </span>
           <span aria-hidden="true">›</span>
@@ -85,12 +85,12 @@ export default async function Ajustes() {
           <span aria-hidden="true">›</span>
         </Link>
         <section className="cartao pilha">
-          <b>App ÁguaPrajá</b>
+          <b>App AJTech</b>
           <p className="text-sm text-tinta-suave">
             Instale no celular ou no computador para abrir a agenda com um toque e receber os avisos de pedido. Seus entregadores instalam o mesmo
             app e entram com o celular deles.
           </p>
-          <BotaoInstalar nome="ÁguaPrajá" />
+          <BotaoInstalar nome="AJTech" />
         </section>
         {loja.tipoDocumento === "cpf" ? (
           <FormCnpj cpfMascarado={documentoDaLoja(loja)} />

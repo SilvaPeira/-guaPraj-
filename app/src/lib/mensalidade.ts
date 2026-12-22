@@ -8,8 +8,8 @@ import { notificar } from "./notificar";
 import { telefonesAdmin } from "./destino";
 import { formatarReais } from "./validacao";
 
-// Mensalidade do plano ÁguaPrajá paga pela própria loja no app (Pix ou cartão no Mercado Pago),
-// na conta do ÁguaPrajá. Pagou: fica no ar por mais um mês, sem o admin precisar registrar.
+// Mensalidade do plano AJTech paga pela própria loja no app (Pix ou cartão no Mercado Pago),
+// na conta da AJTech. Pagou: fica no ar por mais um mês, sem o admin precisar registrar.
 
 /** Mesmo dia no mês seguinte (31/01 → 28/02). */
 export function somarMes(data: string): string {
@@ -55,7 +55,7 @@ export async function cobrarMensalidade(lojaId: string, base: string): Promise<s
   const pref = await api<{ init_point: string }>(await tokenPlataforma(), "/checkout/preferences", {
     method: "POST",
     body: JSON.stringify({
-      items: [{ id: m.id, title: `ÁguaPrajá · Plano ${sit.escolhido.nome} · ${loja.nome}`, quantity: 1, unit_price: valor / 100, currency_id: "BRL" }],
+      items: [{ id: m.id, title: `AJTech · Plano ${sit.escolhido.nome} · ${loja.nome}`, quantity: 1, unit_price: valor / 100, currency_id: "BRL" }],
       external_reference: `mensalidade:${m.id}`,
       notification_url: `${base}/api/mercadopago/mensalidade`,
       back_urls: { success: voltar, pending: voltar, failure: voltar },
@@ -83,7 +83,7 @@ export async function confirmarMensalidade(mensalidadeId: string, pagamentoId: s
   await db.update(schema.lojas).set({ planoAppId: m.planoAppId, planoAppPagoAte: ate }).where(eq(schema.lojas.id, loja.id));
 
   const dataBr = `${ate.slice(8, 10)}/${ate.slice(5, 7)}/${ate.slice(0, 4)}`;
-  await notificar(loja.donoId, { titulo: "Mensalidade paga", texto: `✅ Recebemos a mensalidade do ÁguaPrajá (${formatarReais(m.valorCentavos)}). Sua loja está paga até ${dataBr}. Obrigado!`, link: "/loja/plano" }, loja.telefone);
+  await notificar(loja.donoId, { titulo: "Mensalidade paga", texto: `✅ Recebemos a mensalidade da AJTech (${formatarReais(m.valorCentavos)}). Sua loja está paga até ${dataBr}. Obrigado!`, link: "/loja/plano" }, loja.telefone);
   const admins = await db.select({ id: schema.usuarios.id }).from(schema.usuarios).where(eq(schema.usuarios.papel, "admin"));
   const aviso = { titulo: "Mensalidade recebida", texto: `💰 ${loja.nome} pagou a mensalidade pelo app (${formatarReais(m.valorCentavos)}, ${meio === "pix" ? "Pix" : "cartão"}). Paga até ${dataBr}.`, link: "/admin/lojas" };
   if (admins.length) for (const a of admins) await notificar(a.id, aviso);
@@ -91,7 +91,7 @@ export async function confirmarMensalidade(mensalidadeId: string, pagamentoId: s
   return true;
 }
 
-/** Consulta o pagamento na conta do ÁguaPrajá e atualiza a mensalidade (nunca confia só no aviso). */
+/** Consulta o pagamento na conta da AJTech e atualiza a mensalidade (nunca confia só no aviso). */
 export async function processarPagamentoMensalidade(pagamentoId: string): Promise<{ mensalidadeId: string; pago: boolean } | null> {
   if (!/^\d{1,20}$/.test(pagamentoId) || modoPagamento() !== "real") return null;
   const pg = await api<PagamentoMP>(await tokenPlataforma(), `/v1/payments/${pagamentoId}`);
@@ -145,7 +145,7 @@ export async function avisarMensalidadesVencendo(hoje = agoraLocal().data): Prom
     const quando = vence === hoje ? "hoje" : "em 3 dias";
     await notificar(
       l.donoId,
-      { titulo: "Mensalidade do ÁguaPrajá", texto: `📅 Seu plano ${sit.escolhido.nome} vence ${quando}. Pague ${formatarReais(valor)} pelo app (Pix ou cartão) para a loja continuar no ar.`, link: "/loja/plano" },
+      { titulo: "Mensalidade da AJTech", texto: `📅 Seu plano ${sit.escolhido.nome} vence ${quando}. Pague ${formatarReais(valor)} pelo app (Pix ou cartão) para a loja continuar no ar.`, link: "/loja/plano" },
       l.telefone,
     );
     n++;
