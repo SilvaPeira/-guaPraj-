@@ -41,12 +41,13 @@ export default function SiteAguaPraja({
     <div className="bg-white">
       {/* Topo */}
       <header className="bg-floresta text-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4">
-          <span className="flex items-center gap-2 font-titulo text-xl font-extrabold">
-            <IconeMarca tamanho={26} />
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-3 gap-y-3 px-4 py-5 md:py-6">
+          {/* Marca maior que o título da página (34/48 px): 40 px no celular, 60 px no computador. */}
+          <span className="flex items-center gap-3 font-titulo font-extrabold">
+            <IconeMarca className="size-11 md:size-16" />
             <span className="flex flex-col leading-none">
-              AJTech
-              <span className="mt-1 text-[11px] font-semibold tracking-wide text-white/75">Tecnologia que conecta</span>
+              <span className="text-[40px] tracking-tight md:text-[60px]">AJTech</span>
+              <span className="mt-1.5 text-[13px] font-semibold tracking-wide text-white/80 md:text-[16px]">Tecnologia que conecta</span>
             </span>
           </span>
           <nav className="flex items-center gap-4 text-sm font-semibold">

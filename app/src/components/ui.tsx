@@ -17,9 +17,9 @@ export const MARCA_PONTOS = [
   [19, 18.5],
 ] as const;
 
-export function IconeMarca({ tamanho = 24, cor = "#7fc8e3" }: { tamanho?: number; cor?: string }) {
+export function IconeMarca({ tamanho = 24, cor = "#7fc8e3", className }: { tamanho?: number; cor?: string; /** Tamanho por tela (ex.: "size-11 md:size-16"), no lugar de tamanho. */ className?: string }) {
   return (
-    <svg width={tamanho} height={tamanho} viewBox="0 0 24 24" fill="none" stroke={cor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width={className ? undefined : tamanho} height={className ? undefined : tamanho} className={className} viewBox="0 0 24 24" fill="none" stroke={cor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={MARCA_LINHAS} />
       {MARCA_PONTOS.map(([x, y]) => (
         <circle key={`${x}-${y}`} cx={x} cy={y} r="2.6" />
