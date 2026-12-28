@@ -11,6 +11,7 @@ import { urlBase } from "@/lib/url";
 import { urlLegivel } from "@/lib/dominio";
 import { listarPlanosApp, PLANOS_APP_SUGERIDOS, planoDoTeste, TESTE_GRATIS_DIAS } from "@/lib/planos-app";
 import { agoraLocal, somarDias } from "@/lib/tempo";
+import { avisarMudancaPercentual, baixarAdicionais, encerrarAdicionaisAoTrocar } from "@/lib/adicionais";
 
 export async function mudarStatusLoja(form: FormData) {
   await exigirUsuario(["admin"]);
@@ -79,11 +80,17 @@ export async function salvarPlanoApp(_: EstadoPlanoApp, form: FormData): Promise
   if (nome.length < 2) return { erro: "Dê um nome ao plano." };
   if (preco === null) return { erro: "Preço inválido." };
   if (limiteAssinantes === undefined || limiteEntregadores === undefined) return { erro: "Limites devem ser números inteiros (ou vazio para ilimitado)." };
+  // Assinante adicional: só faz sentido em plano com limite.
+  const textoPct = String(form.get("adicionalPercentual") ?? "").trim().replace("%", "").replace(",", ".");
+  const pct = textoPct === "" ? null : Number(textoPct);
+  if (pct !== null && !(pct > 0 && pct <= 100 && Math.abs(pct * 100 - Math.round(pct * 100)) < 1e-6)) return { erro: "Assinante adicional: de 0,01 a 100% (ou vazio para não oferecer)." };
+  const adicionalPercentual = limiteAssinantes === null ? null : pct;
   const valores = {
     nome,
     precoCentavos: preco,
     descricao: String(form.get("descricao") ?? "").trim().slice(0, 200) || null,
     limiteAssinantes,
+    adicionalPercentual,
     limiteEntregadores,
     pagamentoOnline: form.get("pagamentoOnline") === "on",
     produtosExtras: form.get("produtosExtras") === "on",
@@ -92,7 +99,9 @@ export async function salvarPlanoApp(_: EstadoPlanoApp, form: FormData): Promise
   };
   const db = await getDb();
   if (/^[0-9a-f-]{36}$/.test(id)) {
+    const [antes] = await db.select({ pct: schema.planosApp.adicionalPercentual }).from(schema.planosApp).where(eq(schema.planosApp.id, id)).limit(1);
     await db.update(schema.planosApp).set(valores).where(eq(schema.planosApp.id, id));
+    if (antes && antes.pct !== adicionalPercentual) await avisarMudancaPercentual(id, adicionalPercentual);
   } else {
     await db.insert(schema.planosApp).values(valores);
   }
@@ -132,6 +141,7 @@ export async function definirPlanoLoja(_: EstadoPlanoLoja, form: FormData): Prom
   if (!/^[0-9a-f-]{36}$/.test(lojaId)) return { erro: "Loja inválida." };
   if (pagoAte && !/^\d{4}-\d{2}-\d{2}$/.test(pagoAte)) return { erro: "Data inválida." };
   const db = await getDb();
+  await encerrarAdicionaisAoTrocar(lojaId, /^[0-9a-f-]{36}$/.test(planoId) ? planoId : null);
   await db
     .update(schema.lojas)
     .set({ planoAppId: /^[0-9a-f-]{36}$/.test(planoId) ? planoId : null, planoAppPagoAte: pagoAte || null })
@@ -150,12 +160,17 @@ export async function registrarMensalidade(_: EstadoMensalidade, form: FormData)
   const lojaId = String(form.get("lojaId") ?? "");
   if (!/^[0-9a-f-]{36}$/.test(lojaId)) return { erro: "Loja inválida." };
   const db = await getDb();
-  const [l] = await db.select({ pagoAte: schema.lojas.planoAppPagoAte }).from(schema.lojas).where(eq(schema.lojas.id, lojaId)).limit(1);
+  const [l] = await db.select({ pagoAte: schema.lojas.planoAppPagoAte, planoAppId: schema.lojas.planoAppId }).from(schema.lojas).where(eq(schema.lojas.id, lojaId)).limit(1);
   if (!l) return { erro: "Loja não encontrada." };
+  // Só os adicionais que estavam no valor mostrado no botão.
+  const adicionais = String(form.get("adicionais") ?? "").split(",").filter((x) => /^[0-9a-f-]{36}$/.test(x));
   const hoje = agoraLocal().data;
   const base = l.pagoAte && l.pagoAte >= hoje ? l.pagoAte : hoje;
   const novo = somarMes(base);
-  await db.update(schema.lojas).set({ planoAppPagoAte: novo }).where(eq(schema.lojas.id, lojaId));
+  await db.transaction(async (tx) => {
+    await tx.update(schema.lojas).set({ planoAppPagoAte: novo }).where(eq(schema.lojas.id, lojaId));
+    await baixarAdicionais(tx, lojaId, l.planoAppId, adicionais, null);
+  });
   revalidatePath("/admin/lojas");
   revalidatePath("/admin");
   return { ok: `Mensalidade registrada. Pago até ${novo.slice(8, 10)}/${novo.slice(5, 7)}/${novo.slice(0, 4)}.` };
@@ -203,6 +218,7 @@ export async function ativarPlanoLoja(form: FormData) {
   const db = await getDb();
   const [l] = await db.select({ pagoAte: schema.lojas.planoAppPagoAte }).from(schema.lojas).where(eq(schema.lojas.id, lojaId)).limit(1);
   if (!l) return;
+  await encerrarAdicionaisAoTrocar(lojaId, planoId);
   const [a, m, d] = agoraLocal().data.split("-").map(Number);
   const em30 = new Date(Date.UTC(a, m - 1, d + 30)).toISOString().slice(0, 10);
   const pagoAte = l.pagoAte && l.pagoAte > em30 ? l.pagoAte : em30;

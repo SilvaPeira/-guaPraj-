@@ -4,11 +4,13 @@ import { useActionState } from "react";
 import { registrarMensalidade, type EstadoMensalidade } from "../actions";
 
 /** Admin: "Recebi a mensalidade" com confirmação na tela (antes o clique não dava retorno nenhum). */
-export default function BotaoMensalidade({ lojaId, valor }: { lojaId: string; valor: string }) {
+export default function BotaoMensalidade({ lojaId, valor, adicionais = [], detalhe }: { lojaId: string; valor: string; adicionais?: string[]; detalhe?: string }) {
   const [estado, enviar, enviando] = useActionState<EstadoMensalidade, FormData>(registrarMensalidade, {});
   return (
     <form action={enviar} className="pilha">
       <input type="hidden" name="lojaId" value={lojaId} />
+      <input type="hidden" name="adicionais" value={adicionais.join(",")} />
+      {detalhe && <p className="text-sm text-tinta-suave">{detalhe}</p>}
       <button className="botao-peq w-full" disabled={enviando}>
         {enviando ? "Registrando…" : `Recebi a mensalidade de ${valor} (+1 mês)`}
       </button>

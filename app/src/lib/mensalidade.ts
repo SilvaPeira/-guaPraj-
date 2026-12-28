@@ -7,6 +7,7 @@ import { agoraLocal, somarDias } from "./tempo";
 import { notificar } from "./notificar";
 import { telefonesAdmin } from "./destino";
 import { formatarReais } from "./validacao";
+import { adicionaisPendentes, baixarAdicionais } from "./adicionais";
 
 // Mensalidade do plano AJTech paga pela própria loja no app (Pix ou cartão no Mercado Pago),
 // na conta da AJTech. Pagou: fica no ar por mais um mês, sem o admin precisar registrar.
@@ -38,24 +39,26 @@ export async function dadosDaLoja(lojaId: string) {
   const [loja] = await db.select().from(schema.lojas).where(eq(schema.lojas.id, lojaId)).limit(1);
   if (!loja) throw new ErroPagamento("Loja não encontrada.");
   const sit = calcularSituacao(loja, await listarPlanosApp());
-  return { loja, sit, valor: valorDoMes(sit) };
+  const adicionais = await adicionaisPendentes(lojaId);
+  // O desconto da mensalidade não vale para os adicionais.
+  return { loja, sit, adicionais, valor: valorDoMes(sit) + adicionais.centavos };
 }
 
 /** Cria a cobrança da mensalidade e devolve o link de pagamento (Mercado Pago ou a tela de teste). */
 export async function cobrarMensalidade(lojaId: string, base: string): Promise<string> {
   const modo = modoPagamento();
   if (modo === "desligado") throw new ErroPagamento("O pagamento pelo app ainda não está ligado. Combine pelo WhatsApp.");
-  const { loja, sit, valor } = await dadosDaLoja(lojaId);
+  const { loja, sit, valor, adicionais } = await dadosDaLoja(lojaId);
   if (!sit.escolhido || valor <= 0) throw new ErroPagamento("Escolha um plano pago antes de pagar.");
   const db = await getDb();
-  const [m] = await db.insert(schema.mensalidades).values({ lojaId, planoAppId: sit.escolhido.id, valorCentavos: valor }).returning();
+  const [m] = await db.insert(schema.mensalidades).values({ lojaId, planoAppId: sit.escolhido.id, valorCentavos: valor, adicionaisCentavos: adicionais.centavos, adicionaisIds: adicionais.ids }).returning();
   if (modo === "simulado") return `${base}/loja/plano/pagar/${m.id}`;
 
   const voltar = `${base}/loja/plano?pagamento=retorno`;
   const pref = await api<{ init_point: string }>(await tokenPlataforma(), "/checkout/preferences", {
     method: "POST",
     body: JSON.stringify({
-      items: [{ id: m.id, title: `AJTech · Plano ${sit.escolhido.nome} · ${loja.nome}`, quantity: 1, unit_price: valor / 100, currency_id: "BRL" }],
+      items: [{ id: m.id, title: `AJTech · Plano ${sit.escolhido.nome}${adicionais.ids.length ? ` + ${adicionais.ids.length} adicionais` : ""} · ${loja.nome}`, quantity: 1, unit_price: valor / 100, currency_id: "BRL" }],
       external_reference: `mensalidade:${m.id}`,
       notification_url: `${base}/api/mercadopago/mensalidade`,
       back_urls: { success: voltar, pending: voltar, failure: voltar },
@@ -74,18 +77,25 @@ export async function confirmarMensalidade(mensalidadeId: string, pagamentoId: s
   const [loja] = await db.select().from(schema.lojas).where(eq(schema.lojas.id, m.lojaId)).limit(1);
   if (!loja) return false;
   const ate = novoVencimento(loja);
-  const marcou = await db
-    .update(schema.mensalidades)
-    .set({ status: "pago", pagamentoId, meio, pagoAte: ate, pagoEm: new Date() })
-    .where(and(eq(schema.mensalidades.id, m.id), or(eq(schema.mensalidades.status, "pendente"), eq(schema.mensalidades.status, "falhou"))))
-    .returning({ id: schema.mensalidades.id });
-  if (!marcou.length) return false; // já estava paga (aviso repetido)
-  await db.update(schema.lojas).set({ planoAppId: m.planoAppId, planoAppPagoAte: ate }).where(eq(schema.lojas.id, loja.id));
+  // Tudo junto: ou a mensalidade, o vencimento e a baixa dos adicionais valem, ou nada vale (e o aviso repetido tenta de novo).
+  const baixado = await db.transaction(async (tx) => {
+    const marcou = await tx
+      .update(schema.mensalidades)
+      .set({ status: "pago", pagamentoId, meio, pagoAte: ate, pagoEm: new Date() })
+      .where(and(eq(schema.mensalidades.id, m.id), or(eq(schema.mensalidades.status, "pendente"), eq(schema.mensalidades.status, "falhou"))))
+      .returning({ id: schema.mensalidades.id });
+    if (!marcou.length) return null; // já estava paga (aviso repetido)
+    await tx.update(schema.lojas).set({ planoAppId: m.planoAppId, planoAppPagoAte: ate }).where(eq(schema.lojas.id, loja.id));
+    return baixarAdicionais(tx, loja.id, m.planoAppId, m.adicionaisIds, m.id);
+  });
+  if (baixado === null) return false;
+  // Duas cobranças abertas e pagas com os mesmos adicionais: o admin precisa saber para devolver.
+  const repetido = m.adicionaisCentavos - baixado;
 
   const dataBr = `${ate.slice(8, 10)}/${ate.slice(5, 7)}/${ate.slice(0, 4)}`;
   await notificar(loja.donoId, { titulo: "Mensalidade paga", texto: `✅ Recebemos a mensalidade da AJTech (${formatarReais(m.valorCentavos)}). Sua loja está paga até ${dataBr}. Obrigado!`, link: "/loja/plano" }, loja.telefone);
   const admins = await db.select({ id: schema.usuarios.id }).from(schema.usuarios).where(eq(schema.usuarios.papel, "admin"));
-  const aviso = { titulo: "Mensalidade recebida", texto: `💰 ${loja.nome} pagou a mensalidade pelo app (${formatarReais(m.valorCentavos)}, ${meio === "pix" ? "Pix" : "cartão"}). Paga até ${dataBr}.`, link: "/admin/lojas" };
+  const aviso = { titulo: "Mensalidade recebida", texto: `💰 ${loja.nome} pagou a mensalidade pelo app (${formatarReais(m.valorCentavos)}, ${meio === "pix" ? "Pix" : "cartão"}). Paga até ${dataBr}.${repetido > 0 ? ` ⚠️ ${formatarReais(repetido)} de assinantes adicionais já tinham sido pagos em outra cobrança: devolva ou desconte.` : ""}`, link: "/admin/lojas" };
   if (admins.length) for (const a of admins) await notificar(a.id, aviso);
   else for (const t of telefonesAdmin()) await notificar(null, aviso, t);
   return true;
@@ -137,7 +147,8 @@ export async function avisarMensalidadesVencendo(hoje = agoraLocal().data): Prom
   let n = 0;
   for (const l of lojas) {
     const sit = calcularSituacao(l, planos, hoje);
-    const valor = valorDoMes(sit);
+    const adicionais = await adicionaisPendentes(l.id);
+    const valor = valorDoMes(sit) + adicionais.centavos;
     if (!sit.escolhido || valor <= 0) continue;
     // Vale o que vence por último (pago ou grátis); só avisa se for um dos dias-alvo.
     const vence = [l.planoAppPagoAte, l.gratisAte].filter((d): d is string => !!d).sort().at(-1)!;
@@ -145,7 +156,7 @@ export async function avisarMensalidadesVencendo(hoje = agoraLocal().data): Prom
     const quando = vence === hoje ? "hoje" : "em 3 dias";
     await notificar(
       l.donoId,
-      { titulo: "Mensalidade da AJTech", texto: `📅 Seu plano ${sit.escolhido.nome} vence ${quando}. Pague ${formatarReais(valor)} pelo app (Pix ou cartão) para a loja continuar no ar.`, link: "/loja/plano" },
+      { titulo: "Mensalidade da AJTech", texto: `📅 Seu plano ${sit.escolhido.nome} vence ${quando}. Pague ${formatarReais(valor)}${adicionais.centavos ? ` (inclui ${formatarReais(adicionais.centavos)} de assinantes adicionais)` : ""} pelo app (Pix ou cartão) para a loja continuar no ar.`, link: "/loja/plano" },
       l.telefone,
     );
     n++;

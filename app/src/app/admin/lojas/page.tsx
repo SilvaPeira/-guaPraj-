@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { count, desc, eq, inArray } from "drizzle-orm";
+import { count, desc, eq, inArray, isNull } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { Topo, Vazio } from "@/components/ui";
 import { calcularSituacao, listarPlanosApp } from "@/lib/planos-app";
@@ -35,7 +35,7 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
   const db = await getDb();
   const hoje = agoraLocal().data;
 
-  const [linhas, planosApp, assinantes] = await Promise.all([
+  const [linhas, planosApp, assinantes, devidos] = await Promise.all([
     db
       .select({ loja: schema.lojas, dono: { nome: schema.usuarios.nome, telefone: schema.usuarios.telefone } })
       .from(schema.lojas)
@@ -47,6 +47,10 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
       .from(schema.assinaturas)
       .where(inArray(schema.assinaturas.status, ["ativa", "pausada"]))
       .groupBy(schema.assinaturas.lojaId),
+    db
+      .select({ id: schema.adicionaisAssinantes.id, lojaId: schema.adicionaisAssinantes.lojaId, valor: schema.adicionaisAssinantes.valorCentavos })
+      .from(schema.adicionaisAssinantes)
+      .where(isNull(schema.adicionaisAssinantes.pagoEm)),
   ]);
   const nAssinantes = new Map(assinantes.map((a) => [a.lojaId, a.n]));
   const lista = linhas.filter(({ loja, dono }) => {
@@ -85,6 +89,8 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
         <div className={ver ? "pilha" : "grade-cartoes"}>
         {lista.map(({ loja, dono }) => {
           const s = calcularSituacao(loja, planosApp, hoje);
+          const adicionais = devidos.filter((d) => d.lojaId === loja.id);
+          const valorAdicionais = adicionais.reduce((t, d) => t + d.valor, 0);
           return (
             <article key={loja.id} className={`cartao pilha ${ver ? "lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8" : ""}`}>
               <div className="contents lg:flex lg:flex-col lg:gap-3">
@@ -239,8 +245,14 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
                     {s.pagoAte ? ` (venceu em ${dataBr(s.pagoAte)})` : ""}.
                   </p>
                 )}
-                {s.escolhido && s.valorCentavos > 0 && (
-                  <BotaoMensalidade lojaId={loja.id} valor={formatarReais(s.valorCentavos)} />
+                {s.escolhido && (s.valorCentavos > 0 || (valorAdicionais > 0 && !s.gratisAte)) && (
+                  <BotaoMensalidade
+                    key={adicionais.length}
+                    lojaId={loja.id}
+                    valor={formatarReais(s.valorCentavos + valorAdicionais)}
+                    adicionais={adicionais.map((d) => d.id)}
+                    detalhe={valorAdicionais ? `Plano ${formatarReais(s.valorCentavos)} + ${adicionais.length} ${adicionais.length === 1 ? "adicional" : "adicionais"} ${formatarReais(valorAdicionais)}` : undefined}
+                  />
                 )}
                 <PlanoDaLoja
                   lojaId={loja.id}

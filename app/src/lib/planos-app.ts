@@ -15,7 +15,7 @@ export type PlanoApp = typeof schema.planosApp.$inferSelect;
 
 /** Ponto de partida: Essencial e Completo (só o Completo tem app próprio). */
 export const PLANOS_APP_SUGERIDOS: Omit<typeof schema.planosApp.$inferInsert, "id">[] = [
-  { nome: "Essencial", precoCentavos: 4490, descricao: "Pedidos, assinaturas e pagamento pelo app (Pix e cartão).", limiteAssinantes: 250, limiteEntregadores: 3, pagamentoOnline: true, produtosExtras: true, appProprio: false, ordem: 1 },
+  { nome: "Essencial", precoCentavos: 4490, descricao: "Pedidos, assinaturas e pagamento pelo app (Pix e cartão).", limiteAssinantes: 250, adicionalPercentual: 5, limiteEntregadores: 3, pagamentoOnline: true, produtosExtras: true, appProprio: false, ordem: 1 },
   { nome: "Completo", precoCentavos: 9990, descricao: "Tudo do Essencial, sem limites, e o app próprio com a marca da sua loja.", limiteAssinantes: null, limiteEntregadores: null, pagamentoOnline: true, produtosExtras: true, appProprio: true, ordem: 2 },
 ];
 
@@ -156,8 +156,22 @@ export async function entregadoresDaLoja(lojaId: string): Promise<number> {
 
 /** A loja ainda pode receber um assinante novo? */
 export async function aceitaNovoAssinante(lojaId: string): Promise<boolean> {
-  const { limiteAssinantes } = await recursosDaLoja(lojaId);
-  return limiteAssinantes === null || (await assinantesDaLoja(lojaId)) < limiteAssinantes;
+  const { recursos, vigente } = await situacaoDaLoja(lojaId);
+  const { limiteAssinantes } = recursos;
+  if (limiteAssinantes === null || (await assinantesDaLoja(lojaId)) < limiteAssinantes) return true;
+  // Acima do limite: só se o plano oferece e a loja ligou "Receber assinantes além do limite".
+  if (!vigente || vigente.adicionalPercentual === null) return false;
+  const db = await getDb();
+  const [l] = await db.select({ ativo: schema.lojas.adicionalAtivo }).from(schema.lojas).where(eq(schema.lojas.id, lojaId)).limit(1);
+  return !!l?.ativo;
+}
+
+export const textoPercentual = (n: number) => `${n.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
+
+/** Regra do assinante adicional na descrição do plano. Null = o plano não oferece. */
+export function textoAdicional(p: Pick<PlanoApp, "limiteAssinantes" | "adicionalPercentual">): string | null {
+  if (p.limiteAssinantes === null || p.adicionalPercentual === null) return null;
+  return `Passou de ${p.limiteAssinantes}? Continue recebendo por ${textoPercentual(p.adicionalPercentual)} do plano de cada assinante adicional, por mês`;
 }
 
 export function textoLimite(n: number | null, singular: string, plural: string) {

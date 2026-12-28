@@ -13,7 +13,7 @@ const RESPONSAVEL = {
   encarregado: "José da Silva Pereira",
   cidade: "Canaã dos Carajás - PA",
 };
-const ATUALIZADO_EM = "15/12/2026";
+const ATUALIZADO_EM = "28/12/2026";
 
 function Secao({ n, titulo, children }: { n: number; titulo: string; children: ReactNode }) {
   return (
@@ -131,6 +131,7 @@ export default function Termos() {
               <li>A loja se cadastra com o CNPJ (o MEI também tem CNPJ). O negócio que ainda não tem CNPJ pode se cadastrar com o nome completo e o CPF do responsável, que aceita uma declaração de que as informações são verdadeiras e de que responde pessoalmente pelos produtos e pelas entregas. Sem CNPJ, a loja não pode vender bebida alcoólica, porque o alvará exige CNPJ.</li>
               <li>A loja nova tem 30 dias de teste grátis, com implantação assistida: a equipe da AJTech orienta e acompanha os cadastros iniciais da loja (catálogo, preços, área e horários de entrega, formas de pagamento, planos e entregadores), sem custo adicional. As informações cadastradas e a operação da loja continuam sob responsabilidade da distribuidora.</li>
               <li>Após o teste grátis, a loja paga à AJTech a mensalidade do plano escolhido. Sem pagamento em dia, a loja sai do ar para clientes novos até pagar; os planos e entregas que já existem continuam.</li>
+              <li>No plano com limite de assinantes, a loja pode ligar a opção de receber assinantes além do limite. Nesse caso, a AJTech cobra da loja, por mês, um percentual do valor do plano de cada assinante acima do limite, mostrado em Meu plano antes de a loja aceitar. O valor é registrado quando começa o mês de cada cliente e entra na mensalidade seguinte da loja; o cliente não paga nada a mais. A loja pode desligar quando quiser: novos assinantes acima do limite deixam de entrar, e os que já entraram continuam, com a cobrança, até caberem no limite. Mudança no percentual é avisada antes e só vale depois da próxima mensalidade paga.</li>
               <li>Nas vendas avulsas pagas pelo app (Mercado Pago), a AJTech fica com uma taxa por venda, informada na página Pagamentos da loja e descontada automaticamente pelo Mercado Pago. Nos planos, a loja recebe o valor inteiro.</li>
             </ul>
           </Secao>

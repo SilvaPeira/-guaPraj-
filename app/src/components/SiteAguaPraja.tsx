@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { IconeMarca } from "@/components/ui";
 import { taxaPlataforma } from "@/lib/mercadopago";
-import { textoLimite, type PlanoApp } from "@/lib/planos-app";
+import { textoAdicional, textoLimite, type PlanoApp } from "@/lib/planos-app";
 import { linkWhatsApp } from "@/lib/telefone";
 import type { LojaVitrine } from "@/lib/vitrine";
 import CalculadoraSite from "./CalculadoraSite";
@@ -13,11 +13,11 @@ const brl = (c: number) => (c / 100).toLocaleString("pt-BR", { style: "currency"
 
 /** Quando o admin ainda não cadastrou planos, mostra os do documento. */
 const PLANOS_PADRAO = [
-  { id: "e", nome: "Essencial", precoCentavos: 4490, descricao: "Pedidos, assinaturas e pagamento pelo app (Pix e cartão).", limiteAssinantes: 250, limiteEntregadores: 3, pagamentoOnline: true, produtosExtras: true, appProprio: false },
-  { id: "c", nome: "Completo", precoCentavos: 9990, descricao: "Tudo do Essencial, sem limites, e o app próprio com a marca da sua loja.", limiteAssinantes: null, limiteEntregadores: null, pagamentoOnline: true, produtosExtras: true, appProprio: true },
+  { id: "e", nome: "Essencial", precoCentavos: 4490, descricao: "Pedidos, assinaturas e pagamento pelo app (Pix e cartão).", limiteAssinantes: 250, adicionalPercentual: 5, limiteEntregadores: 3, pagamentoOnline: true, produtosExtras: true, appProprio: false },
+  { id: "c", nome: "Completo", precoCentavos: 9990, descricao: "Tudo do Essencial, sem limites, e o app próprio com a marca da sua loja.", limiteAssinantes: null, adicionalPercentual: null, limiteEntregadores: null, pagamentoOnline: true, produtosExtras: true, appProprio: true },
 ];
 
-type PlanoVitrine = Pick<PlanoApp, "id" | "nome" | "precoCentavos" | "descricao" | "limiteAssinantes" | "limiteEntregadores" | "pagamentoOnline" | "produtosExtras" | "appProprio">;
+type PlanoVitrine = Pick<PlanoApp, "id" | "nome" | "precoCentavos" | "descricao" | "limiteAssinantes" | "adicionalPercentual" | "limiteEntregadores" | "pagamentoOnline" | "produtosExtras" | "appProprio">;
 
 export default function SiteAguaPraja({
   planos,
@@ -213,6 +213,7 @@ export default function SiteAguaPraja({
                 {p.descricao && <p className="mt-2 text-sm text-tinta-suave">{p.descricao}</p>}
                 <ul className="mt-4 flex flex-1 flex-col gap-2 text-sm">
                   <Item>{textoLimite(p.limiteAssinantes, "assinante", "assinantes")}</Item>
+                  {textoAdicional(p) && <Item>{textoAdicional(p)}</Item>}
                   <Item>{textoLimite(p.limiteEntregadores, "entregador", "entregadores")}</Item>
                   <Item>Pedidos avulsos, agenda e cascos</Item>
                   <Item off={!p.pagamentoOnline}>Cliente paga pelo app (Pix e cartão)</Item>

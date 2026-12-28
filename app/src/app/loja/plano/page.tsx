@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { schema } from "@/db";
 import { exigirLoja } from "@/lib/loja";
-import { assinantesDaLoja, calcularSituacao, entregadoresDaLoja, listarPlanosApp, textoLimite, type PlanoApp } from "@/lib/planos-app";
+import { assinantesDaLoja, calcularSituacao, entregadoresDaLoja, listarPlanosApp, textoAdicional, textoLimite, textoPercentual, type PlanoApp } from "@/lib/planos-app";
 import { telefoneSuporte } from "@/lib/destino";
 import { formatarReais } from "@/lib/validacao";
 import { linkWhatsApp } from "@/lib/telefone";
@@ -12,6 +12,7 @@ import { redirect } from "next/navigation";
 import { ErroPagamento, modoPagamento } from "@/lib/mercadopago";
 import { cobrarMensalidade, novoVencimento, processarPagamentoMensalidade, ultimaMensalidade, valorDoMes } from "@/lib/mensalidade";
 import { urlBase } from "@/lib/url";
+import { adicionaisPendentes, desligarAdicionais, encerrarAdicionaisAoTrocar, historicoAdicionais, ligarAdicionais, registrarAdicionais, resumoAdicionais, valorAdicional } from "@/lib/adicionais";
 
 export const metadata: Metadata = { title: "Meu plano AJTech" };
 
@@ -22,6 +23,7 @@ async function escolher(form: FormData) {
   const planos = await listarPlanosApp(true);
   const p = planos.find((x) => x.id === id);
   if (!p) return;
+  await encerrarAdicionaisAoTrocar(loja.id, p.id);
   // Plano pago só passa a valer quando o pagamento é registrado pela AJTech.
   await db
     .update(schema.lojas)
@@ -44,6 +46,16 @@ async function pagar() {
   redirect(link);
 }
 
+async function mudarAdicionais(form: FormData) {
+  "use server";
+  const { loja } = await exigirLoja();
+  if (form.get("acao") === "desligar") await desligarAdicionais(loja.id);
+  // O percentual mudou enquanto a tela estava aberta: mostra o novo antes de aceitar.
+  else if (!(await ligarAdicionais(loja.id, Number(form.get("percentual"))))) redirect("/loja/plano?adicionais=mudou");
+  revalidatePath("/loja/plano");
+  redirect("/loja/plano");
+}
+
 const dataBr = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
 
 export default async function MeuPlano({ searchParams }: PageProps<"/loja/plano">) {
@@ -54,12 +66,23 @@ export default async function MeuPlano({ searchParams }: PageProps<"/loja/plano"
     await processarPagamentoMensalidade(sp.payment_id).catch((e) => console.error("[mensalidade] retorno", e));
   }
   const ultima = sp.pagamento === "retorno" ? await ultimaMensalidade(loja.id) : null;
-  const [todos, assinantes, entregadores] = await Promise.all([listarPlanosApp(), assinantesDaLoja(loja.id), entregadoresDaLoja(loja.id)]);
+  await registrarAdicionais(loja.id); // o valor de hoje já aparece, sem esperar a rotina diária
+  const [todos, assinantes, entregadores, adicional, pendentes, historico] = await Promise.all([
+    listarPlanosApp(),
+    assinantesDaLoja(loja.id),
+    entregadoresDaLoja(loja.id),
+    resumoAdicionais(loja.id),
+    adicionaisPendentes(loja.id),
+    historicoAdicionais(loja.id),
+  ]);
   const s = calcularSituacao(loja, todos);
   const disponiveis = todos.filter((p) => p.ativo);
   const suporte = telefoneSuporte();
   const aguardando = s.escolhido && s.vencido;
-  const valorMes = valorDoMes(s);
+  const valorPlano = valorDoMes(s);
+  const valorMes = valorPlano + pendentes.centavos;
+  // Desligada: mostra o percentual que ela aceitaria agora (pode ter mudado desde o último aceite).
+  const percentualMostrado = (adicional?.ativo ? adicional.percentual : adicional?.plano.adicionalPercentual) ?? 0;
   const podePagar = !!s.escolhido && valorMes > 0 && modoPagamento() !== "desligado";
 
   return (
@@ -114,6 +137,11 @@ export default async function MeuPlano({ searchParams }: PageProps<"/loja/plano"
                 ? "Pague agora e a loja volta ao ar na hora para os clientes."
                 : `Pague adiantado e não se preocupe: fica pago até ${dataBr(novoVencimento(loja))}.`}
             </p>
+            {pendentes.centavos > 0 && (
+              <p className="text-sm">
+                Plano {formatarReais(valorPlano)} + {pendentes.ids.length} {pendentes.ids.length === 1 ? "adicional" : "adicionais"} {formatarReais(pendentes.centavos)}
+              </p>
+            )}
             <form action={pagar}>
               <button className="botao w-full">Pagar {formatarReais(valorMes)} com Pix ou cartão</button>
             </form>
@@ -142,6 +170,67 @@ export default async function MeuPlano({ searchParams }: PageProps<"/loja/plano"
           </div>
         )}
 
+        {sp.adicionais === "mudou" && <p className="aviso-erro">O percentual mudou. Confira o novo valor e ligue de novo.</p>}
+        {adicional && (
+          <section className="cartao pilha" aria-label="Assinantes além do limite">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <b className="font-titulo text-lg">Receber assinantes além do limite</b>
+              <span className={`selo ${adicional.ativo ? "selo-verde" : "selo-cinza"}`}>{adicional.ativo ? "Ligado" : "Desligado"}</span>
+            </div>
+            <p className="text-sm">
+              Passou de {adicional.limite} assinantes? Continue recebendo sem trocar de plano. A AJTech cobra da loja {textoPercentual(percentualMostrado)} do plano de cada
+              assinante adicional, por mês. Exemplo: plano de R$ 108,00 = {formatarReais(valorAdicional(10800, percentualMostrado))} por mês. Seu cliente não paga nada a mais.
+            </p>
+            {adicional.loja.adicionalDesde && (
+              <p className="text-sm">
+                <b>
+                  {adicional.total} de {adicional.limite}
+                </b>
+                {adicional.adicionais > 0
+                  ? `: ${adicional.adicionais} ${adicional.adicionais === 1 ? "adicional" : "adicionais"}, ${formatarReais(adicional.previstoCentavos)} previstos por mês`
+                  : ": nenhum adicional, nada a mais para pagar"}
+              </p>
+            )}
+            {adicional.compensa && (
+              <p className="aviso-info text-sm">
+                Com esses adicionais, o plano <b>{adicional.compensa.nome}</b> ({formatarReais(adicional.compensa.precoCentavos)}/mês), sem limite de assinantes, sai mais barato.
+              </p>
+            )}
+            <p className="text-xs text-tinta-suave">
+              {adicional.ativo
+                ? "Se desligar, novos assinantes acima do limite deixam de entrar. Os que já entraram continuam, com a cobrança, até caberem no limite."
+                : "O valor é registrado quando começa o mês de cada cliente e entra na sua próxima mensalidade. Vale também para quem já está acima do limite. Você desliga quando quiser."}
+            </p>
+            <form action={mudarAdicionais}>
+              <input type="hidden" name="percentual" value={adicional.plano.adicionalPercentual ?? ""} />
+              <button name="acao" value={adicional.ativo ? "desligar" : "ligar"} className={adicional.ativo ? "botao-sec w-full" : "botao w-full"}>
+                {adicional.ativo ? "Desligar" : `Aceitar ${textoPercentual(adicional.plano.adicionalPercentual!)} e ligar`}
+              </button>
+            </form>
+          </section>
+        )}
+        {historico.length > 0 && (
+          <details className="cartao">
+            <summary className="cursor-pointer font-semibold">Assinantes adicionais cobrados</summary>
+            <ul className="mt-3 flex flex-col gap-2 text-sm">
+              {historico.map((h) => (
+                <li key={h.id} className="flex items-baseline justify-between gap-2">
+                  <span>
+                    {h.cliente ?? "Cliente"} · mês de {dataBr(h.cicloInicio)}
+                    <span className="block text-tinta-suave">
+                      {textoPercentual(h.percentual)} de {formatarReais(h.precoPlanoCentavos)}
+                    </span>
+                  </span>
+                  <span className="text-right">
+                    <b>{formatarReais(h.valorCentavos)}</b>
+                    <span className="block text-tinta-suave">{h.pagoEm ? "pago" : "próxima mensalidade"}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
         <h2 className="titulo-secao mt-2">Planos</h2>
         {disponiveis.length === 0 ? (
           <Vazio>A AJTech ainda está em fase de testes: tudo liberado, sem mensalidade.</Vazio>
@@ -163,6 +252,7 @@ function CartaoPlano({ p, atual }: { p: PlanoApp; atual: boolean }) {
       {p.descricao && <p className="text-sm">{p.descricao}</p>}
       <ul className="list-disc pl-5 text-sm text-tinta-suave">
         <li>{textoLimite(p.limiteAssinantes, "assinante", "assinantes")}</li>
+        {textoAdicional(p) && <li>{textoAdicional(p)}</li>}
         <li>{textoLimite(p.limiteEntregadores, "entregador", "entregadores")}</li>
         <li>{p.pagamentoOnline ? "Cliente paga pelo app (Pix e cartão)" : "Pagamento na entrega"}</li>
         {p.produtosExtras && <li>Bebidas, gelo e polpas no catálogo</li>}

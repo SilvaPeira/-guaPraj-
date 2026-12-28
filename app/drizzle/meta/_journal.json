@@ -260,6 +260,13 @@
       "when": 1797944415670,
       "tag": "0036_gas",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1798471799027,
+      "tag": "0037_adicionais",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { BotoesEdicao, useEdicao } from "@/components/Edicao";
 import { salvarPlanoApp, type EstadoPlanoApp } from "../actions";
 import { enviarSemLimpar } from "@/lib/formulario";
@@ -11,6 +11,7 @@ export type DadosPlanoApp = {
   precoCentavos: number;
   descricao: string | null;
   limiteAssinantes: number | null;
+  adicionalPercentual: number | null;
   limiteEntregadores: number | null;
   pagamentoOnline: boolean;
   produtosExtras: boolean;
@@ -22,6 +23,10 @@ export type DadosPlanoApp = {
 export default function FormPlanoApp({ p, novo = false }: { p: DadosPlanoApp; novo?: boolean }) {
   const [e, enviar, salvando] = useActionState<EstadoPlanoApp, FormData>(salvarPlanoApp, {});
   const ed = useEdicao(e, novo);
+  // O campo do assinante adicional só aparece em plano com limite de assinantes.
+  // (ligado à chave do formulário: ao cancelar a edição, volta ao valor salvo).
+  const [digitado, setDigitado] = useState<{ chave: number; valor: string } | null>(null);
+  const limite = digitado?.chave === ed.chave ? digitado.valor : String(p.limiteAssinantes ?? "");
   const reais = (p.precoCentavos / 100).toFixed(2).replace(".", ",");
   return (
     <form key={ed.chave} onSubmit={enviarSemLimpar(enviar)} className="pilha">
@@ -44,7 +49,7 @@ export default function FormPlanoApp({ p, novo = false }: { p: DadosPlanoApp; no
         <div className="grid grid-cols-3 gap-2">
           <label className="campo">
             Máx. assinantes
-            <input className="entrada min-h-11" name="limiteAssinantes" inputMode="numeric" defaultValue={p.limiteAssinantes ?? ""} placeholder="ilimitado" />
+            <input className="entrada min-h-11" name="limiteAssinantes" inputMode="numeric" defaultValue={p.limiteAssinantes ?? ""} onChange={(ev) => setDigitado({ chave: ed.chave, valor: ev.target.value })} placeholder="ilimitado" />
           </label>
           <label className="campo">
             Máx. entregadores
@@ -55,6 +60,19 @@ export default function FormPlanoApp({ p, novo = false }: { p: DadosPlanoApp; no
             <input className="entrada min-h-11" name="ordem" inputMode="numeric" defaultValue={p.ordem} />
           </label>
         </div>
+        {limite.trim() !== "" && (
+          <label className="campo">
+            Assinante adicional (% do plano do cliente)
+            <input
+              className="entrada min-h-11"
+              name="adicionalPercentual"
+              inputMode="decimal"
+              defaultValue={p.adicionalPercentual === null ? "" : String(p.adicionalPercentual).replace(".", ",")}
+              placeholder="vazio = não oferece"
+            />
+            <span className="text-xs font-normal text-tinta-suave">A loja liga a opção e continua recebendo assinantes acima do limite; esse percentual entra na mensalidade dela.</span>
+          </label>
+        )}
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="pagamentoOnline" defaultChecked={p.pagamentoOnline} className="h-5 w-5 accent-verde" />
           Cliente paga pelo app (Pix e cartão)

@@ -213,6 +213,15 @@ export const lojas = pgTable("lojas", {
   planoAppId: uuid("plano_app_id"),
   /** Plano pago vale até esta data (inclusive). Vencido = volta às regras do grátis. */
   planoAppPagoAte: date("plano_app_pago_ate"),
+  /** Assinantes além do limite do plano (lib/adicionais.ts): a loja liga em "Meu plano". */
+  adicionalAtivo: boolean("adicional_ativo").notNull().default(false),
+  /** Quando a loja aceitou a cobrança e com qual percentual (o que vale para ela). */
+  adicionalAceiteEm: timestamp("adicional_aceite_em", { withTimezone: true }),
+  adicionalPercentual: doublePrecision("adicional_percentual"),
+  /** Só cobra meses de clientes que começaram deste dia em diante. Continua preenchido ao desligar. */
+  adicionalDesde: date("adicional_desde"),
+  /** Último aviso de que o plano ilimitado compensa. */
+  adicionalAvisoEm: date("adicional_aviso_em"),
   /** Desconto dado pelo admin na mensalidade da AJTech (1 a 100%). */
   descontoMensalidade: smallint("desconto_mensalidade"),
   /** Último dia do desconto. Vazio = sem prazo. */
@@ -550,6 +559,8 @@ export const planosApp = pgTable("planos_app", {
   descricao: text("descricao"),
   limiteAssinantes: integer("limite_assinantes"),
   limiteEntregadores: integer("limite_entregadores"),
+  /** Assinante além do limite: % do plano do cliente cobrado da loja por mês. Vazio = não oferece. Só em plano com limite. */
+  adicionalPercentual: doublePrecision("adicional_percentual"),
   pagamentoOnline: boolean("pagamento_online").notNull().default(false),
   /** Bebidas, gelo, polpas etc. (além da água). */
   produtosExtras: boolean("produtos_extras").notNull().default(false),
@@ -633,7 +644,11 @@ export const mensalidades = pgTable(
     planoAppId: uuid("plano_app_id")
       .notNull()
       .references(() => planosApp.id),
+    /** Total cobrado: plano + adicionais. */
     valorCentavos: integer("valor_centavos").notNull(),
+    /** Parte do total que é de assinantes adicionais, e quais entraram nesta cobrança. */
+    adicionaisCentavos: integer("adicionais_centavos").notNull().default(0),
+    adicionaisIds: jsonb("adicionais_ids").$type<string[]>().notNull().default([]),
     /** pendente → pago (ou falhou). */
     status: text("status").notNull().default("pendente"),
     pagamentoId: text("pagamento_id"),
@@ -645,4 +660,32 @@ export const mensalidades = pgTable(
     criadoEm: criadoEm(),
   },
   (t) => [index("mensalidades_loja_idx").on(t.lojaId)],
+);
+
+/** Assinante além do limite do plano AJTech: um valor por cliente por mês, cobrado da loja na próxima mensalidade. */
+export const adicionaisAssinantes = pgTable(
+  "adicionais_assinantes",
+  {
+    id: id(),
+    lojaId: uuid("loja_id")
+      .notNull()
+      .references(() => lojas.id, { onDelete: "cascade" }),
+    assinaturaId: uuid("assinatura_id")
+      .notNull()
+      .references(() => assinaturas.id, { onDelete: "cascade" }),
+    /** Início do mês do cliente a que o valor se refere. */
+    cicloInicio: date("ciclo_inicio").notNull(),
+    precoPlanoCentavos: integer("preco_plano_centavos").notNull(),
+    percentual: doublePrecision("percentual").notNull(),
+    valorCentavos: integer("valor_centavos").notNull(),
+    /** Vazio = entra na próxima mensalidade. Sem mensalidadeId = o admin registrou o recebimento. */
+    pagoEm: timestamp("pago_em", { withTimezone: true }),
+    mensalidadeId: uuid("mensalidade_id").references(() => mensalidades.id, { onDelete: "set null" }),
+    criadoEm: criadoEm(),
+  },
+  (t) => [
+    // O mesmo mês do mesmo cliente nunca é cobrado duas vezes.
+    uniqueIndex("adicionais_assinatura_ciclo_idx").on(t.assinaturaId, t.cicloInicio),
+    index("adicionais_loja_idx").on(t.lojaId, t.pagoEm),
+  ],
 );

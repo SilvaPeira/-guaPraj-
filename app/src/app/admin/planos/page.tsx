@@ -77,7 +77,7 @@ export default async function PlanosApp() {
             <FormPlanoApp
               key={planos.length}
               novo
-              p={{ nome: "", precoCentavos: 0, descricao: null, limiteAssinantes: null, limiteEntregadores: null, pagamentoOnline: false, produtosExtras: false, appProprio: false, ordem: planos.length + 1 }}
+              p={{ nome: "", precoCentavos: 0, descricao: null, limiteAssinantes: null, adicionalPercentual: null, limiteEntregadores: null, pagamentoOnline: false, produtosExtras: false, appProprio: false, ordem: planos.length + 1 }}
             />
           </div>
         </details>

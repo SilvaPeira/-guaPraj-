@@ -1,6 +1,7 @@
 import { enviarLembretesDaVespera } from "@/lib/avisos";
 import { agoraLocal, somarDias } from "@/lib/tempo";
 import { avisarMensalidadesVencendo } from "@/lib/mensalidade";
+import { registrarAdicionaisDoDia } from "@/lib/adicionais";
 import { lembrarPassosParados } from "@/lib/lembretes-guia";
 
 // Roda 1x por dia (vercel.json → crons): lembra os clientes das entregas de amanhã
@@ -12,7 +13,9 @@ export async function GET(req: Request) {
   }
   const amanha = somarDias(agoraLocal().data, 1);
   const r = await enviarLembretesDaVespera(amanha);
+  // Antes do lembrete, para o valor da mensalidade já sair com os assinantes adicionais.
+  const adicionais = await registrarAdicionaisDoDia();
   const mensalidades = await avisarMensalidadesVencendo();
   const guia = await lembrarPassosParados(agoraLocal().data);
-  return Response.json({ ok: true, amanha, ...r, mensalidades, guia });
+  return Response.json({ ok: true, amanha, ...r, adicionais, mensalidades, guia });
 }

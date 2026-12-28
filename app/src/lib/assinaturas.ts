@@ -8,6 +8,7 @@ import { ErroPedido, fimDoCiclo, gerarEntregas, reativarCiclo, removerEntregasFu
 import { agoraLocal, somarDias } from "./tempo";
 import { recolherLocaisDoPlano } from "./cascos-loja";
 import { aceitaNovoAssinante, lojaNoAr } from "./planos-app";
+import { avisarLimiteAssinantes } from "./adicionais";
 
 export type DadosAgenda = Omit<AgendaPlano, "primeiraData">;
 
@@ -75,7 +76,7 @@ export async function criarAssinatura(n: {
   const aceiteTexto = textoAceite(agenda, n.modo);
   if (!n.aceite) throw new ErroPedido("Confirme que está ciente do dia e horário das entregas.");
 
-  return db.transaction(async (tx) => {
+  const assinaturaId = await db.transaction(async (tx) => {
     const [a] = await tx
       .insert(schema.assinaturas)
       .values({
@@ -95,6 +96,9 @@ export async function criarAssinatura(n: {
     await gerarEntregas(tx, a.id);
     return a.id;
   });
+  // O aviso à loja nunca derruba a assinatura que já foi feita.
+  await avisarLimiteAssinantes(loja.id).catch((e) => console.error("[adicionais] aviso de limite", loja.id, e));
+  return assinaturaId;
 }
 
 async function minhaAssinatura(clienteId: string, id: string) {
