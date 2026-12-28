@@ -13,7 +13,11 @@ test.describe("Site público", () => {
     // Cidades da migração inicial (Admin → Cidades).
     await expect(page.getByText("Canaã dos Carajás · Parauapebas")).toBeVisible();
     await expect(page.getByRole("link", { name: "Calcular meu consumo" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Sou distribuidora" }).first()).toHaveAttribute("href", "/entrar?para=loja");
+    // Primeiro as vantagens (na própria página); o cadastro fica no botão de lá.
+    await page.getByRole("link", { name: "Sou distribuidora" }).click();
+    await expect(page).toHaveURL(/#distribuidoras$/);
+    await expect(page.getByRole("heading", { name: "Receita garantida no começo do mês" })).toBeInViewport();
+    await expect(page.getByRole("link", { name: "Cadastrar minha distribuidora" })).toHaveAttribute("href", "/entrar?para=loja");
     await expect(page.getByRole("heading", { name: "Perguntas frequentes" })).toBeVisible();
   });
 

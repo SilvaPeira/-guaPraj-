@@ -87,9 +87,9 @@ export default function SiteAguaPraja({
               <a href="#calcular" className="rounded-full bg-white px-6 py-3.5 text-center font-bold text-floresta">
                 Calcular meu consumo
               </a>
-              <Link href="/entrar?para=loja" className="rounded-full border-2 border-white/60 px-6 py-3.5 text-center font-bold text-white">
+              <a href="#distribuidoras" className="rounded-full border-2 border-white/60 px-6 py-3.5 text-center font-bold text-white">
                 Sou distribuidora
-              </Link>
+              </a>
             </div>
           </div>
           <div className="rounded-3xl bg-white/10 p-5">
