@@ -10,6 +10,8 @@ import { linkCurto, urlLegivel } from "@/lib/dominio";
 import { formatarReais } from "@/lib/validacao";
 import BotaoAjuda from "@/components/BotaoAjuda";
 import BotaoCopiar from "../marca/BotaoCopiar";
+import CartazLoja from "@/components/CartazLoja";
+import { dadosDoCartaz } from "@/lib/cartaz";
 import MensagemPronta from "./MensagemPronta";
 import { resultadoDoMes } from "@/lib/primeiros-passos";
 import { agoraLocal } from "@/lib/tempo";
@@ -35,6 +37,8 @@ export default async function Divulgar() {
   const comoAchar = appProprio ? "" : `\nÉ só cadastrar seu endereço e escolher a ${loja.nome}.`;
   const n = loja.nome;
   const resultado = await resultadoDoMes(db, loja.id, agoraLocal().data.slice(0, 7));
+
+  const cartaz = appProprio && loja.slug ? await dadosDoCartaz({ ...loja, slug: loja.slug }, base) : null;
 
   const mensagens = [
     {
@@ -177,18 +181,30 @@ export default async function Divulgar() {
 
         <section className="cartao-elevado pilha">
           <b className="font-titulo text-lg">Cartaz e QR code</b>
-          {appProprio ? (
-            <>
-              <p className="text-sm text-tinta-suave">Imprima e cole no balcão, na parede e no caminhão. O cliente aponta a câmera e já abre o seu app.</p>
-              <div className="flex flex-wrap gap-2">
-                <a className="botao-peq" href="/loja/marca/cartaz" target="_blank" rel="noopener">
-                  Imprimir cartaz
-                </a>
-                <a className="botao-peq-sec" href="/loja/marca/qr" download={`qrcode-${loja.slug}.png`}>
-                  Baixar QR code
-                </a>
+          {cartaz ? (
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+              {/* Miniatura: só para ver como fica (os textos já estão na tela do cartaz). */}
+              <a href="/loja/marca/cartaz" target="_blank" rel="noopener" aria-label="Ver o cartaz" className="block w-44 flex-none self-center overflow-hidden rounded-lg border border-borda shadow-md">
+                <div aria-hidden="true" inert>
+                  <CartazLoja d={cartaz} />
+                </div>
+              </a>
+              <div className="pilha">
+                <p className="text-sm text-tinta-suave">
+                  Já vem pronto, com as cores do seu app{cartaz.planos.length ? ", os seus primeiros planos" : ""} e o QR code. Imprima e cole no balcão, na parede e no
+                  caminhão.
+                </p>
+                {!cartaz.planos.length && <p className="text-sm text-tinta-suave">Crie um plano mensal e ele aparece no cartaz com o preço.</p>}
+                <div className="flex flex-wrap gap-2">
+                  <a className="botao-peq" href="/loja/marca/cartaz" target="_blank" rel="noopener">
+                    Imprimir cartaz
+                  </a>
+                  <a className="botao-peq-sec" href="/loja/marca/qr" download={`qrcode-${loja.slug}.png`}>
+                    Baixar QR code
+                  </a>
+                </div>
               </div>
-            </>
+            </div>
           ) : (
             <>
               <p className="text-sm text-tinta-suave">O cartaz com o QR code do seu app vem com o plano Completo.</p>

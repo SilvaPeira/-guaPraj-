@@ -275,7 +275,17 @@ test.describe.serial("Plano mensal e app próprio", () => {
     expect(png.headers()["content-type"]).toBe("image/png");
     await page.goto("/loja/marca/cartaz");
     await expect(page.getByRole("heading", { name: LOJA.nome })).toBeVisible();
-    await expect(page.getByText("Peça água e bebidas pelo nosso app")).toBeVisible();
+    await expect(page.getByText("Peça pelo nosso app, a qualquer hora.")).toBeVisible();
+    // Até 3 planos, com o preço, e tudo numa folha só.
+    await expect(page.getByRole("heading", { name: "Assine e nunca mais fique sem água" })).toBeVisible();
+    const planosNoCartaz = await page.getByText(/^\d+ gal(ão|ões)\/mês$/).count();
+    expect(planosNoCartaz).toBeGreaterThan(0);
+    expect(planosNoCartaz).toBeLessThanOrEqual(3);
+    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+    expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+    // Nada pode ficar cortado no fim da folha.
+    const sobra = await page.locator("[style*='aspect-ratio']").evaluate((e) => e.scrollHeight - e.clientHeight);
+    expect(sobra).toBeLessThanOrEqual(1);
     await expect(page.getByRole("img", { name: /QR code do app/ }).locator("svg")).toBeVisible();
     await expect(page.getByText(new RegExp(`/l/${ler("slug")}$`))).toBeVisible();
     await expect(page.getByRole("button", { name: "Imprimir" })).toBeVisible();
