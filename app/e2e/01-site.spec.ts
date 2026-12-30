@@ -84,4 +84,14 @@ test.describe("Site público", () => {
       expect(r.headers()["content-type"]).toBe("image/png");
     }
   });
+
+  test("página inicial oferece instalar o app da AJTech no celular", async ({ page }) => {
+    // Sem a instalação direta do navegador, o botão abre o passo a passo.
+    await page.addInitScript(() => window.addEventListener("beforeinstallprompt", (e) => e.stopImmediatePropagation(), true));
+    await page.goto("/");
+    const instalar = page.getByRole("button", { name: "Instalar o app AJTech no celular" });
+    await expect(instalar).toBeVisible();
+    await instalar.click();
+    await expect(page.getByText("Adicionar à tela inicial")).toBeVisible();
+  });
 });

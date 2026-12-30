@@ -20,7 +20,7 @@ const jaInstalado = () => window.matchMedia("(display-mode: standalone)").matche
  * Se não oferece (iPhone, Samsung Internet, Firefox, ou o Chrome ainda não liberou), mostra o passo a passo do aparelho.
  * Já instalado: some.
  */
-export default function BotaoInstalar({ nome }: { nome: string }) {
+export default function BotaoInstalar({ nome, classe = "botao" }: { nome: string; /** Estilo do botão (ex.: sobre fundo colorido). */ classe?: string }) {
   const [evento, setEvento] = useState<EventoInstalar | null>(null);
   const [ajuda, setAjuda] = useState(false);
   const tipo = useSyncExternalStore(assinarNada, aparelho, () => "computador" as Aparelho);
@@ -46,7 +46,7 @@ export default function BotaoInstalar({ nome }: { nome: string }) {
     <div className="pilha">
       <button
         type="button"
-        className="botao"
+        className={classe}
         aria-expanded={evento ? undefined : ajuda}
         onClick={async () => {
           if (evento) {

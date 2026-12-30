@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import BotaoInstalar from "@/components/BotaoInstalar";
 import { IconeMarca } from "@/components/ui";
 import { taxaPlataforma } from "@/lib/mercadopago";
 import { textoAdicional, textoLimite, type PlanoApp } from "@/lib/planos-app";
@@ -90,6 +91,13 @@ export default function SiteAguaPraja({
               <a href="#distribuidoras" className="rounded-full border-2 border-white/60 px-6 py-3.5 text-center font-bold text-white">
                 Sou distribuidora
               </a>
+            </div>
+            {/* App da AJTech na tela inicial (some quando já está instalado). */}
+            <div className="mt-3 sm:max-w-md">
+              <BotaoInstalar
+                nome="AJTech"
+                classe="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-white/60 px-6 py-3.5 text-center font-bold text-white"
+              />
             </div>
           </div>
           <div className="rounded-3xl bg-white/10 p-5">
