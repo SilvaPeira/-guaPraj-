@@ -110,3 +110,38 @@ export async function dadosDoCartaz(loja: Loja & { slug: string }, base: string)
   };
 }
 export type DadosCartaz = Awaited<ReturnType<typeof dadosDoCartaz>>;
+
+/** Cartaz de exemplo do site: loja e preços fictícios. O QR code leva para o "Como funciona" da AJTech. */
+export async function cartazModelo(base: string): Promise<DadosCartaz> {
+  const raiz = (process.env.APP_URL || base).replace(/\/$/, "");
+  const cores = { corPrimaria: "#1d6a8a", corEscura: "#134b63" };
+  // Galão avulso de R$ 10 no exemplo.
+  const plano = (galoes: number, preco: number) => ({
+    id: `modelo-${galoes}`,
+    titulo: `${galoes} galões/mês`,
+    frequencia: frequenciaTexto(galoes),
+    preco: reais(preco * 100),
+    economia: reais((galoes * 10 - preco) * 100),
+  });
+  return {
+    nome: "Sua Distribuidora",
+    logo: null,
+    tema: temaDaLoja({ ...cores, corDestaque: "#b54e17" }),
+    local: "Entrega na sua cidade",
+    frase: "Água na sua porta, sem esperar.",
+    vantagens: [
+      { icone: "relogio", titulo: "Hora marcada", texto: "você escolhe o dia" },
+      { icone: "mapa", titulo: "Acompanhe", texto: "o pedido pelo celular" },
+      { icone: "cartao", titulo: "Pague fácil", texto: "no app ou ao receber" },
+      { icone: "garrafa", titulo: "Bebidas e gelo", texto: "na mesma entrega" },
+    ],
+    planos: [plano(4, 36), plano(8, 70), plano(12, 102)],
+    maisPlanos: false,
+    taxaPlano: null,
+    qr: await qrSvg(`${raiz}/como-funciona`, cores.corEscura),
+    link: `${linkBonito(raiz)}/l/sua-loja`,
+    whatsapp: "(00) 00000-0000",
+    horario: "Seg a Sáb, das 08:00 às 18:00",
+    dataPrecos: "exemplo",
+  };
+}

@@ -7,6 +7,7 @@ import { textoAdicional, textoLimite, type PlanoApp } from "@/lib/planos-app";
 import { linkWhatsApp } from "@/lib/telefone";
 import type { LojaVitrine } from "@/lib/vitrine";
 import CalculadoraSite from "./CalculadoraSite";
+import CartazModelo from "./CartazModelo";
 
 // Site público da AJTech: apresenta o serviço para clientes e distribuidoras.
 
@@ -16,6 +17,43 @@ const brl = (c: number) => (c / 100).toLocaleString("pt-BR", { style: "currency"
 const PLANOS_PADRAO = [
   { id: "e", nome: "Essencial", precoCentavos: 4490, descricao: "Pedidos, assinaturas e pagamento pelo app (Pix e cartão).", limiteAssinantes: 250, adicionalPercentual: 5, limiteEntregadores: 3, pagamentoOnline: true, produtosExtras: true, appProprio: false },
   { id: "c", nome: "Completo", precoCentavos: 9990, descricao: "Tudo do Essencial, sem limites, e o app próprio com a marca da sua loja.", limiteAssinantes: null, adicionalPercentual: null, limiteEntregadores: null, pagamentoOnline: true, produtosExtras: true, appProprio: true },
+];
+
+// Só o que o app já faz hoje.
+const PARA_CLIENTES = [
+  { titulo: "Compare antes de escolher", texto: "Preço do galão, planos, taxa de entrega, distância e avaliação das lojas que atendem o seu endereço." },
+  { titulo: "Plano mensal ou pedido avulso", texto: "Assine e receba nos dias combinados, ou peça só quando precisar." },
+  { titulo: "O plano se adapta a você", texto: "Pule uma entrega, mude o dia, troque de plano, pause na viagem ou cancele, tudo pelo app." },
+  { titulo: "Acompanhe o pedido", texto: "Veja quando foi confirmado, quando saiu para entrega e quem é o entregador, com nome e foto. Ligue os avisos no celular." },
+  { titulo: "Entrega ou retirada", texto: "Escolha o dia e o horário entre os que a loja oferece. Na retirada, um código confirma que o pedido é seu." },
+  { titulo: "Mais do que água", texto: "Gás, bebidas, gelo e retornáveis, conforme o catálogo de cada distribuidora." },
+];
+
+const gruposDistribuidora = (taxaTexto: string | null) => [
+  {
+    titulo: "Venda mais",
+    recursos: [
+      { titulo: "Assinaturas recorrentes", texto: "O cliente escolhe o plano e a agenda; o app gera as entregas e a cobrança do mês. Crie os planos com um toque, a partir do preço do seu galão." },
+      { titulo: "Catálogo completo", texto: "Água, gás, bebidas e gelo com foto, preço, fardo ou caixa, retornáveis e controle de estoque." },
+      { titulo: "App próprio (plano Completo)", texto: "Site com seu nome, logo e cores, só com a sua loja. O cliente instala no celular ou no computador, sem Play Store nem App Store." },
+    ],
+  },
+  {
+    titulo: "Entregue sem confusão",
+    recursos: [
+      { titulo: "Agenda do dia pronta", texto: "Entregas por horário, com mapa, Waze e WhatsApp do cliente. Confirme tudo em lote." },
+      { titulo: "Entregadores com rota", texto: "Cada um vê as próprias entregas no celular, na ordem da rota, e abre tudo no Google Maps." },
+      { titulo: "Suas regras de entrega", texto: "Defina o raio, a taxa, os dias, os horários e quantas entregas cabem em cada um." },
+    ],
+  },
+  {
+    titulo: "Receba e controle",
+    recursos: [
+      { titulo: "Pix e cartão", texto: `O dinheiro cai direto na sua conta Mercado Pago. Pedido pago fica marcado sozinho.${taxaTexto ? ` Taxa de ${taxaTexto} só na venda avulsa paga pelo app; nos planos você recebe 100%.` : ""}` },
+      { titulo: "Controle de cascos", texto: "Saiba quantos vasilhames estão na loja e com cada cliente, com empréstimo, aluguel, prazo e cobrança." },
+      { titulo: "Financeiro e avaliações", texto: "Recebido no mês, a receber, ticket médio e a nota dos seus clientes, com espaço para você responder." },
+    ],
+  },
 ];
 
 type PlanoVitrine = Pick<PlanoApp, "id" | "nome" | "precoCentavos" | "descricao" | "limiteAssinantes" | "adicionalPercentual" | "limiteEntregadores" | "pagamentoOnline" | "produtosExtras" | "appProprio">;
@@ -141,6 +179,16 @@ export default function SiteAguaPraja({
           <Selo titulo="Lojas verificadas" texto="Água com selo fiscal do Pará e vasilhame dentro da validade." />
           <Selo titulo="Bebidas junto" texto="Refrigerante, gelo e polpas na mesma entrega (18+ para álcool)." />
         </div>
+        <h3 className="mt-12 text-2xl font-bold">Tudo o que você faz pelo app</h3>
+        <p className="mt-1 text-tinta-suave">Grátis para o cliente, no celular ou no computador.</p>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {PARA_CLIENTES.map((r) => (
+            <Recurso key={r.titulo} {...r} borda />
+          ))}
+        </div>
+        <Link href="/como-funciona#videos-cliente" className="mt-6 inline-block rounded-full border-2 border-verde px-6 py-3.5 font-bold text-verde">
+          ▶ Ver como pedir e assinar
+        </Link>
       </Secao>
 
       {/* Distribuidoras */}
@@ -152,14 +200,16 @@ export default function SiteAguaPraja({
             Troque o vaivém do WhatsApp por assinantes com dia e horário marcados. Uma loja com 100 assinantes de R$ 300 tem R$ 30 mil por mês previstos — e sabe exatamente
             quanto separar para cada dia.
           </p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <Recurso titulo="Agenda do dia pronta" texto="Entregas por horário, com mapa, Waze e WhatsApp do cliente. Confirme tudo em lote." />
-            <Recurso titulo="Assinaturas recorrentes" texto="O cliente escolhe o plano e a agenda; o app gera as entregas e a cobrança do mês." />
-            <Recurso titulo="App próprio (plano Completo)" texto="Site com seu nome, logo e cores, só com a sua loja. O cliente instala no celular ou no computador, sem Play Store nem App Store." />
-            <Recurso titulo="Pix e cartão" texto={`O dinheiro cai direto na sua conta Mercado Pago. Pedido pago fica marcado sozinho.${taxaTexto ? ` Taxa de ${taxaTexto} só na venda avulsa paga pelo app; nos planos você recebe 100%.` : ""}`} />
-            <Recurso titulo="Controle de cascos" texto="Saiba quantos vasilhames estão com cada cliente." />
-            <Recurso titulo="Financeiro e avaliações" texto="Recebido no mês, a receber, ticket médio e a nota dos seus clientes." />
-          </div>
+          {gruposDistribuidora(taxaTexto).map((g) => (
+            <div key={g.titulo} className="mt-10">
+              <h3 className="text-2xl font-bold">{g.titulo}</h3>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {g.recursos.map((r) => (
+                  <Recurso key={r.titulo} {...r} />
+                ))}
+              </div>
+            </div>
+          ))}
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/entrar?para=loja" className="inline-block rounded-full bg-verde px-6 py-3.5 font-bold text-white">
               Cadastrar minha distribuidora
@@ -170,6 +220,34 @@ export default function SiteAguaPraja({
           </div>
         </div>
       </section>
+
+      {/* Divulgação: o cartaz que a loja imprime */}
+      <Secao id="divulgacao" chapeu="Material de divulgação" titulo="O cartaz da sua distribuidora já sai pronto">
+        <div className="grid gap-8 md:grid-cols-2 md:items-center">
+          <div>
+            <CartazModelo />
+            <p className="mt-3 text-center text-sm text-tinta-suave">Modelo de exemplo, com loja e preços fictícios. Toque para ver grande.</p>
+          </div>
+          <div className="flex flex-col gap-4">
+            <p className="text-lg leading-relaxed text-tinta-suave">
+              Imprima em A4 e cole no balcão, na parede e no caminhão. O cliente aponta a câmera do celular, abre o app da sua loja e faz o pedido.
+            </p>
+            <ul className="flex flex-col gap-2">
+              <Item>Seu nome, sua logo e as cores do seu app</Item>
+              <Item>Até 3 planos mensais, com o preço e a economia</Item>
+              <Item>QR code que abre direto a sua loja</Item>
+              <Item>Mudou o preço? O cartaz se atualiza, é só imprimir de novo</Item>
+            </ul>
+            <p className="rounded-2xl bg-verde-claro px-4 py-3 text-sm">
+              O cartaz e o QR code vêm com o app próprio. As <b>mensagens prontas para WhatsApp</b> (convite, resposta, oferta de plano, status e mensagem automática) são
+              para todas as lojas.
+            </p>
+            <a href="/modelo-cartaz" className="rounded-full border-2 border-verde px-6 py-3.5 text-center font-bold text-verde">
+              Ver o cartaz em tamanho grande
+            </a>
+          </div>
+        </div>
+      </Secao>
 
       {/* Planos */}
       <Secao id="planos" chapeu="Planos para distribuidoras" titulo="Teste grátis por 30 dias, com implantação assistida. Depois, escolha o seu plano.">
@@ -245,6 +323,8 @@ export default function SiteAguaPraja({
             <Pergunta p="Quanto custa para o cliente?" r="Nada. O cliente paga só a água e os produtos, pelo preço da distribuidora." />
             <Pergunta p="Posso mudar o dia ou pular uma entrega?" r="Sim. No app você pula uma entrega, muda o dia e o horário, troca de plano ou cancela quando quiser." />
             <Pergunta p="E se eu precisar de mais água no mês?" r="Peça um galão extra pelo app, pelo mesmo preço do seu plano." />
+            <Pergunta p="Vou viajar. Posso pausar o plano?" r="Sim. Pause pelo app e reative quando voltar: enquanto estiver pausado, não há entregas nem cobranças novas. Os galões que sobrarem do mês pago viram saldo, até o limite definido pela loja." />
+            <Pergunta p="E se eu não tiver o vasilhame?" r="Depende da distribuidora: algumas vendem o casco, emprestam ou alugam. As opções aparecem na hora do pedido." />
             <Pergunta p="Como a distribuidora recebe?" r={`Na entrega (Pix ou dinheiro) ou pelo app com Pix e cartão, direto na conta Mercado Pago da loja.${taxaTexto ? ` Na venda avulsa paga pelo app, a AJTech fica com ${taxaTexto}; nos planos, a loja recebe 100%.` : ""}`} />
             <Pergunta p="Vocês ajudam a configurar a distribuidora?" r="Sim. A implantação assistida está inclusa nos 30 dias de teste grátis: nossa equipe acompanha os cadastros iniciais (produtos e preços, área e horários de entrega, formas de pagamento, planos de assinatura e entregadores), sem custo adicional." />
             <Pergunta p="Preciso instalar algo?" r="Não. O app abre no navegador do celular e pode ser instalado na tela inicial, sem loja de aplicativos." />
@@ -350,10 +430,10 @@ function Selo({ titulo, texto }: { titulo: string; texto: string }) {
   );
 }
 
-function Recurso({ titulo, texto }: { titulo: string; texto: string }) {
+function Recurso({ titulo, texto, borda = false }: { titulo: string; texto: string; borda?: boolean }) {
   return (
-    <div className="rounded-3xl bg-white p-6 shadow-sm">
-      <h3 className="text-lg font-bold">{titulo}</h3>
+    <div className={`rounded-3xl bg-white p-6 ${borda ? "border border-borda" : "shadow-sm"}`}>
+      <h4 className="text-lg font-bold">{titulo}</h4>
       <p className="mt-1 text-tinta-suave">{texto}</p>
     </div>
   );

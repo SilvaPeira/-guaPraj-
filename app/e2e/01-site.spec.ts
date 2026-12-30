@@ -52,6 +52,23 @@ test.describe("Site público", () => {
     await expect(page.getByRole("heading", { name: "Receita garantida no começo do mês" })).toBeVisible();
   });
 
+  test("site explica os recursos para cliente e distribuidora e mostra o modelo do cartaz", async ({ page }) => {
+    await page.goto("/");
+    for (const nome of ["Tudo o que você faz pelo app", "Venda mais", "Entregue sem confusão", "Receba e controle", "O cartaz da sua distribuidora já sai pronto"]) {
+      await expect(page.getByRole("heading", { name: nome, exact: true })).toBeVisible();
+    }
+    await page.getByRole("link", { name: "Ver o modelo do cartaz em tamanho grande" }).click();
+    await expect(page).toHaveURL(/\/modelo-cartaz$/);
+    await expect(page.getByText("Modelo de exemplo.")).toBeVisible();
+    await expect(page.getByRole("img", { name: "QR code do app da Sua Distribuidora" })).toBeVisible();
+    await expect(page.getByText("12 galões/mês")).toBeVisible();
+    // A página não rola para o lado: só o cartaz, dentro da moldura dele.
+    const larguras = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+    expect(larguras[0]).toBeLessThanOrEqual(larguras[1] + 1);
+    await page.getByRole("link", { name: "← Voltar ao site" }).click();
+    await expect(page).toHaveURL(/#divulgacao$/);
+  });
+
   test("termos de uso abrem", async ({ page }) => {
     await page.goto("/termos");
     await expect(page.getByRole("heading").first()).toBeVisible();
