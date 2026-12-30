@@ -31,6 +31,13 @@ export default async function Ajustes() {
         }
       />
       <main className="conteudo largo">
+        <Link href="/loja/dados" className="cartao flex items-center justify-between gap-2">
+          <span>
+            <b className="block">Dados da loja</b>
+            <span className="text-sm text-tinta-suave">Nome, responsável, WhatsApp, endereço e celular de entrada</span>
+          </span>
+          <span aria-hidden="true">›</span>
+        </Link>
         <Link href="/loja/pagamentos" className="cartao flex items-center justify-between gap-2">
           <span>
             <b className="block">Pagamentos: Pix e Mercado Pago</b>

@@ -11,6 +11,7 @@ import { normalizarTelefone } from "@/lib/telefone";
 import { esquemaEndereco, primeiroErro, reaisParaCentavos } from "@/lib/validacao";
 import { erroCidade } from "@/lib/cidades";
 import { avisarAdmins } from "@/lib/avisos-admin";
+import { juntarEndereco } from "@/lib/endereco-loja";
 import { cnpjValido, cpfValido, soDigitos } from "@/lib/documento";
 
 export type EstadoForm = { erro?: string };
@@ -110,7 +111,7 @@ export async function cadastrarLoja(_: EstadoForm, form: FormData): Promise<Esta
         responsavelNome: d.semCnpj ? d.responsavelNome! : null,
         declaracaoEm: d.semCnpj ? new Date() : null,
         telefone: d.telefone,
-        endereco: [d.logradouro, d.numero, d.complemento].filter(Boolean).join(", "),
+        endereco: juntarEndereco(d),
         bairro: d.bairro,
         cidade: d.cidade,
         cep: d.cep,

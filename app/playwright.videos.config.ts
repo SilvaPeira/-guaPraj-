@@ -25,6 +25,8 @@ export default defineConfig({
     locale: "pt-BR",
     timezoneId: "America/Belem",
     video: "off",
+    // Botão que não aparece: falha logo, em vez de esperar o tempo todo do vídeo.
+    actionTimeout: 15_000,
   },
   webServer: {
     command: `node -e "require('fs').rmSync('.data/pglite-videos',{recursive:true,force:true})" && npx next start -p ${PORTA}`,
@@ -34,14 +36,16 @@ export default defineConfig({
     env: {
       PGLITE_DIR: ".data/pglite-videos",
       DATABASE_URL: "",
-      APP_URL: `http://localhost:${PORTA}`,
+      // O endereço que aparece nos links e no cartaz (o app roda em localhost, mas o vídeo mostra o de verdade).
+      APP_URL: "https://xn--guapraj-gwah.tech",
       SESSION_SECRET: "segredo-so-para-os-videos-0123456789abcdef",
       CRON_SECRET: "cron-videos",
       ADMIN_TELEFONES: "94990000009",
       OTP_MODO_TESTE: "1",
       E2E_PAGAMENTO_SIMULADO: "1",
-      MP_CLIENT_ID: "",
-      MP_CLIENT_SECRET: "",
+      // Valores falsos: só para a tela mostrar o botão de conectar (ninguém conecta nos vídeos).
+      MP_CLIENT_ID: "demo",
+      MP_CLIENT_SECRET: "demo",
       WHATSAPP_PROVEDOR: "",
       VAPID_PUBLIC_KEY: vapid.publicKey,
       VAPID_PRIVATE_KEY: vapid.privateKey,

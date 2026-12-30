@@ -186,7 +186,7 @@ export default function SiteAguaPraja({
             <Recurso key={r.titulo} {...r} borda />
           ))}
         </div>
-        <Link href="/como-funciona#videos-cliente" className="mt-6 inline-block rounded-full border-2 border-verde px-6 py-3.5 font-bold text-verde">
+        <Link href="/como-funciona?para=cliente" className="mt-6 inline-block rounded-full border-2 border-verde px-6 py-3.5 font-bold text-verde">
           ▶ Ver como pedir e assinar
         </Link>
       </Secao>

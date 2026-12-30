@@ -10,11 +10,13 @@ export const metadata: Metadata = {
 };
 
 /** Página pública com os vídeos de demonstração: dá para ver que é fácil antes de criar conta. */
-export default function ComoFunciona() {
+export default async function ComoFunciona({ searchParams }: PageProps<"/como-funciona">) {
+  const { para } = await searchParams;
   const grupos = [
-    { id: "distribuidora", titulo: "Para a distribuidora", texto: "Do cadastro ao primeiro pedido, tudo pelo celular." },
-    { id: "cliente", titulo: "Para o seu cliente", texto: "Como quem compra água faz o pedido e assina um plano." },
+    { id: "distribuidora", aba: "Para distribuidoras", titulo: "Para a distribuidora", texto: "Do cadastro ao primeiro pedido, tudo pelo celular." },
+    { id: "cliente", aba: "Para clientes", titulo: "Para o cliente", texto: "Como pedir, assinar um plano e instalar o app." },
   ] as const;
+  const g = grupos.find((x) => x.id === para) ?? grupos[0];
   return (
     <div className="min-h-dvh bg-white">
       <header className="bg-floresta text-white">
@@ -35,7 +37,19 @@ export default function ComoFunciona() {
         </div>
       </header>
       <main className="mx-auto flex max-w-5xl flex-col gap-14 px-4 py-12">
-        {grupos.map((g) => (
+        <nav aria-label="Escolha os vídeos" className="-mb-6 grid grid-cols-2 gap-2 rounded-full bg-fundo p-1.5 sm:max-w-md">
+          {grupos.map((x) => (
+            <Link
+              key={x.id}
+              href={`/como-funciona?para=${x.id}`}
+              scroll={false}
+              aria-current={x.id === g.id ? "page" : undefined}
+              className={`flex min-h-11 items-center justify-center rounded-full px-3 text-center text-sm font-bold ${x.id === g.id ? "bg-verde text-white" : "text-tinta"}`}
+            >
+              {x.aba}
+            </Link>
+          ))}
+        </nav>
           <section key={g.id} aria-labelledby={`videos-${g.id}`}>
             <h2 id={`videos-${g.id}`} className="text-2xl font-bold">
               {g.titulo}
@@ -47,7 +61,6 @@ export default function ComoFunciona() {
               ))}
             </div>
           </section>
-        ))}
         <section className="rounded-3xl bg-verde-claro px-6 py-8 text-center">
           <h2 className="text-2xl font-bold">Gostou?</h2>
           <p className="mt-2 text-tinta-suave">Teste grátis por 30 dias, com implantação assistida: nossa equipe acompanha os cadastros iniciais da sua distribuidora, sem custo adicional. Para o cliente, a AJTech é sempre gratuita.</p>

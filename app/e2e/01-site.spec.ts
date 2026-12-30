@@ -69,6 +69,23 @@ test.describe("Site público", () => {
     await expect(page).toHaveURL(/#divulgacao$/);
   });
 
+  test("Como funciona: vídeos em abas, e todos os arquivos existem", async ({ page }) => {
+    await page.goto("/como-funciona");
+    const abas = page.getByRole("navigation", { name: "Escolha os vídeos" });
+    let total = 0;
+    for (const aba of ["Para distribuidoras", "Para clientes"]) {
+      await abas.getByRole("link", { name: aba }).click();
+      await expect(abas.getByRole("link", { name: aba })).toHaveAttribute("aria-current", "page");
+      for (const v of await page.locator("video").all()) {
+        for (const src of [await v.getAttribute("poster"), await v.locator("source").getAttribute("src")]) {
+          expect((await page.request.head(src!)).status(), src!).toBe(200);
+        }
+        total++;
+      }
+    }
+    expect(total).toBe(12);
+  });
+
   test("termos de uso abrem", async ({ page }) => {
     await page.goto("/termos");
     await expect(page.getByRole("heading").first()).toBeVisible();

@@ -11,6 +11,7 @@ import { urlBase } from "@/lib/url";
 import { urlLegivel } from "@/lib/dominio";
 import { listarPlanosApp, PLANOS_APP_SUGERIDOS, planoDoTeste, TESTE_GRATIS_DIAS } from "@/lib/planos-app";
 import { agoraLocal, somarDias } from "@/lib/tempo";
+import { limparLojaDeTeste } from "@/lib/limpar-teste";
 import { avisarMudancaPercentual, baixarAdicionais, encerrarAdicionaisAoTrocar } from "@/lib/adicionais";
 
 export async function mudarStatusLoja(form: FormData) {
@@ -239,4 +240,18 @@ export async function ocultarLoja(form: FormData) {
   await db.update(schema.lojas).set({ oculta }).where(eq(schema.lojas.id, id));
   revalidatePath("/admin/lojas");
   revalidatePath("/", "layout");
+}
+
+export type EstadoLimpeza = { erro?: string; ok?: string };
+
+/** Zera o faturamento e o plano de uma loja de teste (e, se marcado, os pedidos e as assinaturas dela). */
+export async function limparTeste(_: EstadoLimpeza, form: FormData): Promise<EstadoLimpeza> {
+  await exigirUsuario(["admin"]);
+  const lojaId = String(form.get("lojaId") ?? "");
+  if (!/^[0-9a-f-]{36}$/.test(lojaId)) return { erro: "Loja inválida." };
+  if (form.get("confirmo") !== "on") return { erro: "Marque que entendeu que não dá para desfazer." };
+  const comPedidos = form.get("comPedidos") === "on";
+  if (!(await limparLojaDeTeste(lojaId, comPedidos))) return { erro: "Só dá para limpar loja de teste: oculte a loja dos clientes primeiro." };
+  revalidatePath("/", "layout");
+  return { ok: comPedidos ? "Faturamento, plano, pedidos e assinaturas apagados." : "Faturamento e plano apagados." };
 }

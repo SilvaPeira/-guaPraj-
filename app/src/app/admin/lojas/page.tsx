@@ -13,6 +13,8 @@ import { passosDaLoja } from "@/lib/primeiros-passos";
 import BeneficioLoja from "./BeneficioLoja";
 import BotaoMensalidade from "./BotaoMensalidade";
 import PlanoDaLoja from "./PlanoDaLoja";
+import LimparTeste from "./LimparTeste";
+import { ehLojaDeTeste, resumosTeste } from "@/lib/limpar-teste";
 import { documentoDaLoja } from "@/lib/documento";
 
 export const metadata: Metadata = { title: "Distribuidoras" };
@@ -35,7 +37,7 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
   const db = await getDb();
   const hoje = agoraLocal().data;
 
-  const [linhas, planosApp, assinantes, devidos] = await Promise.all([
+  const [linhas, planosApp, assinantes, devidos, resumos] = await Promise.all([
     db
       .select({ loja: schema.lojas, dono: { nome: schema.usuarios.nome, telefone: schema.usuarios.telefone } })
       .from(schema.lojas)
@@ -51,6 +53,7 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
       .select({ id: schema.adicionaisAssinantes.id, lojaId: schema.adicionaisAssinantes.lojaId, valor: schema.adicionaisAssinantes.valorCentavos })
       .from(schema.adicionaisAssinantes)
       .where(isNull(schema.adicionaisAssinantes.pagoEm)),
+    resumosTeste(),
   ]);
   const nAssinantes = new Map(assinantes.map((a) => [a.lojaId, a.n]));
   const lista = linhas.filter(({ loja, dono }) => {
@@ -269,6 +272,7 @@ export default async function Lojas({ searchParams }: PageProps<"/admin/lojas">)
                     gratisAte={loja.gratisAte}
                   />
                 )}
+                {ehLojaDeTeste(loja) && <LimparTeste lojaId={loja.id} {...(resumos.get(loja.id) ?? { mensalidades: 0, pedidos: 0, assinaturas: 0 })} />}
               </div>
             </article>
           );

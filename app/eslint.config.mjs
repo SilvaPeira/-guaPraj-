@@ -7,6 +7,8 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // Bancos e relatórios dos testes.
+    ".data/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

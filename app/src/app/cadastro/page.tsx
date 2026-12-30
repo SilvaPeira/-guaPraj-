@@ -7,6 +7,7 @@ import { SeloAguaPraja } from "@/components/marca";
 import { marcaAtual } from "@/lib/marca";
 import FormCadastro from "./FormCadastro";
 import { cidadesParaEndereco } from "@/lib/cidades";
+import { formatarTelefone } from "@/lib/telefone";
 import { sair } from "../entrar/actions";
 import Link from "next/link";
 import ExcluirConta from "./ExcluirConta";
@@ -42,6 +43,14 @@ export default async function Cadastro() {
             <Link href="/avisos" className="flex min-h-12 items-center justify-between text-[15px] font-semibold">
               Avisos e notificações <span aria-hidden="true">›</span>
             </Link>
+            {(u.papel === "cliente" || u.papel === "loja") && (
+              <Link href="/conta/celular" className="flex min-h-12 items-center justify-between text-[15px] font-semibold">
+                <span>
+                  Trocar celular <span className="font-normal text-tinta-suave">· {formatarTelefone(u.telefone)}</span>
+                </span>{" "}
+                <span aria-hidden="true">›</span>
+              </Link>
+            )}
             <Link href="/conta/senha" className="flex min-h-12 items-center justify-between text-[15px] font-semibold">
               Alterar senha <span aria-hidden="true">›</span>
             </Link>

@@ -16,7 +16,8 @@
     "test:retornavel": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/testar-retornavel.ts",
     "test:e2e": "next build && playwright test",
     "test:e2e:rapido": "playwright test",
-    "test:unit": "npm run -s test:assinatura && npm run -s test:pagamento && npm run -s test:senha && npm run -s test:planos-app && npm run -s test:retornavel && npm run -s test:avisos-conta && npm run -s test:gerador-beneficio && npm run -s test:pix && npm run -s test:ordenar-lojas && npm run -s test:backup && npm run -s test:rota && npm run -s test:mensalidade && npm run -s test:adicionais && npm run -s test:whatsapp && npm run -s test:geocodificar && npm run -s test:primeiros-passos && npm run -s test:documento",
+    "test:unit": "npm run -s test:assinatura && npm run -s test:pagamento && npm run -s test:senha && npm run -s test:planos-app && npm run -s test:retornavel && npm run -s test:avisos-conta && npm run -s test:gerador-beneficio && npm run -s test:pix && npm run -s test:ordenar-lojas && npm run -s test:backup && npm run -s test:rota && npm run -s test:mensalidade && npm run -s test:adicionais && npm run -s test:whatsapp && npm run -s test:geocodificar && npm run -s test:primeiros-passos && npm run -s test:documento && npm run -s test:dados-cadastrais",
+    "test:dados-cadastrais": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/testar-dados-cadastrais.ts",
     "test:documento": "tsx --tsconfig tsconfig.json scripts/testar-documento.ts",
     "test:avisos-conta": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/testar-avisos-conta.ts",
     "test:gerador-beneficio": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/testar-gerador-beneficio.ts",
@@ -29,6 +30,7 @@
     "test:whatsapp": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/testar-whatsapp.ts",
     "test:geocodificar": "tsx --tsconfig tsconfig.json scripts/testar-geocodificar.ts",
     "videos": "next build && playwright test -c playwright.videos.config.ts && node scripts/converter-videos.mjs",
+    "videos:ensaio": "node -e \"process.env.ENSAIO='1';require('child_process').execSync('npx playwright test -c playwright.videos.config.ts',{stdio:'inherit'})\"",
     "test:primeiros-passos": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/testar-primeiros-passos.ts"
   },
   "dependencies": {

@@ -20,7 +20,10 @@ const hashAdmin0 = `scrypt:${sal.toString("base64url")}:${scryptSync(SENHA_ADMIN
  * (.data/pglite-e2e, apagado a cada execução). Não mexe no banco do dev nem no de produção.
  * Usa o Chrome instalado no computador (channel "chrome"): não precisa baixar navegador.
  */
-const PORTA = 3230;
+// Segundo lote ao mesmo tempo (ex.: E2E_LOTE=1): porta, banco e resultados próprios, para um não mexer no outro.
+const LOTE = Number(process.env.E2E_LOTE) || 0;
+const PORTA = 3230 + LOTE * 10;
+const BANCO = LOTE ? `.data/pglite-e2e-${LOTE}` : ".data/pglite-e2e";
 export const URL_BASE = `http://localhost:${PORTA}`;
 
 export default defineConfig({
@@ -31,8 +34,8 @@ export default defineConfig({
   timeout: 90_000,
   expect: { timeout: 15_000 },
   retries: 0,
-  reporter: [["list"], ["html", { open: "never", outputFolder: "e2e-relatorio" }]],
-  outputDir: "e2e-resultados",
+  reporter: [["list"], ["html", { open: "never", outputFolder: LOTE ? `.data/e2e-relatorio-${LOTE}` : "e2e-relatorio" }]],
+  outputDir: LOTE ? `.data/e2e-resultados-${LOTE}` : "e2e-resultados",
   use: {
     baseURL: URL_BASE,
     channel: "chrome",
@@ -45,14 +48,14 @@ export default defineConfig({
     video: "off",
   },
   webServer: {
-    command: `node -e "require('fs').rmSync('.data/pglite-e2e',{recursive:true,force:true})" && npx next start -p ${PORTA}`,
+    command: `node -e "require('fs').rmSync('${BANCO}',{recursive:true,force:true})" && npx next start -p ${PORTA}`,
     url: URL_BASE,
     timeout: 120_000,
     reuseExistingServer: false,
     stdout: "pipe",
     stderr: "pipe",
     env: {
-      PGLITE_DIR: ".data/pglite-e2e",
+      PGLITE_DIR: BANCO,
       DATABASE_URL: "",
       APP_URL: URL_BASE,
       SESSION_SECRET: "segredo-so-para-testes-e2e-0123456789abcdef",

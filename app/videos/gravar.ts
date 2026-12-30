@@ -1,8 +1,19 @@
-import { expect, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
+import { MARCA_LINHAS, MARCA_PONTOS } from "../src/components/ui";
 
-/** Celular em pé (tamanho de um iPhone), gravado em alta (2×). */
+/** Ensaio (npm run videos:ensaio): percorre o roteiro inteiro sem gravar e com pausas curtas, para achar erros antes. */
+const ENSAIO = process.env.ENSAIO === "1";
+/** Regravar só alguns: SO="catálogo|agenda" (parte do título do teste). Os outros passam rápido, só para preparar os dados. */
+const SO = process.env.SO ? new RegExp(process.env.SO) : null;
+const rapido = () => ENSAIO || (!!SO && !SO.test(test.info().title));
+const ANDROID = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36";
+
+/**
+ * Celular em pé. A gravação usa este MESMO tamanho: se for maior que a tela, o app fica num canto
+ * do vídeo, com sobra em volta. scripts/converter-videos.mjs confere isso em cada vídeo.
+ */
 const TELA = { width: 390, height: 844 };
 export const PASTA_BRUTA = path.join(__dirname, "..", "videos-resultados", "brutos");
 export const SENHA = "demo-aguapraja-123";
@@ -18,6 +29,7 @@ const SOBREPOSICAO = `
         background:rgba(19,33,58,.94);color:#fff;font:700 17px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;
         padding:12px 14px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);transition:opacity .25s}
       #__demo-legenda:empty{opacity:0}
+      #__demo-legenda.embaixo{top:auto;bottom:84px}
       .__demo-toque{position:fixed;z-index:2147483646;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
         pointer-events:none;background:rgba(29,95,209,.28);border:3px solid #1d5fd1;animation:__demoToque .7s ease-out forwards}
       @keyframes __demoToque{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.25);opacity:0}}\`;
@@ -25,12 +37,16 @@ const SOBREPOSICAO = `
     const div = document.createElement("div");
     div.id = "__demo-legenda";
     div.textContent = sessionStorage.getItem("__demo-legenda") || "";
+    div.className = sessionStorage.getItem("__demo-lado") || "";
     document.body.appendChild(div);
   };
-  window.__legenda = (t) => {
+  window.__legenda = (t, lado) => {
     sessionStorage.setItem("__demo-legenda", t);
+    sessionStorage.setItem("__demo-lado", lado);
     instalar();
-    document.getElementById("__demo-legenda").textContent = t;
+    const d = document.getElementById("__demo-legenda");
+    d.textContent = t;
+    d.className = lado;
   };
   window.__toque = (x, y) => {
     const c = document.createElement("div");
@@ -58,7 +74,8 @@ export async function contextoGravando(browser: Browser, sessao?: Awaited<Return
     isMobile: true,
     hasTouch: true,
     storageState: sessao,
-    recordVideo: { dir: PASTA_BRUTA, size: TELA },
+    userAgent: ANDROID,
+    ...(rapido() ? {} : { recordVideo: { dir: PASTA_BRUTA, size: TELA } }),
   });
   await ctx.addInitScript(SOBREPOSICAO);
   return ctx;
@@ -66,16 +83,20 @@ export async function contextoGravando(browser: Browser, sessao?: Awaited<Return
 
 /** Fecha a gravação e guarda o vídeo com o nome dado (webm bruto, convertido depois para MP4). */
 export async function salvarVideo(page: Page, nome: string) {
+  if (rapido()) return page.context().close();
   const video = page.video();
   await page.context().close();
   if (!video) throw new Error("sem vídeo");
   fs.renameSync(await video.path(), path.join(PASTA_BRUTA, `${nome}.webm`));
 }
 
-export const pausa = (page: Page, ms: number) => page.waitForTimeout(ms);
+export const pausa = (page: Page, ms: number) => page.waitForTimeout(rapido() ? Math.min(ms, 60) : ms);
 
-export async function legenda(page: Page, texto: string, espera = 2200) {
-  await page.evaluate((t) => (window as unknown as { __legenda: (t: string) => void }).__legenda(t), texto);
+export async function legenda(page: Page, texto: string, espera = 2200, lado: "" | "embaixo" = "") {
+  await page.evaluate(([t, l]) => (window as unknown as { __legenda: (t: string, l: string) => void }).__legenda(t, l), [texto, lado]);
+  // A tela tem que caber na largura do celular: conteúdo mais largo faria o navegador diminuir o app.
+  const largura = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, window.innerWidth));
+  expect(largura, `"${texto}": a tela passa da largura do celular`).toBeLessThanOrEqual(TELA.width);
   await pausa(page, espera);
 }
 
@@ -97,7 +118,7 @@ export async function digitar(page: Page, alvo: Locator, texto: string) {
   await pausa(page, 450);
   await alvo.click();
   await alvo.fill("");
-  await alvo.pressSequentially(texto, { delay: 55 });
+  await alvo.pressSequentially(texto, { delay: rapido() ? 0 : 55 });
   await pausa(page, 350);
 }
 
@@ -107,11 +128,13 @@ export async function rolar(page: Page, pixels: number, espera = 1200) {
   await pausa(page, espera);
 }
 
-/** Tela de abertura ou de fim, com a cor do ÁguaPrajá. */
+const LOGO = `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#7fc8e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${MARCA_LINHAS}"/>${MARCA_PONTOS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6"/>`).join("")}</svg>`;
+
+/** Tela de abertura ou de fim, com a marca da AJTech. */
 export async function cartela(page: Page, titulo: string, texto: string, ms = 2800) {
   await page.setContent(`<!doctype html><html lang="pt-BR"><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;height:100vh;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:0 32px;box-sizing:border-box;background:linear-gradient(160deg,#1a4fc4,#1d5fd1 55%,#0a6f9e);color:#fff;font-family:system-ui,-apple-system,'Segoe UI',sans-serif">
-    <div style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px">
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5C8.5 7 6 10.2 6 13.5a6 6 0 0 0 12 0C18 10.2 15.5 7 12 2.5z"/></svg>ÁguaPrajá</div>
+    <div style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:30px">
+      ${LOGO}<span style="display:flex;flex-direction:column;line-height:1">AJTech<span style="margin-top:5px;font-size:13px;font-weight:600;color:#dbe6fb">Tecnologia que conecta</span></span></div>
     <div style="font-weight:800;font-size:31px;line-height:1.15">${titulo}</div>
     <div style="font-size:18px;line-height:1.4;color:#dbe6fb">${texto}</div>
     <div style="margin-top:22px;font-weight:700;font-size:16px;color:#bfe4f5">águaprajá.tech</div>
@@ -144,14 +167,25 @@ export async function sessaoDe(browser: Browser, telefone: string, para?: "loja"
 }
 
 /** Clique no mapa = pino ali (mesmo ponto para a loja e para o cliente). */
-export async function marcarNoMapa(page: Page) {
+export async function marcarNoMapa(page: Page, ponto = { x: 170, y: 120 }) {
   const mapa = page.locator(".leaflet-container").filter({ visible: true }).first();
   await expect(mapa.locator(".leaflet-marker-icon")).toHaveCount(1);
   await mapa.evaluate((el) => el.scrollIntoView({ behavior: "smooth", block: "center" }));
   await pausa(page, 1500);
   const caixa = (await mapa.boundingBox())!;
-  const ponto = { x: 170, y: 120 };
-  await page.evaluate(([x, y]) => (window as unknown as { __toque: (x: number, y: number) => void }).__toque(x, y), [caixa.x + ponto.x, caixa.y + ponto.y]);
+  await page.evaluate(([x, y]) => (window as unknown as { __toque?: (x: number, y: number) => void }).__toque?.(x, y), [caixa.x + ponto.x, caixa.y + ponto.y]);
   await mapa.click({ position: ponto });
   await pausa(page, 1000);
+}
+
+/** Ilustração da tela inicial do celular com o ícone do app já instalado. */
+export async function telaInicial(page: Page) {
+  const icone = Buffer.from(await (await page.request.get("/app-icone/192")).body()).toString("base64");
+  const vazio = '<div style="width:62px;height:62px;border-radius:16px;background:rgba(255,255,255,.22)"></div>';
+  await page.setContent(`<!doctype html><html lang="pt-BR"><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;height:100vh;box-sizing:border-box;padding:150px 28px 0;background:linear-gradient(170deg,#0a6f9e,#132a52);color:#fff;font-family:system-ui,-apple-system,'Segoe UI',sans-serif">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:30px 0;justify-items:center">${vazio.repeat(5)}
+      <div style="text-align:center;font-size:13px;font-weight:600"><img src="data:image/png;base64,${icone}" width="62" height="62" style="display:block;border-radius:16px;box-shadow:0 0 0 4px #fff,0 8px 24px rgba(0,0,0,.4);margin-bottom:9px">AJTech</div>${vazio.repeat(6)}</div>
+    <p style="margin:70px 0 0;text-align:center;font-size:21px;font-weight:700;line-height:1.35">O ícone aparece junto<br>dos seus outros apps.</p>
+  </body></html>`);
+  await pausa(page, 3600);
 }

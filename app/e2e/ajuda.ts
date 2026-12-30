@@ -73,7 +73,7 @@ export const brl = (centavos: number) => (centavos / 100).toLocaleString("pt-BR"
  * Guarda dados entre arquivos de teste (ex.: id da loja, data do pedido).
  * Fica em e2e-resultados/, que é apagado a cada execução.
  */
-const ARQ_ESTADO = path.join(__dirname, "..", "e2e-resultados", "estado-e2e.json");
+const ARQ_ESTADO = path.join(__dirname, "..", process.env.E2E_LOTE ? `.data/e2e-resultados-${process.env.E2E_LOTE}` : "e2e-resultados", "estado-e2e.json");
 export function guardar(chave: string, valor: string) {
   const atual = lerTudo();
   atual[chave] = valor;

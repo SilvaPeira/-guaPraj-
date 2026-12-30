@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { headers } from "next/headers";
 import { eq } from "drizzle-orm";
 import { schema } from "@/db";
 import { exigirLoja } from "@/lib/loja";
@@ -12,15 +11,13 @@ import FormMarca from "./FormMarca";
 import BotaoCopiar from "./BotaoCopiar";
 import { linkBonito, linkDoApp, qrSvg } from "@/lib/qr";
 import { urlLegivel } from "@/lib/dominio";
+import { urlBase } from "@/lib/url";
 
 export const metadata: Metadata = { title: "Meu app" };
 
 export default async function MeuApp() {
   const { loja, db } = await exigirLoja();
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "aguapraja.com.br";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  const base = `${proto}://${host}`;
+  const base = await urlBase();
   // Lojas cadastradas antes do “Meu app” ganham o endereço na primeira visita.
   if (!loja.slug) {
     loja.slug = await slugLivre(loja.nome, loja.id);
@@ -134,7 +131,7 @@ export default async function MeuApp() {
           logoUrl={loja.logo && loja.slug ? `/l/${loja.slug}/logo?v=${loja.logo.length}` : null}
           capaUrl={loja.capa && loja.slug ? `/l/${loja.slug}/capa?v=${loja.capa.length}` : null}
           personalizacao={loja.personalizacao ?? {}}
-          baseUrl={base}
+          baseUrl={urlLegivel(base)}
         />
       </main>
     </>

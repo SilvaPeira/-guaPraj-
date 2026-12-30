@@ -78,6 +78,7 @@ for (const t of Object.keys(TAMANHOS) as Tamanho[]) {
       await conferir(page, t, "pedido", `/pedidos/${ler("pedidoId")}`, "Menu");
       await conferir(page, t, "conta", "/cadastro", "Menu");
       await conferir(page, t, "avisos", "/avisos", "Menu");
+      await conferir(page, t, "trocar-celular", "/conta/celular");
       await ctx.close();
     });
 
@@ -93,6 +94,7 @@ for (const t of Object.keys(TAMANHOS) as Tamanho[]) {
       await conferir(page, t, "loja-divulgar", "/loja/divulgar", "Menu da loja");
       await conferir(page, t, "loja-ajuda", "/loja/ajuda", "Menu da loja");
       await conferir(page, t, "loja-ajustes", "/loja/ajustes", "Menu da loja");
+      await conferir(page, t, "loja-dados", "/loja/dados", "Menu da loja");
       await conferir(page, t, "loja-cartaz", "/loja/marca/cartaz");
       await ctx.close();
     });
