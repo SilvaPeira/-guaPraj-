@@ -144,7 +144,7 @@ export default function MapaPin({ nomeLat = "lat", nomeLng = "lng", inicial, cid
           Buscar
         </button>
       </div>
-      <div ref={divRef} className="h-72 w-full overflow-hidden rounded-2xl border border-borda2" aria-label="Mapa: arraste o pino até sua casa" />
+      <div ref={divRef} className="isolate h-72 w-full overflow-hidden rounded-2xl border border-borda2" aria-label="Mapa: arraste o pino até sua casa" />
       <p className="text-sm text-tinta-suave" aria-live="polite">
         {msg || "Arraste o pino (ou toque no mapa) até o portão da casa."}
       </p>

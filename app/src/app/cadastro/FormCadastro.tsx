@@ -42,7 +42,7 @@ function Interno({
             <input className="entrada" name="nome" required maxLength={80} autoComplete="name" defaultValue={nome} />
           </label>
         </div>
-        <div className="cartao pilha relative">
+        <div className="cartao pilha relative isolate">
           <h2 className="titulo-secao">Endereço de entrega</h2>
           <CamposEndereco inicial={endereco} cidades={cidades} />
           {/* Com o cadastro bloqueado, o mapa não pode ser arrastado. */}

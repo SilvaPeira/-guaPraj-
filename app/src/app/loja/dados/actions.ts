@@ -7,6 +7,7 @@ import { schema } from "@/db";
 import { erroCidade } from "@/lib/cidades";
 import { cnpjValido, soDigitos } from "@/lib/documento";
 import { juntarEndereco } from "@/lib/endereco-loja";
+import { arrumarMarcas } from "@/lib/marcas-agua";
 import { exigirLoja } from "@/lib/loja";
 import { normalizarTelefone } from "@/lib/telefone";
 import { esquemaEndereco, primeiroErro } from "@/lib/validacao";
@@ -18,7 +19,7 @@ const esquema = esquemaEndereco.omit({ referencia: true }).extend({
   responsavel: z.string().trim().min(2, "Informe o nome do responsável.").max(100),
   telefone: z.string(),
   cnpj: z.string().trim().max(20).optional(),
-  marcasAgua: z.string().trim().max(120).optional(),
+  marcasAgua: z.string().max(500).optional().transform(arrumarMarcas),
 });
 
 /** Dados cadastrais da loja. O endereço do site (/l/…) não muda junto com o nome: o link já divulgado continua valendo. */
@@ -44,7 +45,7 @@ export async function salvarDadosLoja(_: EstadoForm, form: FormData): Promise<Es
       .set({
         nome: d.nome,
         telefone,
-        marcasAgua: d.marcasAgua || null,
+        marcasAgua: d.marcasAgua,
         endereco: juntarEndereco(d),
         bairro: d.bairro,
         cidade: d.cidade,

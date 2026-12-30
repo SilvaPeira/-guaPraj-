@@ -18,6 +18,19 @@ test.describe.serial("Dados cadastrais", () => {
     await expect(nome).toHaveValue(LOJA.nome);
     await expect(nome).toBeDisabled();
 
+    // O mapa (e a trava por cima dele) passa por baixo do menu do rodapé, com os dados bloqueados ou não.
+    const menuPorCima = () =>
+      page.evaluate(() => {
+        const mapa = document.querySelector(".leaflet-container")!;
+        window.scrollBy(0, mapa.getBoundingClientRect().top - (window.innerHeight - 90));
+        const link = [...document.querySelectorAll("nav a")].find((x) => x.textContent?.includes("Planos"))!;
+        const r = link.getBoundingClientRect();
+        return link.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      });
+    await expect(page.locator(".leaflet-container")).toBeVisible();
+    expect(await menuPorCima()).toBe(true);
+    await page.screenshot({ path: test.info().outputPath("menu-mapa.png") });
+
     // Cancelar desfaz.
     await page.getByRole("button", { name: "Editar dados da loja" }).click();
     await nome.fill("Outro nome");
@@ -30,6 +43,15 @@ test.describe.serial("Dados cadastrais", () => {
     await page.getByRole("button", { name: "Salvar dados" }).click();
     await expect(page.locator(ALERTA)).toContainText("WhatsApp da loja inválido");
     await page.getByLabel("WhatsApp da loja").fill("94922229999");
+    // Várias marcas: uma por linha, e dá para tirar.
+    await page.getByLabel("Marcas de água que vende").fill("Cristal");
+    for (const marca of ["Fonte Viva", "Errada", "Nossa Água"]) {
+      await page.getByRole("button", { name: "+ Adicionar outra marca" }).click();
+      await page.locator("input:focus").fill(marca);
+    }
+    await page.getByRole("button", { name: "Tirar Errada" }).click();
+    await page.getByLabel("Marca 3").scrollIntoViewIfNeeded();
+    await page.screenshot({ path: test.info().outputPath("marcas.png") });
     await page.locator("input[name=logradouro]").fill("Avenida Nova");
     await page.locator("input[name=numero]").fill("77");
     await page.getByRole("button", { name: "Salvar dados" }).click();
@@ -38,6 +60,11 @@ test.describe.serial("Dados cadastrais", () => {
     await page.reload();
     await expect(page.getByLabel("Nome do responsável")).toHaveValue("Paula Responsável");
     await expect(page.getByLabel("WhatsApp da loja")).toHaveValue("(94) 9 2222-9999");
+    await expect(page.getByLabel("Marcas de água que vende")).toHaveValue("Cristal");
+    await expect(page.getByLabel("Marca 2")).toHaveValue("Fonte Viva");
+    await expect(page.getByLabel("Marca 3")).toHaveValue("Nossa Água");
+    await expect(page.getByLabel("Marca 4")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "+ Adicionar outra marca" })).toHaveCount(0);
     await expect(page.locator("input[name=logradouro]")).toHaveValue("Avenida Nova");
     await expect(page.locator("input[name=numero]")).toHaveValue("77");
     // Trocar o WhatsApp da loja não muda o celular de entrada.

@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import CamposEndereco, { type CidadeEndereco } from "@/components/CamposEndereco";
+import CampoMarcas from "@/components/CampoMarcas";
 import { cadastrarLoja, type EstadoForm } from "./actions";
 import { enviarSemLimpar } from "@/lib/formulario";
 import { DECLARACAO_SEM_CNPJ } from "@/lib/documento";
@@ -64,10 +65,7 @@ export default function FormLoja({ cidades }: { cidades: CidadeEndereco[] }) {
           WhatsApp da loja
           <input className="entrada" name="telefone" required inputMode="tel" placeholder="(94) 9 9999-9999" />
         </label>
-        <label className="campo">
-          Marcas de água que vende
-          <input className="entrada" name="marcasAgua" maxLength={120} placeholder="Ex.: Cristal, Fonte Viva" />
-        </label>
+        <CampoMarcas />
       </section>
 
       <section className="cartao pilha">

@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { getDb, schema } from "../src/db";
 import { juntarEndereco, separarEndereco } from "../src/lib/endereco-loja";
 import { limparLojaDeTeste, resumosTeste } from "../src/lib/limpar-teste";
+import { arrumarMarcas, separarMarcas } from "../src/lib/marcas-agua";
 import { PLANOS_APP_SUGERIDOS } from "../src/lib/planos-app";
 
 let falhas = 0;
@@ -19,6 +20,10 @@ async function main() {
   confere("rua, número e complemento", separarEndereco("Av. Principal, 120, Sala 2"), { logradouro: "Av. Principal", numero: "120", complemento: "Sala 2" });
   confere("sem número: vira complemento", separarEndereco("Rua A, fundos"), { logradouro: "Rua A", numero: null, complemento: "fundos" });
   for (const t of ["Rua A", "Rua A, 10", "Rua A, S/N", "Rua A, fundos", "Rua A, 10, casa 2, portão azul"]) confere(`junta de volta: ${t}`, juntarEndereco(separarEndereco(t)), t);
+
+  confere("marcas: tira vazias e repetidas", arrumarMarcas(" Cristal ,, cristal,Fonte  Viva,"), "Cristal, Fonte Viva");
+  confere("sem marca nenhuma", arrumarMarcas(" , "), null);
+  confere("separa as marcas salvas", separarMarcas("Cristal, Fonte Viva"), ["Cristal", "Fonte Viva"]);
 
   const db = await getDb();
   const [plano] = await db.insert(schema.planosApp).values(PLANOS_APP_SUGERIDOS).returning();

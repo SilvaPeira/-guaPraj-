@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import CamposEndereco, { type CidadeEndereco, type EnderecoInicial } from "@/components/CamposEndereco";
+import CampoMarcas from "@/components/CampoMarcas";
 import { BotoesEdicao, useEdicao } from "@/components/Edicao";
 import { enviarSemLimpar } from "@/lib/formulario";
 import { salvarDadosLoja, type EstadoForm } from "./actions";
@@ -65,12 +66,9 @@ export default function FormDados(p: Props) {
               .
             </p>
           )}
-          <label className="campo">
-            Marcas de água que vende
-            <input className="entrada" name="marcasAgua" maxLength={120} defaultValue={p.marcasAgua} placeholder="Ex.: Cristal, Fonte Viva" />
-          </label>
+          <CampoMarcas inicial={p.marcasAgua} editando={ed.editando} />
         </section>
-        <section className="cartao pilha relative">
+        <section className="cartao pilha relative isolate">
           <h2 className="titulo-secao">Endereço da loja</h2>
           <CamposEndereco inicial={p.endereco} comReferencia={false} cidades={p.cidades} />
           {/* Com os dados bloqueados, o mapa não pode ser arrastado. */}

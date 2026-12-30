@@ -12,6 +12,7 @@ import { esquemaEndereco, primeiroErro, reaisParaCentavos } from "@/lib/validaca
 import { erroCidade } from "@/lib/cidades";
 import { avisarAdmins } from "@/lib/avisos-admin";
 import { juntarEndereco } from "@/lib/endereco-loja";
+import { arrumarMarcas } from "@/lib/marcas-agua";
 import { cnpjValido, cpfValido, soDigitos } from "@/lib/documento";
 
 export type EstadoForm = { erro?: string };
@@ -43,7 +44,7 @@ const esquema = esquemaEndereco.omit({ referencia: true }).extend({
     }
     return t;
   }),
-  marcasAgua: z.string().trim().max(120).optional(),
+  marcasAgua: z.string().max(500).optional().transform(arrumarMarcas),
   fazEntrega: marcado,
   fazRetirada: marcado,
   raioKm: z.coerce.number().min(0.5, "Raio mínimo de 0,5 km.").max(30, "Raio máximo de 30 km."),
@@ -118,7 +119,7 @@ export async function cadastrarLoja(_: EstadoForm, form: FormData): Promise<Esta
         lat: d.lat,
         lng: d.lng,
         raioKm: d.raioKm,
-        marcasAgua: d.marcasAgua || null,
+        marcasAgua: d.marcasAgua,
         fazEntrega: d.fazEntrega,
         fazRetirada: d.fazRetirada,
         taxaEntregaCentavos: d.taxaEntrega,
@@ -133,7 +134,7 @@ export async function cadastrarLoja(_: EstadoForm, form: FormData): Promise<Esta
       .values({
         lojaId: loja.id,
         nome: "Galão de água 20 L",
-        marca: d.marcasAgua || null,
+        marca: d.marcasAgua,
         categoria: "agua_galao",
         retornavel: true,
         precoCentavos: d.precoGalao,

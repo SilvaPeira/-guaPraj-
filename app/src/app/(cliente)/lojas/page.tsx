@@ -6,6 +6,7 @@ import { mediasDasLojas, textoNota } from "@/lib/avaliacoes";
 import { marcaAtual } from "@/lib/marca";
 import { descontoPercentual, lojasQueAtendem } from "@/lib/lojas-proximas";
 import { simular } from "@/lib/simulador";
+import { separarMarcas } from "@/lib/marcas-agua";
 import { formatarKm } from "@/lib/geo";
 import { formatarReais } from "@/lib/validacao";
 import { Topo, Vazio } from "@/components/ui";
@@ -154,7 +155,9 @@ export default async function Lojas({ searchParams }: PageProps<"/lojas">) {
                     {entregaAqui && loja.taxaEntregaCentavos ? ` + entrega ${formatarReais(loja.taxaEntregaCentavos)}` : ""}
                   </span>
                 )}
-                {loja.marcasAgua && <span className="selo selo-cinza">{loja.marcasAgua}</span>}
+                {separarMarcas(loja.marcasAgua).map((m) => (
+                  <span key={m} className="selo selo-cinza">{m}</span>
+                ))}
               </div>
               {plano && (
                 <div className="flex items-center justify-between gap-2 rounded-[var(--raio-cartao,14px)] bg-acai-claro p-3">
